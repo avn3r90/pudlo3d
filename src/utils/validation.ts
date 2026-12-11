@@ -121,6 +121,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   },
 
   split5Parts: false,
+  split5JointType: 'tslot',
   split5Clearance: 0.15,
 };
 

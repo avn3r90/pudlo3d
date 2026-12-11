@@ -32,6 +32,7 @@ import type {
   PatternType,
   ScoopFaces,
   SkadisSettings,
+  Split5JointType,
   TextAlignX,
   TextAlignY,
   TextEngraveSettings,
@@ -650,15 +651,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               {params.split5Parts && (
-                <NumberSlider
-                  label="Luz złączy jaskółczy ogon"
-                  value={params.split5Clearance}
-                  min={0.05}
-                  max={0.4}
-                  step={0.05}
-                  hint="0,15 mm – ciasny wcisk bez kleju; 0,2 mm – łatwiejszy montaż."
-                  onChange={(v) => update('split5Clearance', v)}
-                />
+                <>
+                  <div className="segmented">
+                    {(
+                      [
+                        { value: 'tslot', label: 'Złącze T (T-slot)' },
+                        { value: 'dovetail', label: 'Jaskółczy ogon' },
+                      ] as { value: Split5JointType; label: string }[]
+                    ).map((j) => (
+                      <button
+                        key={j.value}
+                        type="button"
+                        className={params.split5JointType === j.value ? 'active' : ''}
+                        onClick={() => update('split5JointType', j.value)}
+                      >
+                        {j.label}
+                      </button>
+                    ))}
+                  </div>
+                  <NumberSlider
+                    label="Luz złączy (wzmocnione narożniki)"
+                    value={params.split5Clearance}
+                    min={0.05}
+                    max={0.4}
+                    step={0.05}
+                    hint="0,15 mm – ciasny wcisk bez kleju; 0,2 mm – łatwiejszy montaż."
+                    onChange={(v) => update('split5Clearance', v)}
+                  />
+                </>
               )}
             </div>
           )}

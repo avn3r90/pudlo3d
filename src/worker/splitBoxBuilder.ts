@@ -11,8 +11,9 @@ export interface Split5Result {
 
 /**
  * Tworzy symetryczne pudełko z 5 płaskich części (Dno + 4 Ścianki) łączonych wiatraczkowo:
- * Każda ścianka z jednej strony ma wypust jaskółczy ogon, a z drugiej gniazdo,
- * więc każda zaczepia się o następną, a dolne wypusty spinają się z dnem.
+ * - Pogrubione wewnętrzne słupki narożne zwiększają wytrzymałość złącza.
+ * - Do wyboru złącze w kształcie litery T (T-slot) lub Jaskółczy ogon.
+ * - Dolne wypusty spinają ścianki z dnem.
  */
 export function buildSplit5Parts(
   api: ManifoldToplevel,
@@ -30,50 +31,65 @@ export function buildSplit5Parts(
   const clr = Math.max(0.05, params.split5Clearance);
   const wallH = H - bot;
 
-  // 1. Odcinamy dno z boxManifold (zachowuje ewentualny wzór/grawer na dnie!)
+  // Wzmocniona strefa narożna (od wewnątrz), aby złącze T / jaskółczy ogon było większe i mocniejsze
+  const cornerExtra = 2.0;
+  const cornerW = wall + cornerExtra;
+
+  // 1. Odcinamy dno z boxManifold
   const botSlab = Manifold.cube([W + 4, D + 4, bot], true).translate([0, 0, bot / 2]);
   let bottom = boxManifold.intersect(botSlab);
   botSlab.delete();
 
-  // Wycinamy z boxManifold strefę ścian (z >= bot)
+  // Wycinamy z boxManifold strefę ścian (z >= bot) i dodajemy pogrubione słupki w 4 narożnikach
   const upperSlab = Manifold.cube([W + 4, D + 4, wallH + 4], true).translate([
     0,
     0,
     bot + (wallH + 4) / 2,
   ]);
-  const upperWalls = boxManifold.intersect(upperSlab);
+  let upperWalls = boxManifold.intersect(upperSlab);
   upperSlab.delete();
 
-  // 2. Wycinamy 4 ścianki w układzie wiatraczkowym (pinwheel) bez nakładania:
-  // Przód (-Y): X in [-W/2 + wall, +W/2], Y in [-D/2 - 2, -D/2 + wall]
-  const fCut = Manifold.cube([W - wall + 2, wall + 4, wallH + 4], false).translate([
-    -W / 2 + wall,
+  const postSize = cornerW;
+  const posts = [
+    Manifold.cube([postSize, postSize, wallH], false).translate([-W / 2, -D / 2, bot]),
+    Manifold.cube([postSize, postSize, wallH], false).translate([W / 2 - postSize, -D / 2, bot]),
+    Manifold.cube([postSize, postSize, wallH], false).translate([W / 2 - postSize, D / 2 - postSize, bot]),
+    Manifold.cube([postSize, postSize, wallH], false).translate([-W / 2, D / 2 - postSize, bot]),
+  ];
+  const postsUnion = Manifold.union(posts);
+  for (const p of posts) p.delete();
+  const reinforcedWalls = upperWalls.add(postsUnion);
+  upperWalls.delete();
+  postsUnion.delete();
+  upperWalls = reinforcedWalls;
+
+  // 2. Wycinamy 4 ścianki w układzie wiatraczkowym (pinwheel) bez nakładania
+  // Strefa przycięcia obejmuje pogrubiony narożnik (cornerW) w kierunku w głąb pudełka
+  const fCut = Manifold.cube([W - cornerW + 2, cornerW + 4, wallH + 4], false).translate([
+    -W / 2 + cornerW,
     -D / 2 - 2,
     bot - 1,
   ]);
   let front = upperWalls.intersect(fCut);
   fCut.delete();
 
-  // Prawa (+X): X in [W/2 - wall, W/2 + 2], Y in [-D/2 + wall, +D/2]
-  const rCut = Manifold.cube([wall + 4, D - wall + 2, wallH + 4], false).translate([
-    W / 2 - wall,
-    -D / 2 + wall,
+  const rCut = Manifold.cube([cornerW + 4, D - cornerW + 2, wallH + 4], false).translate([
+    W / 2 - cornerW,
+    -D / 2 + cornerW,
     bot - 1,
   ]);
   let right = upperWalls.intersect(rCut);
   rCut.delete();
 
-  // Tył (+Y): X in [-W/2, +W/2 - wall], Y in [D/2 - wall, D/2 + 2]
-  const bCut = Manifold.cube([W - wall + 2, wall + 4, wallH + 4], false).translate([
+  const bCut = Manifold.cube([W - cornerW + 2, cornerW + 4, wallH + 4], false).translate([
     -W / 2 - 2,
-    D / 2 - wall,
+    D / 2 - cornerW,
     bot - 1,
   ]);
   let back = upperWalls.intersect(bCut);
   bCut.delete();
 
-  // Lewa (-X): X in [-W/2 - 2, -W/2 + wall], Y in [-D/2, +D/2 - wall]
-  const lCut = Manifold.cube([wall + 4, D - wall + 2, wallH + 4], false).translate([
+  const lCut = Manifold.cube([cornerW + 4, D - cornerW + 2, wallH + 4], false).translate([
     -W / 2 - 2,
     -D / 2 - 2,
     bot - 1,
@@ -83,43 +99,58 @@ export function buildSplit5Parts(
 
   upperWalls.delete();
 
-  // 3. Złącza jaskółczy ogon w 4 narożnikach (każda ścianka z lewej ma wypust, z prawej gniazdo)
-  const doveDepth = Math.min(wall * 0.55, 1.8);
-  const neckW = Math.max(1.2, wall * 0.45);
-  const headW = neckW + 1.0;
-  const cornerH = Math.max(6, wallH - 3);
-  const zCornerStart = bot + 1.5;
+  // 3. Większe, solidne złącza w 4 narożnikach (T-slot lub Jaskółczy ogon)
+  const jointDepth = Math.min(cornerW * 0.62, 2.6);
+  const neckDepth = jointDepth * 0.48;
+  const neckW = Math.max(1.5, cornerW * 0.36);
+  const headW = Math.max(neckW + 1.4, cornerW * 0.68);
+  const cornerH = Math.max(6, wallH - 2.4);
+  const zCornerStart = bot + 1.2;
 
-  // Profil 2D wypustu wzdłuż osi +X (od x=-0.2 do x=doveDepth), wycentrowany na y=0
-  const malePts: Vec2[] = [
-    [-0.2, -neckW / 2],
-    [doveDepth, -headW / 2],
-    [doveDepth, headW / 2],
-    [-0.2, neckW / 2],
-  ];
-  const maleSec: CrossSection = new CrossSection([malePts]);
+  const makeJointSection = (isFemale: boolean): CrossSection => {
+    const c = isFemale ? clr : 0;
+    const xStart = isFemale ? -0.35 : -0.25;
+    if (params.split5JointType === 'tslot') {
+      // Przekrój litery T (wąska szyjka + szeroka poprzeczka T)
+      const pts: Vec2[] = [
+        [xStart, -(neckW / 2 + c)],
+        [neckDepth - c, -(neckW / 2 + c)],
+        [neckDepth - c, -(headW / 2 + c)],
+        [jointDepth + c, -(headW / 2 + c)],
+        [jointDepth + c, headW / 2 + c],
+        [neckDepth - c, headW / 2 + c],
+        [neckDepth - c, neckW / 2 + c],
+        [xStart, neckW / 2 + c],
+      ];
+      return new CrossSection([pts]);
+    }
+    // Jaskółczy ogon (trapez)
+    const pts: Vec2[] = [
+      [xStart, -(neckW / 2 + c)],
+      [jointDepth + c, -(headW / 2 + c)],
+      [jointDepth + c, headW / 2 + c],
+      [xStart, neckW / 2 + c],
+    ];
+    return new CrossSection([pts]);
+  };
+
+  const maleSec = makeJointSection(false);
   const maleTabRaw = maleSec.extrude(cornerH);
   maleSec.delete();
 
-  const femalePts: Vec2[] = [
-    [-0.3, -(neckW / 2 + clr)],
-    [doveDepth + clr, -(headW / 2 + clr)],
-    [doveDepth + clr, headW / 2 + clr],
-    [-0.3, neckW / 2 + clr],
-  ];
-  const femaleSec: CrossSection = new CrossSection([femalePts]);
+  const femaleSec = makeJointSection(true);
   const femaleSlotRaw = femaleSec.extrude(cornerH + 2);
   femaleSec.delete();
 
-  // Dodajemy wypust na jednym końcu i wycinamy gniazdo na drugim końcu każdej ścianki:
+  const midCorner = cornerW / 2;
+
   // Przód: wypust na -X (wchodzi w Lewą), gniazdo na +X (przyjmuje Prawą)
-  const fMale = maleTabRaw.rotate([0, 0, 180]).translate([-W / 2 + wall, -D / 2 + wall / 2, zCornerStart]);
-  const fFemale = femaleSlotRaw.rotate([0, 0, 180]).translate([W / 2, -D / 2 + wall / 2, zCornerStart - 0.5]);
-  // Poprawka pozycji gniazda na prawym końcu Przodu (x = W/2 - wall/2, wchodzi z +Y!)
-  fFemale.delete();
+  const fMale = maleTabRaw
+    .rotate([0, 0, 180])
+    .translate([-W / 2 + cornerW, -D / 2 + midCorner, zCornerStart]);
   const fFemaleSlot = femaleSlotRaw
     .rotate([0, 0, -90])
-    .translate([W / 2 - wall / 2, -D / 2 + wall, zCornerStart - 0.5]);
+    .translate([W / 2 - midCorner, -D / 2 + cornerW, zCornerStart - 0.5]);
   const frontNext = front.add(fMale).subtract(fFemaleSlot);
   front.delete();
   front = frontNext;
@@ -127,10 +158,12 @@ export function buildSplit5Parts(
   fFemaleSlot.delete();
 
   // Prawa: wypust na -Y (wchodzi w Przód), gniazdo na +Y (przyjmuje Tył)
-  const rMale = maleTabRaw.rotate([0, 0, -90]).translate([W / 2 - wall / 2, -D / 2 + wall, zCornerStart]);
+  const rMale = maleTabRaw
+    .rotate([0, 0, -90])
+    .translate([W / 2 - midCorner, -D / 2 + cornerW, zCornerStart]);
   const rFemaleSlot = femaleSlotRaw
     .rotate([0, 0, 180])
-    .translate([W / 2 - wall, D / 2 - wall / 2, zCornerStart - 0.5]);
+    .translate([W / 2 - cornerW, D / 2 - midCorner, zCornerStart - 0.5]);
   const rightNext = right.add(rMale).subtract(rFemaleSlot);
   right.delete();
   right = rightNext;
@@ -138,10 +171,10 @@ export function buildSplit5Parts(
   rFemaleSlot.delete();
 
   // Tył: wypust na +X (wchodzi w Prawą), gniazdo na -X (przyjmuje Lewą)
-  const bMale = maleTabRaw.translate([W / 2 - wall, D / 2 - wall / 2, zCornerStart]);
+  const bMale = maleTabRaw.translate([W / 2 - cornerW, D / 2 - midCorner, zCornerStart]);
   const bFemaleSlot = femaleSlotRaw
     .rotate([0, 0, 90])
-    .translate([-W / 2 + wall / 2, D / 2 - wall, zCornerStart - 0.5]);
+    .translate([-W / 2 + midCorner, D / 2 - cornerW, zCornerStart - 0.5]);
   const backNext = back.add(bMale).subtract(bFemaleSlot);
   back.delete();
   back = backNext;
@@ -149,9 +182,10 @@ export function buildSplit5Parts(
   bFemaleSlot.delete();
 
   // Lewa: wypust na +Y (wchodzi w Tył), gniazdo na -Y (przyjmuje Przód)
-  const lMale = maleTabRaw.rotate([0, 0, 90]).translate([-W / 2 + wall / 2, D / 2 - wall, zCornerStart]);
-  const lFemaleSlot = femaleSlotRaw
-    .translate([-W / 2 + wall, -D / 2 + wall / 2, zCornerStart - 0.5]);
+  const lMale = maleTabRaw
+    .rotate([0, 0, 90])
+    .translate([-W / 2 + midCorner, D / 2 - cornerW, zCornerStart]);
+  const lFemaleSlot = femaleSlotRaw.translate([-W / 2 + cornerW, -D / 2 + midCorner, zCornerStart - 0.5]);
   const leftNext = left.add(lMale).subtract(lFemaleSlot);
   left.delete();
   left = leftNext;
@@ -162,7 +196,7 @@ export function buildSplit5Parts(
   femaleSlotRaw.delete();
 
   // 4. Wypusty w dno (2 na każdą ściankę) + gniazda w dnie
-  const pinW = Math.min(12, Math.max(5, Math.min(W, D) * 0.14));
+  const pinW = Math.min(14, Math.max(6, Math.min(W, D) * 0.16));
   const addBottomPins = (
     wallPart: Manifold,
     positions: [number, number][],
@@ -171,8 +205,8 @@ export function buildSplit5Parts(
     const pins: Manifold[] = [];
     const slots: Manifold[] = [];
     for (const [px, py] of positions) {
-      const sx = alongX ? pinW : wall * 0.7;
-      const sy = alongX ? wall * 0.7 : pinW;
+      const sx = alongX ? pinW : wall * 0.72;
+      const sy = alongX ? wall * 0.72 : pinW;
       pins.push(
         Manifold.cube([sx, sy, bot + 0.3], true).translate([px, py, bot / 2 + 0.15])
       );
@@ -195,8 +229,8 @@ export function buildSplit5Parts(
     return nextWall;
   };
 
-  const fbX = Math.max(10, (W - 2 * wall) * 0.28);
-  const lrY = Math.max(10, (D - 2 * wall) * 0.28);
+  const fbX = Math.max(10, (W - 2 * cornerW) * 0.28);
+  const lrY = Math.max(10, (D - 2 * cornerW) * 0.28);
 
   const fWithPins = addBottomPins(front, [[-fbX, -D / 2 + wall / 2], [fbX, -D / 2 + wall / 2]], true);
   front.delete();
@@ -237,7 +271,6 @@ export function buildSplit5Parts(
     left = lExp;
     right = rExp;
   } else if (viewMode === 'print') {
-    // Kładziemy wszystkie 4 ścianki płasko na stole (Z = 0) zewnętrzną stroną do góry (+Z)
     const gap = 14;
     const fFlatRaw = front.rotate([90, 0, 0]);
     const fFlat = placeFlatOnBed(fFlatRaw, 0, -(D / 2 + H / 2 + gap));

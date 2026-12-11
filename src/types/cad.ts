@@ -108,6 +108,8 @@ export interface TextEngraveSettings {
   margin: number;
 }
 
+export type Split5JointType = 'dovetail' | 'tslot';
+
 export interface BoxParams {
   shape: BoxShape;
   dimensionMode: DimensionMode;
@@ -173,8 +175,9 @@ export interface BoxParams {
   // Grawerowanie napisów
   textEngrave: TextEngraveSettings;
 
-  // Rozdzielenie pudełka na 5 płaskich części (4 ścianki + dno) na jaskółczy ogon
+  // Rozdzielenie pudełka na 5 płaskich części (4 ścianki + dno) na jaskółczy ogon / T-slot
   split5Parts: boolean;
+  split5JointType: Split5JointType;
   split5Clearance: number;
 }
 

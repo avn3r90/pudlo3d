@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.24] - 2026-12-11
+### Dodano
+- **Złącze w kształcie litery T (`T-slot`)** oraz **pogrubione wewnętrzne słupki narożne** w trybie *Rozdziel na 5 części*, dzięki którym zaczepy w narożnikach są większe, głębsze i znacznie bardziej wytrzymałe (do wyboru *Złącze T* lub *Jaskółczy ogon*).
+
 ## [0.0.23] - 2026-12-11
 ### Dodano
 - **Tryb „Rozdziel na 5 części (druk na płasko)”** ([splitBoxBuilder.ts](src/worker/splitBoxBuilder.ts)): dzieli pudełko na dno oraz 4 symetryczne ścianki z wiatraczkowym układem złączy **jaskółczy ogon** (z jednej strony wypust, z drugiej gniazdo — każda ścianka zaczepia się o następną) oraz dolnymi wypustami spinającymi z dnem. W pozycji *Do druku* wszystkie 5 części leży płasko na stole (`0 podpór`).
