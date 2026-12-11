@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.48] - 2026-12-12
+### Zmieniono (Runda 2 — Punkt 5)
+- Pogrupowano pasek narzędzi nad podglądem 3D (`Viewport3D.tsx`): po lewej tryb widoku i status, po prawej osobna grupa narzędzi pracy (`Przesuwaj`, `Obejrzyj obiekt`, `Sprawdź wydruk` z widoczną kropką i podkreśleniem aktywności) oraz kompaktowe ikony wyglądu (`Wymiary 3D`, `Prześwit`).
+- Przeniesiono wybór stołu drukarki jako ostatni wiersz **„Stół”** do tabelki wymiarowej.
+
 ## [0.0.47] - 2026-12-12
 ### Zmieniono (Runda 2 — Punkt 4)
 - Poprawiono gęstość panelu: odstęp `4 px` nad podziałką suwaka i `12 px` po podpowiedzi; dłuższe podpowiedzi schowane pod rozwijaną ikoną `?` przy etykiecie.

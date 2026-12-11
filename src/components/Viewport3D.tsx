@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Download, FileArchive, FileBox } from 'lucide-react';
+import { Download, Eye, FileArchive, FileBox, RotateCcw, Ruler } from 'lucide-react';
 import type {
   BedSize,
   ComputedDimensions,
@@ -789,91 +789,88 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
             <span className={`status-dot ${isBuilding ? 'busy' : ''}`} />
             <span>{isBuilding ? 'Liczenie geometrii…' : `Gotowe (${buildTimeMs} ms)`}</span>
           </div>
-
-          <select
-            className="bed-select"
-            value={bedSize}
-            onChange={(e) => onBedSizeChange(e.target.value as BedSize)}
-            title="Rozmiar stołu drukarki"
-            aria-label="Rozmiar stołu drukarki"
-          >
-            <option value="180">Stół 180 × 180 mm (A1 mini)</option>
-            <option value="220">Stół 220 × 220 mm (Ender / Neptune)</option>
-            <option value="256">Stół 256 × 256 mm (Elegoo Centauri Carbon 2)</option>
-            <option value="none">Ukryj limit stołu</option>
-          </select>
         </div>
 
         <div className="viewport-topbar-right">
-          <button
-            type="button"
-            className={`hud-btn${moveMode ? ' active' : ''}`}
-            aria-pressed={moveMode}
-            onClick={() => {
-              setMoveMode((m) => !m);
-              setInspectMode(false);
-              setInspectedGroup(null);
-            }}
-            title="Przeciągaj pudełko lub rozłożone części po stole drukarki"
-          >
-            Przesuwaj
-          </button>
-
-          {hasCustomOffsets && (
+          <div className="toolbar-group" role="group" aria-label="Narzędzia pracy">
             <button
               type="button"
-              className="hud-btn"
-              onClick={() => onPartOffsetsChange({})}
-              title="Przywróć domyślny układ na środku stołu"
+              className={`hud-btn tool-btn${moveMode ? ' active' : ''}`}
+              aria-pressed={moveMode}
+              onClick={() => {
+                setMoveMode((m) => !m);
+                setInspectMode(false);
+                setInspectedGroup(null);
+              }}
+              title="Przeciągaj pudełko lub rozłożone części po stole drukarki"
             >
-              Resetuj układ
+              {moveMode && <span className="tool-dot" aria-hidden="true" />}
+              <span>Przesuwaj</span>
             </button>
-          )}
 
-          <button
-            type="button"
-            className={`hud-btn${inspectMode ? ' active' : ''}`}
-            aria-pressed={inspectMode}
-            onClick={() => {
-              const next = !inspectMode;
-              setInspectMode(next);
-              setMoveMode(false);
-              if (!next) setInspectedGroup(null);
-            }}
-            title="Wybierz obiekt, aby unieść go nad stół i obejrzeć z każdej strony (także od spodu)"
-          >
-            Obejrzyj obiekt
-          </button>
+            {hasCustomOffsets && (
+              <button
+                type="button"
+                className="hud-btn hud-icon-btn"
+                onClick={() => onPartOffsetsChange({})}
+                title="Przywróć domyślny układ na środku stołu"
+                aria-label="Resetuj układ"
+              >
+                <RotateCcw size={14} />
+              </button>
+            )}
 
-          <button
-            type="button"
-            className={`hud-btn${showDims3D ? ' active' : ''}`}
-            aria-pressed={showDims3D}
-            onClick={() => setShowDims3D(!showDims3D)}
-            title="Pokaż linie wymiarowe bezpośrednio na modelu 3D"
-          >
-            Wymiary 3D
-          </button>
+            <button
+              type="button"
+              className={`hud-btn tool-btn${inspectMode ? ' active' : ''}`}
+              aria-pressed={inspectMode}
+              onClick={() => {
+                const next = !inspectMode;
+                setInspectMode(next);
+                setMoveMode(false);
+                if (!next) setInspectedGroup(null);
+              }}
+              title="Wybierz obiekt, aby unieść go nad stół i obejrzeć z każdej strony (także od spodu)"
+            >
+              {inspectMode && <span className="tool-dot" aria-hidden="true" />}
+              <span>Obejrzyj obiekt</span>
+            </button>
 
-          <button
-            type="button"
-            className={`hud-btn${xrayMode ? ' active' : ''}`}
-            aria-pressed={xrayMode}
-            onClick={() => setXrayMode(!xrayMode)}
-            title="Półprzezroczysty widok ułatwiający podgląd wnętrza"
-          >
-            Prześwit
-          </button>
+            <button
+              type="button"
+              className={`hud-btn tool-btn${dfmCheckMode ? ' active' : ''}`}
+              aria-pressed={dfmCheckMode}
+              onClick={() => setDfmCheckMode((v) => !v)}
+              title="Sprawdź, czy model ma trudne nawisy (>45°) lub za cienkie ścianki dla wybranej dyszy"
+            >
+              {dfmCheckMode && <span className="tool-dot" aria-hidden="true" />}
+              <span>Sprawdź wydruk</span>
+            </button>
+          </div>
 
-          <button
-            type="button"
-            className={`hud-btn${dfmCheckMode ? ' active' : ''}`}
-            aria-pressed={dfmCheckMode}
-            onClick={() => setDfmCheckMode((v) => !v)}
-            title="Sprawdź, czy model ma trudne nawisy (>45°) lub za cienkie ścianki dla wybranej dyszy"
-          >
-            Sprawdź wydruk
-          </button>
+          <div className="toolbar-group" role="group" aria-label="Przełączniki wyglądu">
+            <button
+              type="button"
+              className={`hud-btn hud-icon-btn${showDims3D ? ' active' : ''}`}
+              aria-pressed={showDims3D}
+              onClick={() => setShowDims3D(!showDims3D)}
+              title="Wymiary 3D — pokaż linie wymiarowe bezpośrednio na modelu"
+              aria-label="Wymiary 3D"
+            >
+              <Ruler size={14} />
+            </button>
+
+            <button
+              type="button"
+              className={`hud-btn hud-icon-btn${xrayMode ? ' active' : ''}`}
+              aria-pressed={xrayMode}
+              onClick={() => setXrayMode(!xrayMode)}
+              title="Prześwit — półprzezroczysty widok ułatwiający podgląd wnętrza"
+              aria-label="Prześwit"
+            >
+              <Eye size={14} />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -975,6 +972,23 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
               <th>Objętość / PLA</th>
               <td>
                 {volumeCm3.toFixed(1)} cm³ (~{estGramsPla.toFixed(0)} g)
+              </td>
+            </tr>
+            <tr>
+              <th>Stół</th>
+              <td>
+                <select
+                  className="bed-select table-bed-select"
+                  value={bedSize}
+                  onChange={(e) => onBedSizeChange(e.target.value as BedSize)}
+                  title="Rozmiar stołu drukarki"
+                  aria-label="Rozmiar stołu drukarki"
+                >
+                  <option value="180">180 × 180 mm (A1 mini)</option>
+                  <option value="220">220 × 220 mm (Ender / Neptune)</option>
+                  <option value="256">256 × 256 mm (Centauri Carbon 2)</option>
+                  <option value="none">Bez limitu</option>
+                </select>
               </td>
             </tr>
           </tbody>
