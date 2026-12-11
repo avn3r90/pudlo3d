@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.14] - 2026-12-11
+### Dodano
+- **Zakręcana pokrywka z gwintem (`screw`)** dla pudełek okrągłych ([screwBuilder.ts](src/worker/screwBuilder.ts)): 4-zwojowy gładki gwint śrubowy z szybkim zamykaniem (~1/2 obrotu), regulowanym luzem, ryflowanym chwytem zakrętki oraz szyjką ze skosem 45° bez podpór, licującą na równo z korpusem.
+- Nowy wzór **Radełkowanie (`knurl`)**: krzyżujące się diamentowe żłobienia ±45° na ściankach prostokątnych oraz ryflowanie chwytne na okrągłych pojemnikach.
+
 ## [0.0.13] - 2026-12-11
 ### Dodano
 - Nowy typ pokrywki: **Jaskółczy ogon (`sliding_dovetail`)** — wsuwana pokrywka ze skośnymi krawędziami 45° licująca idealnie na równo z górą pudełka (drukuje się w 100% bez podpór).

@@ -63,6 +63,7 @@ const LID_OPTIONS: { value: LidType; label: string }[] = [
   { value: 'overfit', label: 'Nakładana' },
   { value: 'sliding', label: 'Wsuwana' },
   { value: 'sliding_dovetail', label: 'Jaskółczy ogon' },
+  { value: 'screw', label: 'Gwint (okrągłe)' },
 ];
 
 const HANDLE_SHAPES: { value: LidHandleShape; label: string }[] = [
@@ -93,6 +94,7 @@ const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
   { value: 'plus', label: 'Krzyżyki' },
   { value: 'octagons', label: 'Ośmiokąty' },
   { value: 'hearts', label: 'Serca' },
+  { value: 'knurl', label: 'Radełkowanie' },
 ];
 
 const PATTERN_MODE_OPTIONS: { value: PatternMode; label: string }[] = [
@@ -421,7 +423,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               className={params.shape === 'rect' ? 'active' : ''}
-              onClick={() => update('shape', 'rect')}
+              onClick={() =>
+                onChange({
+                  ...params,
+                  shape: 'rect',
+                  lidType: params.lidType === 'screw' ? 'inset' : params.lidType,
+                })
+              }
             >
               Prostokątne
             </button>
@@ -434,7 +442,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   shape: 'round',
                   lidType:
                     params.lidType === 'sliding' || params.lidType === 'sliding_dovetail'
-                      ? 'inset'
+                      ? 'screw'
                       : params.lidType,
                   skadis: { ...params.skadis, enabled: false },
                 })
@@ -533,8 +541,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="segmented-3">
             {LID_OPTIONS.map((opt) => {
               const disabled =
-                (opt.value === 'sliding' || opt.value === 'sliding_dovetail') &&
-                params.shape === 'round';
+                ((opt.value === 'sliding' || opt.value === 'sliding_dovetail') &&
+                  params.shape === 'round') ||
+                (opt.value === 'screw' && params.shape === 'rect');
               return (
                 <button
                   key={opt.value}
@@ -587,11 +596,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
               )}
 
-              {params.lidType === 'overfit' && (
+              {(params.lidType === 'overfit' || params.lidType === 'screw') && (
                 <NumberSlider
-                  label="Wysokość kołnierza"
+                  label={
+                    params.lidType === 'screw' ? 'Wysokość gwintu zakrętki' : 'Wysokość kołnierza'
+                  }
                   value={params.lidSkirtHeight}
-                  min={4}
+                  min={5}
                   max={40}
                   step={1}
                   onChange={(v) => update('lidSkirtHeight', v)}

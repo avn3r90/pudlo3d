@@ -215,6 +215,18 @@ export function buildPattern2D(
     baseShape = makeOctagon(api, effectiveCellSize);
     dx = effectiveCellSize + patternRibWidth;
     dy = effectiveCellSize + patternRibWidth;
+  } else if (patternType === 'knurl') {
+    // Radełkowanie diamentowe (krzyżujące się paski ±45°)
+    const barW = Math.max(0.8, effectiveCellSize * 0.35);
+    const barL = effectiveCellSize * 1.4;
+    const b1 = CrossSection.square([barL, barW], true).rotate(45);
+    const b2 = CrossSection.square([barL, barW], true).rotate(-45);
+    baseShape = b1.add(b2);
+    b1.delete();
+    b2.delete();
+    dx = effectiveCellSize + patternRibWidth;
+    dy = effectiveCellSize + patternRibWidth;
+    staggerX = true;
   } else {
     baseShape = makeHeart(api, effectiveCellSize);
     dx = effectiveCellSize + patternRibWidth;

@@ -12,6 +12,7 @@ import { validateBoxParams } from '../utils/validation';
 import { buildPattern2D } from './patternBuilder';
 import { buildSkadisParts, computeSkadisAnchors, maskSkadisZones2D } from './skadisBuilder';
 import { buildLidHandleManifold } from './handleBuilder';
+import { applyScrewClosure } from './screwBuilder';
 
 let manifoldApiPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -129,7 +130,7 @@ function positionLidManifold(
     return lid.translate([x, 0, z]);
   }
 
-  if (lidType === 'overfit') {
+  if (lidType === 'overfit' || lidType === 'screw') {
     if (viewMode === 'assembled') {
       return lid.translate([0, 0, dimensions.outerHeight - lidSkirtHeight]);
     }
@@ -413,6 +414,8 @@ function buildGeometry(
     } else if (lidType === 'sliding_dovetail') {
       topReserved = lidThickness + 2.6;
     } else if (lidType === 'overfit') {
+      topReserved = lidSkirtHeight;
+    } else if (lidType === 'screw') {
       topReserved = lidSkirtHeight;
     }
 
@@ -710,6 +713,14 @@ function buildGeometry(
     }
   }
 
+  // Budowanie zakrętki gwintowanej dla pudełek okrągłych lub standardowych pokrywek
+  let screwLidManifold: Manifold | null = null;
+  if (lidType === 'screw') {
+    const screwRes = applyScrewClosure(api, boxManifold, params, dimensions);
+    boxManifold = screwRes.box;
+    screwLidManifold = screwRes.lid;
+  }
+
   // Zaczepy IKEA Skadis (gniazda lub zintegrowane haki na tylnej ściance)
   const skadisParts = buildSkadisParts(api, params, dimensions, skadisAnchors, viewMode);
   if (skadisParts.boxAdd) {
@@ -796,6 +807,10 @@ function buildGeometry(
       skirtInnerRaw.delete();
       skirtInner.delete();
       skirt.delete();
+    } else if (lidType === 'screw' && screwLidManifold) {
+      lidManifold = screwLidManifold;
+      lidBaseSec = CrossSection.circle(Math.max(4, outerWidth / 2 - wallThickness), 48);
+      lidTopZ = lidSkirtHeight + lidThickness;
     } else if (lidType === 'sliding') {
       const grooveDepth = wallThickness * 0.5;
       const lidW = innerWidth + 2 * (grooveDepth - lidClearance);

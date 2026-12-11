@@ -136,6 +136,10 @@ export function computeDimensions(params: BoxParams): ComputedDimensions {
     lidOuterWidth = round2(Math.max(0, innerWidth + 2 * (doveDepth - params.lidClearance)));
     lidOuterDepth = round2(Math.max(0, innerDepth + doveDepth * 0.6 + wall - params.lidClearance));
     lidOuterHeight = round2(params.lidThickness);
+  } else if (params.lidType === 'screw') {
+    lidOuterWidth = round2(outerWidth);
+    lidOuterDepth = round2(outerDepth);
+    lidOuterHeight = round2(params.lidThickness + params.lidSkirtHeight);
   }
 
   return {
@@ -247,13 +251,22 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
     }
   }
 
-  if (params.lidType === 'overfit') {
-    if (params.lidSkirtHeight < 3 || params.lidSkirtHeight > dimensions.outerHeight - 1) {
+  if (params.lidType === 'overfit' || params.lidType === 'screw') {
+    if (params.lidSkirtHeight < 5 || params.lidSkirtHeight > dimensions.outerHeight - 3) {
       errors.push(
-        `Wysokość kołnierza pokrywki musi wynosić od 3 mm do ${round2(
-          Math.max(3, dimensions.outerHeight - 1)
+        `Wysokość kołnierza / gwintu musi wynosić od 5 mm do ${round2(
+          Math.max(5, dimensions.outerHeight - 3)
         )} mm.`
       );
+    }
+  }
+
+  if (params.lidType === 'screw') {
+    if (params.shape !== 'round') {
+      errors.push('Zakręcana pokrywka z gwintem jest dostępna tylko dla pudełek okrągłych.');
+    }
+    if (dimensions.outerWidth < 26) {
+      errors.push('Minimalna średnica dla zakręcanego pojemnika to 26 mm.');
     }
   }
 
