@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.46] - 2026-12-12
+### Zmieniono (Runda 2 — Punkt 3)
+- Wyciszono aktywny stan przycisków segmentowych i zakładek trybu widoku: tło `--field`, tekst `--ink` i dolna kreska `2 px` w `--accent` (nieaktywne: sam tekst `--ink-soft`), z odstępem `8 px` między rzędami.
+- Pełne wypełnienie `--accent` pozostało wyłącznie dla głównego działania (eksportu **3MF**).
+
 ## [0.0.45] - 2026-12-12
 ### Zmieniono (Runda 2 — Punkt 2)
 - Zaktualizowano domyślne kolory filamentów PLA w `DEFAULT_BOX_PARAMS`: korpus i dno `#8F9794`, pokrywka `#D9DCD8`, wkładka `#6E7774`, przegrody `#B8693D` (presety bez zmian).

@@ -378,10 +378,11 @@ select {
   min-width: 0;
 }
 
+.section-body,
 .section-stack {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .section-heading {
@@ -571,10 +572,11 @@ select {
 .segmented-2 button,
 .segmented-3 button,
 .segmented-4 button {
-  background: var(--field);
+  background: var(--panel);
   border: none;
+  border-bottom: 2px solid transparent;
   color: var(--ink-soft);
-  padding: 6px 8px;
+  padding: 6px 8px 4px;
   font-weight: 600;
   font-size: 12px;
   cursor: pointer;
@@ -584,8 +586,9 @@ select {
 .segmented-2 button.active,
 .segmented-3 button.active,
 .segmented-4 button.active {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--field);
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
 .segmented button:disabled,
@@ -866,9 +869,10 @@ select {
 }
 
 .mini-btn.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: var(--field);
+  border-color: var(--line);
+  border-bottom: 2px solid var(--accent);
+  color: var(--ink);
 }
 
 .icon-btn {
@@ -1284,18 +1288,20 @@ select {
 }
 
 .view-mode-pills button {
-  background: transparent;
+  background: var(--panel);
   border: none;
+  border-bottom: 2px solid transparent;
   color: var(--ink-soft);
-  padding: 5px 9px;
+  padding: 5px 9px 3px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .view-mode-pills button.active {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--field);
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
 .hud-bottom-left {
