@@ -39,6 +39,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   dividerCols: 2,
   dividerRows: 2,
   dividerThickness: 1.2,
+  dividerHeightPercent: 100,
   colSplits: makeEvenSplits(2),
   rowSplits: makeEvenSplits(2),
 

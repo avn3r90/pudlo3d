@@ -141,6 +141,7 @@ export interface BoxParams {
   dividerCols: number;
   dividerRows: number;
   dividerThickness: number;
+  dividerHeightPercent: number;
   colSplits: number[];
   rowSplits: number[];
 

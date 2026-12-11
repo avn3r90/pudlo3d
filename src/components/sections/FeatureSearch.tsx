@@ -32,7 +32,7 @@ const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'qr-code', label: 'Kod QR na pokrywce (3MF)', keywords: 'qr kod etykieta link pokrywka', section: 'lid', sectionLabel: 'Pokrywka' },
   { id: 'insert-cutout', label: 'Wkładka na kształt przedmiotu (SVG / zdjęcie)', keywords: 'wkladka obrys ksztalt zdjecie svg shadowfoam klucz', section: 'insert', sectionLabel: 'Wkładka' },
   { id: 'lid-handle', label: 'Kreator uchwytu na pokrywce (10 kształtów)', keywords: 'uchwyt uchwyty galka palak luk stozek wglebienie', section: 'handles', sectionLabel: 'Uchwyty' },
-  { id: 'dividers', label: 'Organizer z przegrodami (kolumny, rzędy, edytor 2D)', keywords: 'przegrody organizer kolumny rzedy komory', section: 'dividers', sectionLabel: 'Przegrody' },
+  { id: 'dividers', label: 'Organizer z przegrodami (kolumny, rzędy, wysokość, edytor 2D)', keywords: 'przegrody organizer kolumny rzedy komory wysokosc przegrod', section: 'dividers', sectionLabel: 'Przegrody' },
   { id: 'pattern-type', label: 'Wzory na ścianach (plaster miodu, warkocz, fale, lamelki...)', keywords: 'wzory plaster miodu plecionka warkocz fale lamelki cegielki babelki gradient serca gwiazdki trojkaty paski radelkowanie', section: 'patterns', sectionLabel: 'Wzory' },
   { id: 'pattern-zone', label: 'Strefa wzoru, zaokrąglenie oczek i pozytyw/negatyw', keywords: 'strefa gora dol zaokraglij odwroc pozytyw negatyw', section: 'patterns', sectionLabel: 'Wzory' },
   { id: 'pattern-mode', label: 'Tryb wzoru (na wylot, wypukły, wyżłobiony, wkładka 3MF)', keywords: 'wylot wypukly wyzlobiony wkladka grawer', section: 'patterns', sectionLabel: 'Wzory' },

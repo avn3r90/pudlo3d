@@ -73,6 +73,21 @@ export const DividersSection: React.FC<DividersSectionProps> = ({
             onChange={handleRowsChange}
           />
 
+          <NumberSlider
+            label="Wysokość przegródek"
+            value={params.dividerHeightPercent ?? 100}
+            min={10}
+            max={100}
+            step={5}
+            unit="%"
+            hint={`~${Math.round(
+              (Math.max(2, dimensions.innerHeight - (params.lidType !== 'none' ? params.lidThickness + 1 : 0)) *
+                (params.dividerHeightPercent ?? 100)) /
+                100
+            )} mm (100% = pełna wysokość wnętrza)`}
+            onChange={(v) => update('dividerHeightPercent', v)}
+          />
+
           {!simpleMode && (
             <NumberSlider
               label="Grubość przegród"

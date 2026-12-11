@@ -1171,7 +1171,9 @@ function buildGeometry(
       dividerTopZ = outerHeight - lidThickness - 2.8;
     }
 
-    const dividerHeight = Math.max(2, dividerTopZ - bottomThickness);
+    const maxDividerHeight = Math.max(2, dividerTopZ - effectiveBottomZ);
+    const divPct = Math.max(10, Math.min(100, params.dividerHeightPercent ?? 100)) / 100;
+    const dividerHeight = Math.max(2, maxDividerHeight * divPct);
     const strips: CrossSection[] = [];
 
     for (const frac of params.colSplits) {
@@ -1193,10 +1195,10 @@ function buildGeometry(
       for (const s of strips) s.delete();
 
       const rawDiv = combined2d.extrude(dividerHeight);
-      const divTranslated = rawDiv.translate([0, 0, bottomThickness]);
+      const divTranslated = rawDiv.translate([0, 0, effectiveBottomZ]);
 
       const innerClipRaw = innerSection.extrude(dividerHeight);
-      const innerClip = innerClipRaw.translate([0, 0, bottomThickness]);
+      const innerClip = innerClipRaw.translate([0, 0, effectiveBottomZ]);
 
       dividersManifold = divTranslated.intersect(innerClip);
 
@@ -1234,12 +1236,12 @@ function buildGeometry(
             const botStrip = Manifold.cube([cellW, ramp, 0.2], true).translate([
               cx,
               y0 + ramp / 2,
-              bottomThickness + 0.1,
+              effectiveBottomZ + 0.1,
             ]);
             const frontStrip = Manifold.cube([cellW, 0.2, ramp], true).translate([
               cx,
               y0 + 0.1,
-              bottomThickness + ramp / 2,
+              effectiveBottomZ + ramp / 2,
             ]);
             const wedge = Manifold.hull([botStrip, frontStrip]);
             botStrip.delete();

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.51] - 2026-12-12
+### Dodano
+- **Regulacja wysokości przegródek** (`dividerHeightPercent`, `10–100%`, domyślnie `100%`) w sekcji **Przegrody**, pozwalająca zrobić niższe przegródki (z podglądem przybliżonej wysokości w `mm`).
+
 ## [0.0.50] - 2026-12-12
 ### Dodano (Runda 2 — Punkt 7: Detale)
 - **Nazwa projektu w tabelce wymiarowej** (`App.tsx`, `Viewport3D.tsx`): edytowalny górny wiersz z domyślnym `pudlo3d_SxGxW`, używany automatycznie jako nazwa pobieranych plików (STL, STL ZIP, 3MF, JSON).
