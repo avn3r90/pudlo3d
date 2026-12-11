@@ -213,6 +213,14 @@ export const App: React.FC = () => {
             parts={parts}
             dimensions={validation.dimensions}
             hasLid={hasSeparateParts}
+            lidType={params.lidType}
+            lidHandle={params.lidHandle}
+            onMoveHandle={(offsetX, offsetY) =>
+              setParams((prev) => ({
+                ...prev,
+                lidHandle: { ...prev.lidHandle, offsetX, offsetY },
+              }))
+            }
             viewMode={viewMode}
             onViewModeChange={setViewMode}
             totalVolumeMm3={totalVolumeMm3}

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.19] - 2026-12-11
+### Dodano
+- **Przeciąganie uchwytu bezpośrednio po pokrywce w 3D** ([Viewport3D.tsx](src/components/Viewport3D.tsx)): kliknięcie i przeciągnięcie uchwytu przesuwa go w dowolne miejsce na pokrywce, z automatycznym przyciąganiem (snapem ±4 mm) do osi środka `X = 0` i `Y = 0` oraz zielonymi liniami pomocniczymi.
+
 ## [0.0.18] - 2026-12-11
 ### Dodano
 - **Pokrywka na zawiasie bez śrubek (`hinge`)** ([hingeBuilder.ts](src/worker/hingeBuilder.ts)): zatrzaskowe zawiasy stożkowe (gniazda ze skosem 45° na tylnej ściance + ramiona z czopami na pokrywce), opcjonalny przedni zatrzask, otwieranie o 105° w widoku *Rozłożone* (i po kliknięciu pokrywki!) oraz płaskie ułożenie deklem do stołu w pozycji *Do druku* (zero podpór).

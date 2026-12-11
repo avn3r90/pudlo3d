@@ -1,12 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { BedSize, ComputedDimensions, MeshPartData, ViewMode } from '../types/cad';
+import type {
+  BedSize,
+  ComputedDimensions,
+  LidHandleSettings,
+  LidType,
+  MeshPartData,
+  ViewMode,
+} from '../types/cad';
 
 interface Viewport3DProps {
   parts: MeshPartData[];
   dimensions: ComputedDimensions;
   hasLid: boolean;
+  lidType: LidType;
+  lidHandle: LidHandleSettings;
+  onMoveHandle: (offsetX: number, offsetY: number) => void;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   totalVolumeMm3: number;
@@ -21,6 +31,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   parts,
   dimensions,
   hasLid,
+  lidType,
+  lidHandle,
+  onMoveHandle,
   viewMode,
   onViewModeChange,
   totalVolumeMm3,
@@ -35,9 +48,13 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const modelGroupRef = useRef<THREE.Group | null>(null);
   const bedGroupRef = useRef<THREE.Group | null>(null);
   const dimsGroupRef = useRef<THREE.Group | null>(null);
+  const snapGroupRef = useRef<THREE.Group | null>(null);
   const bboxHelperRef = useRef<THREE.Box3Helper | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
   const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
+  const draggingHandleRef = useRef(false);
+  const handlePlaneZRef = useRef(0);
 
   const [xrayMode, setXrayMode] = useState(false);
   const [showDims3D, setShowDims3D] = useState(false);
@@ -72,6 +89,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     controls.dampingFactor = 0.08;
     controls.target.set(0, 0, 25);
     controls.update();
+    controlsRef.current = controls;
 
     // Wielopunktowe oświetlenie CAD — dobrze doświetla wnętrze pudełka i dno
     const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.85);
@@ -101,6 +119,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const dimsGroup = new THREE.Group();
     scene.add(dimsGroup);
     dimsGroupRef.current = dimsGroup;
+
+    const snapGroup = new THREE.Group();
+    scene.add(snapGroup);
+    snapGroupRef.current = snapGroup;
 
     let animId = 0;
     const animate = () => {
@@ -307,11 +329,130 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const volumeCm3 = totalVolumeMm3 / 1000;
   const estGramsPla = volumeCm3 * 1.24;
 
+  const clearSnapGuides = () => {
+    const snapGroup = snapGroupRef.current;
+    if (!snapGroup) return;
+    while (snapGroup.children.length > 0) {
+      const child = snapGroup.children.pop()!;
+      if (child instanceof THREE.Line) {
+        child.geometry.dispose();
+        if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+        else child.material.dispose();
+      }
+    }
+  };
+
+  const drawSnapGuides = (snapX: boolean, snapY: boolean, z: number) => {
+    clearSnapGuides();
+    const snapGroup = snapGroupRef.current;
+    if (!snapGroup) return;
+    const hw = dimensions.lidOuterWidth / 2;
+    const hd = dimensions.lidOuterDepth / 2;
+    if (snapX) {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, -hd, z + 0.3),
+        new THREE.Vector3(0, hd, z + 0.3),
+      ]);
+      snapGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x22c55e })));
+    }
+    if (snapY) {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-hw, 0, z + 0.3),
+        new THREE.Vector3(hw, 0, z + 0.3),
+      ]);
+      snapGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x22c55e })));
+    }
+  };
+
+  const getLidTopZ = () => {
+    if (lidType === 'inset') return dimensions.outerHeight;
+    if (lidType === 'sliding') return dimensions.outerHeight - 1.6;
+    if (lidType === 'sliding_dovetail') return dimensions.outerHeight;
+    if (lidType === 'overfit' || lidType === 'screw' || lidType === 'hinge') {
+      return dimensions.outerHeight + 2;
+    }
+    return dimensions.outerHeight;
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
+
+    if (
+      lidType !== 'none' &&
+      lidHandle.enabled &&
+      viewMode === 'assembled' &&
+      cameraRef.current &&
+      modelGroupRef.current &&
+      containerRef.current
+    ) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(ndc, cameraRef.current);
+      const meshes = modelGroupRef.current.children.filter((c) => c instanceof THREE.Mesh);
+      const hits = raycaster.intersectObjects(meshes, false);
+
+      if (hits.length > 0 && hits[0].object.userData?.partName === 'Pokrywka') {
+        const pt = hits[0].point;
+        const hitNearHandle =
+          Math.abs(pt.x - lidHandle.offsetX) <= Math.max(10, lidHandle.width / 2 + 4) &&
+          Math.abs(pt.y - lidHandle.offsetY) <= Math.max(10, lidHandle.depth / 2 + 4);
+
+        if (hitNearHandle) {
+          draggingHandleRef.current = true;
+          handlePlaneZRef.current = getLidTopZ();
+          if (controlsRef.current) controlsRef.current.enabled = false;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+      }
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingHandleRef.current || !cameraRef.current || !containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(ndc, cameraRef.current);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -handlePlaneZRef.current);
+    const target = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(plane, target)) return;
+
+    const maxX = Math.max(4, dimensions.lidOuterWidth / 2 - lidHandle.width / 2 - 3);
+    const maxY = Math.max(4, dimensions.lidOuterDepth / 2 - lidHandle.depth / 2 - 3);
+
+    let nx = Math.max(-maxX, Math.min(maxX, target.x));
+    let ny = Math.max(-maxY, Math.min(maxY, target.y));
+
+    const snapX = Math.abs(nx) < 4;
+    const snapY = Math.abs(ny) < 4;
+    if (snapX) nx = 0;
+    if (snapY) ny = 0;
+
+    drawSnapGuides(snapX, snapY, handlePlaneZRef.current);
+    onMoveHandle(Math.round(nx), Math.round(ny));
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (draggingHandleRef.current) {
+      draggingHandleRef.current = false;
+      clearSnapGuides();
+      if (controlsRef.current) controlsRef.current.enabled = true;
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+      pointerDownPosRef.current = null;
+      return;
+    }
+
     if (!hasLid || !pointerDownPosRef.current || !cameraRef.current || !modelGroupRef.current || !containerRef.current) {
       return;
     }
@@ -340,6 +481,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         ref={containerRef}
         className="viewport-canvas"
         onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
       />
 
@@ -464,7 +606,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       </div>
 
       <div className="hud-bottom-left">
-        Obrót: LPM • Przesuwanie: PPM • Zoom: rolka{hasLid ? ' • Kliknij pokrywkę, aby ją zdjąć/założyć' : ''} • Eksport w pozycji do druku
+        Obrót: LPM • Przesuwanie: PPM • Zoom: rolka{hasLid ? ' • Kliknij pokrywkę, aby ją zdjąć' : ''}
+        {lidHandle.enabled && lidType !== 'none' && viewMode === 'assembled'
+          ? ' • Przeciągnij uchwyt po pokrywce (przyciąga do środka)'
+          : ''}
       </div>
     </div>
   );
