@@ -34,9 +34,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const sceneRef = useRef<THREE.Scene | null>(null);
   const modelGroupRef = useRef<THREE.Group | null>(null);
   const bedGroupRef = useRef<THREE.Group | null>(null);
+  const dimsGroupRef = useRef<THREE.Group | null>(null);
   const bboxHelperRef = useRef<THREE.Box3Helper | null>(null);
 
   const [xrayMode, setXrayMode] = useState(false);
+  const [showDims3D, setShowDims3D] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -92,6 +94,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const bedGroup = new THREE.Group();
     scene.add(bedGroup);
     bedGroupRef.current = bedGroup;
+
+    const dimsGroup = new THREE.Group();
+    scene.add(dimsGroup);
+    dimsGroupRef.current = dimsGroup;
 
     let animId = 0;
     const animate = () => {
@@ -212,6 +218,77 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     }
   }, [parts, xrayMode]);
 
+  // Opcjonalne linie i etykiety wymiarów bezpośrednio na modelu 3D
+  useEffect(() => {
+    const dimsGroup = dimsGroupRef.current;
+    if (!dimsGroup) return;
+
+    while (dimsGroup.children.length > 0) {
+      const child = dimsGroup.children.pop()!;
+      if (child instanceof THREE.Line) {
+        child.geometry.dispose();
+        if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+        else child.material.dispose();
+      } else if (child instanceof THREE.Sprite) {
+        child.material.map?.dispose();
+        child.material.dispose();
+      }
+    }
+
+    if (!showDims3D || parts.length === 0) return;
+
+    const w = dimensions.outerWidth;
+    const d = dimensions.outerDepth;
+    const h = dimensions.outerHeight;
+    const pad = 10;
+
+    const addDimensionLine = (
+      p1: [number, number, number],
+      p2: [number, number, number],
+      labelText: string,
+      colorHex: number
+    ) => {
+      const pts = [new THREE.Vector3(...p1), new THREE.Vector3(...p2)];
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({ color: colorHex });
+      dimsGroup.add(new THREE.Line(geo, mat));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.strokeStyle = '#' + colorHex.toString(16).padStart(6, '0');
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(8, 8, 240, 48, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, 128, 33);
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const spriteMat = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.position.set((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2 + 4);
+      sprite.scale.set(28, 7, 1);
+      dimsGroup.add(sprite);
+    };
+
+    // Szerokość (X) z przodu
+    addDimensionLine([-w / 2, -d / 2 - pad, 0.5], [w / 2, -d / 2 - pad, 0.5], `X: ${w} mm`, 0x60a5fa);
+    // Głębokość (Y) z boku
+    addDimensionLine([w / 2 + pad, -d / 2, 0.5], [w / 2 + pad, d / 2, 0.5], `Y: ${d} mm`, 0x34d399);
+    // Wysokość (Z) na narożniku
+    addDimensionLine([-w / 2 - pad, -d / 2 - pad, 0], [-w / 2 - pad, -d / 2 - pad, h], `Z: ${h} mm`, 0xfbbf24);
+  }, [showDims3D, parts, dimensions]);
+
   const bedNum = bedSize === 'none' ? Infinity : Number(bedSize);
   const fitsBox =
     dimensions.outerWidth <= bedNum &&
@@ -276,6 +353,21 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       </div>
 
       <div className="hud-top-right">
+        <button
+          type="button"
+          className={`mini-btn ${showDims3D ? 'active-outline' : ''}`}
+          style={{
+            background: showDims3D ? 'rgba(59, 130, 246, 0.25)' : 'rgba(15, 23, 42, 0.88)',
+            padding: '7px 10px',
+            borderRadius: 8,
+            fontWeight: 600,
+          }}
+          onClick={() => setShowDims3D(!showDims3D)}
+          title="Pokaż linie wymiarowe bezpośrednio na modelu 3D"
+        >
+          {showDims3D ? 'Wymiary 3D: WŁ' : 'Wymiary 3D'}
+        </button>
+
         <button
           type="button"
           className={`mini-btn ${xrayMode ? 'active-outline' : ''}`}

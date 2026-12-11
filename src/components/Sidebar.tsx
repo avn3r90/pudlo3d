@@ -698,32 +698,120 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     />
                   )}
 
-                  <NumberSlider
-                    label="Margines od krawędzi"
-                    value={params.patternEdgeMargin}
-                    min={1}
-                    max={30}
-                    step={1}
-                    onChange={(v) => update('patternEdgeMargin', v)}
-                  />
+                  <div className="section-toggle-row" style={{ marginTop: 4 }}>
+                    <span className="param-label">Marginesy boczne</span>
+                    <label className="switch-label">
+                      <input
+                        type="checkbox"
+                        checked={params.patternLinkLR}
+                        onChange={(e) => {
+                          const linked = e.target.checked;
+                          onChange({
+                            ...params,
+                            patternLinkLR: linked,
+                            patternRightMargin: linked
+                              ? params.patternLeftMargin
+                              : params.patternRightMargin,
+                          });
+                        }}
+                      />
+                      <span>Połącz lewy/prawy</span>
+                    </label>
+                  </div>
 
-                  <NumberSlider
-                    label="Margines od dna"
-                    value={params.patternBottomMargin}
-                    min={1}
-                    max={30}
-                    step={1}
-                    onChange={(v) => update('patternBottomMargin', v)}
-                  />
+                  {params.patternLinkLR ? (
+                    <NumberSlider
+                      label="Margines lewy i prawy"
+                      value={params.patternLeftMargin}
+                      min={1}
+                      max={40}
+                      step={1}
+                      onChange={(v) =>
+                        onChange({
+                          ...params,
+                          patternEdgeMargin: v,
+                          patternLeftMargin: v,
+                          patternRightMargin: v,
+                        })
+                      }
+                    />
+                  ) : (
+                    <>
+                      <NumberSlider
+                        label="Margines lewy"
+                        value={params.patternLeftMargin}
+                        min={1}
+                        max={40}
+                        step={1}
+                        onChange={(v) => update('patternLeftMargin', v)}
+                      />
+                      <NumberSlider
+                        label="Margines prawy"
+                        value={params.patternRightMargin}
+                        min={1}
+                        max={40}
+                        step={1}
+                        onChange={(v) => update('patternRightMargin', v)}
+                      />
+                    </>
+                  )}
 
-                  <NumberSlider
-                    label="Margines od góry"
-                    value={params.patternTopMargin}
-                    min={1}
-                    max={30}
-                    step={1}
-                    onChange={(v) => update('patternTopMargin', v)}
-                  />
+                  <div className="section-toggle-row" style={{ marginTop: 4 }}>
+                    <span className="param-label">Marginesy góra / dół</span>
+                    <label className="switch-label">
+                      <input
+                        type="checkbox"
+                        checked={params.patternLinkTB}
+                        onChange={(e) => {
+                          const linked = e.target.checked;
+                          onChange({
+                            ...params,
+                            patternLinkTB: linked,
+                            patternTopMargin: linked
+                              ? params.patternBottomMargin
+                              : params.patternTopMargin,
+                          });
+                        }}
+                      />
+                      <span>Połącz góra/dół</span>
+                    </label>
+                  </div>
+
+                  {params.patternLinkTB ? (
+                    <NumberSlider
+                      label="Margines od dna i góry"
+                      value={params.patternBottomMargin}
+                      min={1}
+                      max={40}
+                      step={1}
+                      onChange={(v) =>
+                        onChange({
+                          ...params,
+                          patternBottomMargin: v,
+                          patternTopMargin: v,
+                        })
+                      }
+                    />
+                  ) : (
+                    <>
+                      <NumberSlider
+                        label="Margines od dna"
+                        value={params.patternBottomMargin}
+                        min={1}
+                        max={40}
+                        step={1}
+                        onChange={(v) => update('patternBottomMargin', v)}
+                      />
+                      <NumberSlider
+                        label="Margines od góry"
+                        value={params.patternTopMargin}
+                        min={1}
+                        max={40}
+                        step={1}
+                        onChange={(v) => update('patternTopMargin', v)}
+                      />
+                    </>
+                  )}
                 </>
               )}
             </>

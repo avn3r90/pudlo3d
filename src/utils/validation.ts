@@ -39,8 +39,12 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   patternRotation: 0,
   patternDepth: 0.8,
   patternEdgeMargin: 6.0,
+  patternLeftMargin: 6.0,
+  patternRightMargin: 6.0,
+  patternLinkLR: true,
   patternBottomMargin: 6.0,
   patternTopMargin: 6.0,
+  patternLinkTB: true,
   patternFaces: {
     front: true,
     back: true,

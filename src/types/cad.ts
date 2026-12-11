@@ -86,8 +86,12 @@ export interface BoxParams {
   patternRotation: number;
   patternDepth: number;
   patternEdgeMargin: number;
+  patternLeftMargin: number;
+  patternRightMargin: number;
+  patternLinkLR: boolean;
   patternBottomMargin: number;
   patternTopMargin: number;
+  patternLinkTB: boolean;
   patternFaces: PatternFaces;
 
   // Etap 4: Kolory i pasek wysokości

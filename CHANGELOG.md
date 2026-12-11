@@ -6,6 +6,8 @@ Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 ### Dodano
 - Utworzono plik `CHANGELOG.md` z historią zmian od początku projektu.
 - Nowe wzory na ścianach, dnie i pokrywce: **Proste oczka**, **Paski** (z możliwością obrotu pod dowolnym kątem), **Trójkąty** oraz **Gwiazdki**.
+- Opcja spinania marginesów wzoru w pary (**Połącz lewy/prawy** oraz **Połącz góra/dół**) z możliwością rozłączenia i niezależnej regulacji.
+- Opcjonalne linie i etykiety wymiarów bezpośrednio na modelu 3D (przycisk **Wymiary 3D** w podglądzie).
 
 ## [0.0.7] - 2026-12-11
 ### Dodano

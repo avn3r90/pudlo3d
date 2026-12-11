@@ -299,11 +299,17 @@ function buildGeometry(
       patternMode,
       patternDepth,
       patternEdgeMargin,
+      patternLeftMargin,
+      patternRightMargin,
+      patternLinkLR,
       patternBottomMargin,
       patternTopMargin,
       patternFaces,
       patternRibWidth,
     } = params;
+
+    const leftM = patternLeftMargin ?? patternEdgeMargin;
+    const rightM = patternLinkLR ? leftM : (patternRightMargin ?? patternEdgeMargin);
 
     const boxAddParts: Manifold[] = [];
     const boxSubParts: Manifold[] = [];
@@ -330,11 +336,15 @@ function buildGeometry(
           : patternDepth + 0.3;
 
     if (shape === 'rect' && safeH >= 4) {
-      const uMargin = Math.max(wallThickness, effectiveRadius) + patternEdgeMargin;
+      const cornerPad = Math.max(wallThickness, effectiveRadius);
 
-      const fbW = outerWidth - 2 * uMargin;
+      const fbMin = -outerWidth / 2 + cornerPad + leftM;
+      const fbMax = outerWidth / 2 - cornerPad - rightM;
+      const fbW = fbMax - fbMin;
+      const fbCenterU = (fbMin + fbMax) / 2;
+
       if (fbW >= 4 && (patternFaces.front || patternFaces.back)) {
-        let safeFBBase = CrossSection.square([fbW, safeH], true).translate([0, vCenter]);
+        let safeFBBase = CrossSection.square([fbW, safeH], true).translate([fbCenterU, vCenter]);
         if (params.dividersEnabled && params.colSplits.length > 0) {
           safeFBBase = maskDividerStrips2D(
             api,
@@ -372,7 +382,7 @@ function buildGeometry(
         };
 
         if (skadisAnchors.length === 0 || !patternFaces.back) {
-          const patFB = buildPattern2D(api, safeFBBase, fbW, safeH, [0, vCenter], params);
+          const patFB = buildPattern2D(api, safeFBBase, fbW, safeH, [fbCenterU, vCenter], params);
           if (patFB) {
             if (patternFaces.front) applyFBPattern(patFB, true);
             if (patternFaces.back) applyFBPattern(patFB, false);
@@ -380,7 +390,14 @@ function buildGeometry(
           }
         } else {
           if (patternFaces.front) {
-            const patFront = buildPattern2D(api, safeFBBase, fbW, safeH, [0, vCenter], params);
+            const patFront = buildPattern2D(
+              api,
+              safeFBBase,
+              fbW,
+              safeH,
+              [fbCenterU, vCenter],
+              params
+            );
             if (patFront) {
               applyFBPattern(patFront, true);
               patFront.delete();
@@ -393,7 +410,7 @@ function buildGeometry(
               skadisAnchors,
               params
             );
-            const patBack = buildPattern2D(api, safeBack, fbW, safeH, [0, vCenter], params);
+            const patBack = buildPattern2D(api, safeBack, fbW, safeH, [fbCenterU, vCenter], params);
             safeBack.delete();
             if (patBack) {
               applyFBPattern(patBack, false);
@@ -405,9 +422,12 @@ function buildGeometry(
         safeFBBase.delete();
       }
 
-      const lrW = outerDepth - 2 * uMargin;
+      const lrMin = -outerDepth / 2 + cornerPad + leftM;
+      const lrMax = outerDepth / 2 - cornerPad - rightM;
+      const lrW = lrMax - lrMin;
+      const lrCenterU = (lrMin + lrMax) / 2;
       if (lrW >= 4 && (patternFaces.left || patternFaces.right)) {
-        let safeLR = CrossSection.square([lrW, safeH], true).translate([0, vCenter]);
+        let safeLR = CrossSection.square([lrW, safeH], true).translate([lrCenterU, vCenter]);
         if (params.dividersEnabled && params.rowSplits.length > 0) {
           safeLR = maskDividerStrips2D(
             api,
@@ -421,7 +441,7 @@ function buildGeometry(
           );
         }
 
-        const patLR = buildPattern2D(api, safeLR, lrW, safeH, [0, vCenter], params);
+        const patLR = buildPattern2D(api, safeLR, lrW, safeH, [lrCenterU, vCenter], params);
         safeLR.delete();
 
         if (patLR) {
