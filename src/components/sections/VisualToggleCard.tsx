@@ -1,7 +1,13 @@
 import React from 'react';
 import { ToggleSwitch } from '../ToggleSwitch';
 
-export type VisualExplainKind = 'bottom_chamfer' | 'stacking_lip' | 'finger_scoop';
+export type VisualExplainKind =
+  | 'bottom_chamfer'
+  | 'stacking_lip'
+  | 'finger_scoop'
+  | 'magnets'
+  | 'snap_fit'
+  | 'drawer_frame';
 
 interface VisualToggleCardProps {
   kind: VisualExplainKind;
@@ -58,6 +64,44 @@ const ExplainSvg: React.FC<{ kind: VisualExplainKind }> = ({ kind }) => {
           {/* Small screw / item sliding up */}
           <circle cx="29" cy="31" r="3" />
           <path d="M35 28 L46 18 M41 18 H46 V23" />
+        </>
+      )}
+
+      {kind === 'magnets' && (
+        <>
+          {/* Corner pocket in box rim + lid with matching magnet */}
+          <path d="M10 30 V48 H78 V30" />
+          <rect x="20" y="30" width="14" height="8" />
+          {/* Lid above with magnet */}
+          <path d="M10 10 H78 V20 H10 Z" />
+          <rect x="20" y="14" width="14" height="6" />
+          {/* Attraction arrows */}
+          <path d="M27 22 V28" />
+          <path d="M48 16 H68 M48 36 H68" />
+        </>
+      )}
+
+      {kind === 'snap_fit' && (
+        <>
+          {/* Box wall with shallow groove */}
+          <path d="M20 12 V48 H34 V32 L30 28 L34 24 V12 Z" />
+          {/* Lid edge with rounded snap bump clicking into groove */}
+          <path d="M38 12 H74 V20 H44 V24 L37 28 L44 32 V40 H38 Z" />
+          <path d="M46 28 H58 M49 25 L46 28 L49 31" />
+        </>
+      )}
+
+      {kind === 'drawer_frame' && (
+        <>
+          {/* Outer shelf frame */}
+          <rect x="12" y="6" width="54" height="40" />
+          <line x1="12" y1="26" x2="66" y2="26" />
+          {/* Lower drawer slightly pulled out */}
+          <rect x="16" y="30" width="46" height="12" />
+          <rect x="24" y="33" width="38" height="12" />
+          <line x1="40" y1="39" x2="48" y2="39" />
+          {/* Upper drawer inside */}
+          <rect x="16" y="10" width="46" height="12" />
         </>
       )}
     </svg>

@@ -11,6 +11,7 @@ import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
 import { ToleranceTesterCard } from './ToleranceTesterCard';
 import { HandleThumbnail, LidThumbnail } from './VisualThumbnails';
+import { VisualToggleCard } from './VisualToggleCard';
 
 interface LidSectionProps {
   params: BoxParams;
@@ -163,6 +164,49 @@ export const LidSection: React.FC<LidSectionProps> = ({
           )}
         </div>
       )}
+
+      {params.shape === 'rect' &&
+        !params.split5Parts &&
+        (params.lidType === 'inset' || params.lidType === 'overfit') && (
+          <div className="sub-group">
+            <VisualToggleCard
+              kind="magnets"
+              title="Magnesy w narożnikach"
+              description="Wycina okrągłe gniazda w 4 narożnikach pudełka i pokrywki pod wklejane magnesy neodymowe."
+              checked={params.magnetsEnabled}
+              onChange={(v) => update('magnetsEnabled', v)}
+            />
+
+            {params.magnetsEnabled && (
+              <>
+                <NumberSlider
+                  label="Średnica magnesu"
+                  value={params.magnetDiameter}
+                  min={3}
+                  max={12}
+                  step={1}
+                  onChange={(v) => update('magnetDiameter', v)}
+                />
+                <NumberSlider
+                  label="Grubość magnesu"
+                  value={params.magnetThickness}
+                  min={1}
+                  max={5}
+                  step={0.5}
+                  onChange={(v) => update('magnetThickness', v)}
+                />
+              </>
+            )}
+
+            <VisualToggleCard
+              kind="snap_fit"
+              title="Zatrzask klikający (Snap-fit)"
+              description="Dodaje małe sprężyste wypusty po bokach pokrywki, żeby zamykała się na wyczuwalny klik."
+              checked={params.snapFitEnabled}
+              onChange={(v) => update('snapFitEnabled', v)}
+            />
+          </div>
+        )}
 
       {params.lidType !== 'none' && onDownloadToleranceTest && (
         <ToleranceTesterCard

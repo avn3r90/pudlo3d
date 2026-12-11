@@ -127,6 +127,15 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   bottomChamferEnabled: false,
   dividerFingerScoop: false,
   stackingLipEnabled: false,
+
+  magnetsEnabled: false,
+  magnetDiameter: 6,
+  magnetThickness: 2,
+  snapFitEnabled: false,
+  drawerFrameEnabled: false,
+  drawerCols: 1,
+  drawerRows: 2,
+  drawerClearance: 0.4,
 };
 
 function round2(value: number): number {

@@ -273,6 +273,7 @@ export const App: React.FC = () => {
     params.lidType !== 'none' ||
     (params.skadis.enabled && params.skadis.mountMode === 'slide_in') ||
     (params.colors.dualShellEnabled && params.colors.dualShellSeparatePrint) ||
+    params.drawerFrameEnabled ||
     params.split5Parts;
 
   return (

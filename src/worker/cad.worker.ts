@@ -16,6 +16,7 @@ import { buildSplit5Parts } from './splitBoxBuilder';
 import { applyScrewClosure } from './screwBuilder';
 import { buildHingeLidParts } from './hingeBuilder';
 import { buildToleranceTestParts } from './toleranceTestBuilder';
+import { buildDrawerFrameManifold } from './drawerFrameBuilder';
 
 let manifoldApiPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -1475,6 +1476,180 @@ function buildGeometry(
 
     lidBaseSec?.delete();
 
+    // Etap D: Magnesy neodymowe i zatrzask klikający (dla pudełek prostokątnych z pokrywką na rancie / nakładaną)
+    if (
+      lidManifold &&
+      shape === 'rect' &&
+      !params.split5Parts &&
+      (lidType === 'inset' || lidType === 'overfit')
+    ) {
+      let curLid: Manifold = lidManifold;
+      const mDiam = Math.max(3, Math.min(12, params.magnetDiameter));
+      const mDepth = Math.max(1, Math.min(5, params.magnetThickness));
+      const mRad = mDiam / 2 + 0.15;
+      const bossPad = 1.6;
+      const bossR = mRad + bossPad;
+
+      if (params.magnetsEnabled && innerWidth > bossR * 3 && innerDepth > bossR * 3) {
+        const cornerOffX = innerWidth / 2 - bossR + 0.4;
+        const cornerOffY = innerDepth / 2 - bossR + 0.4;
+        const corners: [number, number][] = [
+          [-cornerOffX, -cornerOffY],
+          [cornerOffX, -cornerOffY],
+          [-cornerOffX, cornerOffY],
+          [cornerOffX, cornerOffY],
+        ];
+
+        const bossH = mDepth + 1.4;
+        const boxRimZ =
+          lidType === 'inset' ? outerHeight - lidThickness : outerHeight;
+        const boxBosses: Manifold[] = [];
+        const boxPockets: Manifold[] = [];
+        const lidPockets: Manifold[] = [];
+
+        for (const [cx, cy] of corners) {
+          const boss = Manifold.cylinder(bossH, bossR, bossR, 24).translate([
+            cx,
+            cy,
+            boxRimZ - bossH,
+          ]);
+          const pocket = Manifold.cylinder(mDepth + 0.3, mRad, mRad, 24).translate([
+            cx,
+            cy,
+            boxRimZ - mDepth - 0.15,
+          ]);
+          boxBosses.push(boss);
+          boxPockets.push(pocket);
+
+          if (lidType === 'inset') {
+            const lidBoss = Manifold.cylinder(
+              Math.max(1.2, lidThickness - 0.6),
+              bossR,
+              bossR,
+              24
+            ).translate([cx, cy, 0]);
+            const nextLid: Manifold = curLid.add(lidBoss);
+            curLid.delete();
+            lidBoss.delete();
+            curLid = nextLid;
+
+            lidPockets.push(
+              Manifold.cylinder(
+                Math.min(mDepth + 0.15, Math.max(0.8, lidThickness - 0.6)),
+                mRad,
+                mRad,
+                24
+              ).translate([cx, cy, -0.1])
+            );
+          } else {
+            lidPockets.push(
+              Manifold.cylinder(
+                Math.min(mDepth + 0.15, Math.max(0.8, lidThickness - 0.6)),
+                mRad,
+                mRad,
+                24
+              ).translate([cx, cy, lidSkirtHeight - 0.1])
+            );
+          }
+        }
+
+        const allBosses = Manifold.union(boxBosses);
+        const allBoxPockets = Manifold.union(boxPockets);
+        const allLidPockets = Manifold.union(lidPockets);
+        for (const m of [...boxBosses, ...boxPockets, ...lidPockets]) m.delete();
+
+        const boxWithBosses = boxManifold.add(allBosses);
+        const boxWithPockets = boxWithBosses.subtract(allBoxPockets);
+        boxManifold.delete();
+        boxWithBosses.delete();
+        allBosses.delete();
+        allBoxPockets.delete();
+        boxManifold = boxWithPockets;
+
+        const lidWithPockets: Manifold = curLid.subtract(allLidPockets);
+        curLid.delete();
+        allLidPockets.delete();
+        curLid = lidWithPockets;
+      }
+
+      if (params.snapFitEnabled) {
+        const snapLen = Math.min(18, Math.max(8, innerDepth * 0.25));
+        const snapR = 0.75;
+        if (lidType === 'inset') {
+          const lx = innerWidth / 2 - lidClearance;
+          const lz = lidThickness * 0.5;
+          const bL = Manifold.cube([snapR * 2, snapLen, snapR * 1.8], true).translate([
+            -lx,
+            0,
+            lz,
+          ]);
+          const bR = Manifold.cube([snapR * 2, snapLen, snapR * 1.8], true).translate([
+            lx,
+            0,
+            lz,
+          ]);
+          const nextLid: Manifold = curLid.add(bL).add(bR);
+          curLid.delete();
+          bL.delete();
+          bR.delete();
+          curLid = nextLid;
+
+          const gz = outerHeight - lidThickness * 0.5;
+          const gL = Manifold.cube([snapR * 2.2, snapLen + 0.6, snapR * 2.2], true).translate([
+            -innerWidth / 2,
+            0,
+            gz,
+          ]);
+          const gR = Manifold.cube([snapR * 2.2, snapLen + 0.6, snapR * 2.2], true).translate([
+            innerWidth / 2,
+            0,
+            gz,
+          ]);
+          const nextBox = boxManifold.subtract(gL).subtract(gR);
+          boxManifold.delete();
+          gL.delete();
+          gR.delete();
+          boxManifold = nextBox;
+        } else {
+          const lx = outerWidth / 2 + lidClearance;
+          const lz = lidSkirtHeight * 0.35;
+          const bL = Manifold.cube([snapR * 1.8, snapLen, snapR * 1.8], true).translate([
+            -lx,
+            0,
+            lz,
+          ]);
+          const bR = Manifold.cube([snapR * 1.8, snapLen, snapR * 1.8], true).translate([
+            lx,
+            0,
+            lz,
+          ]);
+          const nextLid: Manifold = curLid.add(bL).add(bR);
+          curLid.delete();
+          bL.delete();
+          bR.delete();
+          curLid = nextLid;
+
+          const gz = outerHeight - lidSkirtHeight * 0.65;
+          const gL = Manifold.cube([snapR * 2.0, snapLen + 0.6, snapR * 2.2], true).translate([
+            -outerWidth / 2,
+            0,
+            gz,
+          ]);
+          const gR = Manifold.cube([snapR * 2.0, snapLen + 0.6, snapR * 2.2], true).translate([
+            outerWidth / 2,
+            0,
+            gz,
+          ]);
+          const nextBox = boxManifold.subtract(gL).subtract(gR);
+          boxManifold.delete();
+          gL.delete();
+          gR.delete();
+          boxManifold = nextBox;
+        }
+      }
+      lidManifold = curLid;
+    }
+
     // Uchwyt pokrywki
     if (lidManifold && params.lidHandle.enabled) {
       const handleRes = buildLidHandleManifold(api, params);
@@ -1630,6 +1805,9 @@ function buildGeometry(
 
   pushPart('Pokrywka', colors.lid, lidManifold);
   pushPart('Zaczepy Skadis', colors.body, skadisParts.clipsPart);
+
+  const drawerFrame = buildDrawerFrameManifold(api, params, dimensions);
+  pushPart('Obudowa szufladek', colors.dividers, drawerFrame);
 
   return { parts, totalVolumeMm3 };
 }

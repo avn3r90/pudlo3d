@@ -184,6 +184,16 @@ export interface BoxParams {
   bottomChamferEnabled: boolean;
   dividerFingerScoop: boolean;
   stackingLipEnabled: boolean;
+
+  // Etap D: Magnesy, zatrzaski klikające i regał na szufladki
+  magnetsEnabled: boolean;
+  magnetDiameter: number;
+  magnetThickness: number;
+  snapFitEnabled: boolean;
+  drawerFrameEnabled: boolean;
+  drawerCols: number;
+  drawerRows: number;
+  drawerClearance: number;
 }
 
 export interface ComputedDimensions {

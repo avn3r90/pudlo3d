@@ -270,6 +270,48 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
               )}
             </>
           )}
+
+          {params.shape === 'rect' && !params.split5Parts && (
+            <>
+              <VisualToggleCard
+                kind="drawer_frame"
+                title="Regał na szufladki"
+                description="Generuje obok pudełka gotową obudowę z półkami pod wybraną liczbę takich szufladek."
+                checked={params.drawerFrameEnabled}
+                onChange={(v) => update('drawerFrameEnabled', v)}
+              />
+              {params.drawerFrameEnabled && (
+                <>
+                  <NumberSlider
+                    label="Liczba kolumn szufladek"
+                    value={params.drawerCols}
+                    min={1}
+                    max={4}
+                    step={1}
+                    unit="szt."
+                    onChange={(v) => update('drawerCols', v)}
+                  />
+                  <NumberSlider
+                    label="Liczba pięter (rzędów)"
+                    value={params.drawerRows}
+                    min={1}
+                    max={6}
+                    step={1}
+                    unit="szt."
+                    onChange={(v) => update('drawerRows', v)}
+                  />
+                  <NumberSlider
+                    label="Luz wsuwania szufladki"
+                    value={params.drawerClearance}
+                    min={0.2}
+                    max={1.2}
+                    step={0.05}
+                    onChange={(v) => update('drawerClearance', v)}
+                  />
+                </>
+              )}
+            </>
+          )}
         </div>
       )}
     </div>

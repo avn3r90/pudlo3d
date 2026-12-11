@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.33] - 2026-12-11
+### Dodano (Etap D — Magnesy, zatrzaski klikające i regał na szufladki)
+- **Magnesy w narożnikach** (`magnetsEnabled`, średnica `3–12 mm`, grubość `1–5 mm`): gniazda na magnesy neodymowe w 4 narożnikach pudełka oraz pokrywki (`inset` / `overfit`).
+- **Zatrzask klikający (`snapFitEnabled`)**: sprężyste wypusty po bokach pokrywki wchodzące w płytkie rowki w ściankach pudełka.
+- **Regał na szufladki** (`drawerFrameBuilder.ts`, `drawerFrameEnabled`): obudowa z półkami pod `kolumny × piętra` takich samych pudełek z regulowanym luzem wsuwania.
+- Wszystkie trzy opcje opatrzone czytelnymi ilustracjami SVG w `VisualToggleCard.tsx` i wpisami w wyszukiwarce funkcji.
+
 ## [0.0.32] - 2026-12-11
 ### Dodano (Etap C — „Sprawdź przed drukiem”)
 - Przycisk **„Sprawdź wydruk”** na górnym pasku widoku 3D (`Viewport3D.tsx`): koloruje model bezpośrednio w podglądzie na **zielony** (drukuje się czysto) i **pomarańczowy** (nawis >45°, mogą być potrzebne podpory) z procentowym udziałem nawisów.
