@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.17] - 2026-12-11
+### Dodano
+- **Zapadka zatrzaskowa** dla pokrywek wsuwanych (`Wsuwana` oraz `Jaskółczy ogon`): półkuliste wypustki na bokach pokrywki i dopasowane gniazda w prowadnicach pudełka, które blokują pokrywkę przed samoczynnym wysunięciem przy przechyleniu (druk bez podpór).
+
 ## [0.0.16] - 2026-12-11
 ### Dodano
 - **Dwukolorowa ścianka (inny kolor wewnątrz i na zewnątrz):** pełna wkładka wewnętrzna w drugim kolorze prześwitująca przez otwory wzoru na zewnętrznej powłoce. Domyślnie ustawiony luz `0,2 mm` i osobne ułożenie na stole w pozycji **Do druku** / eksporcie (w widoku *Złożone* widać gotowy złożony efekt, a przegrody organizera przenoszą się razem z wkładką).

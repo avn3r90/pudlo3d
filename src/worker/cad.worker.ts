@@ -343,6 +343,23 @@ function buildGeometry(
     frontCutRaw.delete();
     frontCut.delete();
     cutCombined.delete();
+
+    // Zapadka zatrzaskowa po bokach prowadnicy (zabezpiecza przed samoczynnym wysunięciem)
+    if (params.lidDetent) {
+      const lidW = innerWidth + 2 * (grooveDepth - lidClearance);
+      const detY = -outerDepth / 2 + 8;
+      const detZ = zLidBottom + lidThickness * 0.5;
+      const detX = lidW / 2 + lidClearance - 1.1;
+      const pL = Manifold.sphere(1.65, 16).translate([-detX, detY, detZ]);
+      const pR = Manifold.sphere(1.65, 16).translate([detX, detY, detZ]);
+      const pBoth = pL.add(pR);
+      const withDetent = boxManifold.subtract(pBoth);
+      boxManifold.delete();
+      pL.delete();
+      pR.delete();
+      pBoth.delete();
+      boxManifold = withDetent;
+    }
   } else if (lidType === 'sliding_dovetail') {
     // Wewnętrzny próg podtrzymujący pokrywkę ze skosem 45° (bez podpór) + skośne prowadnice jaskółczy ogon
     const doveDepth = Math.min(lidThickness * 0.85, wallThickness * 0.55);
@@ -410,6 +427,22 @@ function buildGeometry(
     boxManifold.delete();
     doveMoved.delete();
     boxManifold = nextBox;
+
+    if (params.lidDetent) {
+      const botHW = innerWidth / 2 + doveDepth - lidClearance;
+      const detY = -outerDepth / 2 + 8;
+      const detZ = zLidBottom + lidThickness * 0.45;
+      const detX = botHW + lidClearance - 1.1;
+      const pL = Manifold.sphere(1.65, 16).translate([-detX, detY, detZ]);
+      const pR = Manifold.sphere(1.65, 16).translate([detX, detY, detZ]);
+      const pBoth = pL.add(pR);
+      const withDetent = boxManifold.subtract(pBoth);
+      boxManifold.delete();
+      pL.delete();
+      pR.delete();
+      pBoth.delete();
+      boxManifold = withDetent;
+    }
   }
 
   const skadisAnchors = computeSkadisAnchors(params, dimensions);
@@ -952,6 +985,21 @@ function buildGeometry(
       const lidD = innerDepth + grooveDepth + wallThickness - lidClearance;
       lidBaseSec = CrossSection.square([lidW, lidD], true);
       lidManifold = lidBaseSec.extrude(lidThickness);
+
+      if (params.lidDetent) {
+        const detY = -lidD / 2 + 8;
+        const detZ = lidThickness * 0.5;
+        const detX = lidW / 2 - 1.05;
+        const bL = Manifold.sphere(1.5, 16).translate([-detX, detY, detZ]);
+        const bR = Manifold.sphere(1.5, 16).translate([detX, detY, detZ]);
+        const bBoth = bL.add(bR);
+        const withBump = lidManifold.add(bBoth);
+        lidManifold.delete();
+        bL.delete();
+        bR.delete();
+        bBoth.delete();
+        lidManifold = withBump;
+      }
     } else if (lidType === 'sliding_dovetail') {
       const doveDepth = Math.min(lidThickness * 0.85, wallThickness * 0.55);
       const botHW = innerWidth / 2 + doveDepth - lidClearance;
@@ -969,6 +1017,21 @@ function buildGeometry(
       lidManifold = rawLid.rotate([90, 0, 0]);
       rawLid.delete();
       lidBaseSec = CrossSection.square([topHW * 2, lidD], true);
+
+      if (params.lidDetent) {
+        const detY = -lidD / 2 + 8;
+        const detZ = lidThickness * 0.45;
+        const detX = botHW - 1.05;
+        const bL = Manifold.sphere(1.5, 16).translate([-detX, detY, detZ]);
+        const bR = Manifold.sphere(1.5, 16).translate([detX, detY, detZ]);
+        const bBoth = bL.add(bR);
+        const withBump = lidManifold.add(bBoth);
+        lidManifold.delete();
+        bL.delete();
+        bR.delete();
+        bBoth.delete();
+        lidManifold = withBump;
+      }
     }
 
     if (lidManifold && lidBaseSec && params.patternType !== 'none' && params.patternFaces.lid) {

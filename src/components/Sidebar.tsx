@@ -667,6 +667,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
               )}
 
+              {(params.lidType === 'sliding' || params.lidType === 'sliding_dovetail') && (
+                <div className="section-toggle-row">
+                  <span className="param-label">Zapadka zatrzaskowa (blokada)</span>
+                  <label className="switch-label">
+                    <input
+                      type="checkbox"
+                      checked={params.lidDetent}
+                      onChange={(e) => update('lidDetent', e.target.checked)}
+                    />
+                    <span>{params.lidDetent ? 'Tak' : 'Nie'}</span>
+                  </label>
+                </div>
+              )}
+
               {(params.lidType === 'overfit' || params.lidType === 'screw') && (
                 <NumberSlider
                   label={

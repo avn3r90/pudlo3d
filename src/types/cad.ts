@@ -104,6 +104,7 @@ export interface BoxParams {
   lidClearance: number;
   lidSkirtHeight: number;
   lidLipWidth: number;
+  lidDetent: boolean;
   lidHandle: LidHandleSettings;
 
   // Etap 2: Organizer z przegrodami
