@@ -11,6 +11,7 @@ import type {
 import { validateBoxParams } from '../utils/validation';
 import { buildPattern2D } from './patternBuilder';
 import { buildSkadisParts, computeSkadisAnchors, maskSkadisZones2D } from './skadisBuilder';
+import { buildLidHandleManifold } from './handleBuilder';
 
 let manifoldApiPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -136,12 +137,17 @@ function positionLidManifold(
       return lid.translate([0, 0, dimensions.outerHeight + 35]);
     }
     const flipped = lid.rotate([180, 0, 0]);
-    const extraZ =
+    const extraPatternZ =
       params.patternType !== 'none' &&
       params.patternMode === 'emboss' &&
       params.patternFaces.lid
         ? params.patternDepth
         : 0;
+    const extraHandleZ =
+      params.lidHandle.enabled && params.lidHandle.shape !== 'recess'
+        ? params.lidHandle.height
+        : 0;
+    const extraZ = Math.max(extraPatternZ, extraHandleZ);
     const moved = flipped.translate([
       outerWidth / 2 + lidOuterWidth / 2 + 15,
       0,
@@ -773,6 +779,21 @@ function buildGeometry(
     }
 
     lidBaseSec?.delete();
+
+    // Uchwyt pokrywki
+    if (lidManifold && params.lidHandle.enabled) {
+      const handleRes = buildLidHandleManifold(api, params);
+      if (handleRes) {
+        const positioned = handleRes.manifold.translate([0, 0, lidTopZ]);
+        handleRes.manifold.delete();
+        const nextLid = handleRes.isSubtract
+          ? lidManifold.subtract(positioned)
+          : lidManifold.add(positioned);
+        lidManifold.delete();
+        positioned.delete();
+        lidManifold = nextLid;
+      }
+    }
 
     if (lidManifold) {
       const movedLid = positionLidManifold(lidManifold, params, dimensions, viewMode);

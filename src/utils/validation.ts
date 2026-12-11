@@ -24,6 +24,15 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   lidClearance: 0.2,
   lidSkirtHeight: 10.0,
   lidLipWidth: 1.6,
+  lidHandle: {
+    enabled: false,
+    shape: 'arch',
+    width: 28,
+    depth: 10,
+    height: 12,
+    offsetX: 0,
+    offsetY: 0,
+  },
 
   dividersEnabled: false,
   dividerCols: 2,
@@ -196,6 +205,20 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
     }
     if (!Number.isFinite(params.lidClearance) || params.lidClearance < 0 || params.lidClearance > 1.5) {
       errors.push('Luz pasowania pokrywki powinien mieścić się w zakresie 0–1,5 mm.');
+    }
+    if (params.lidType === 'overfit' && params.lidHandle.enabled && params.lidHandle.shape !== 'recess') {
+      warnings.push(
+        'Wystający uchwyt na pokrywce nakładanej będzie skierowany do stołu w pozycji do druku. Wygodniej użyć kształtu "Wgłębienie" lub wydrukować uchwyt z podporami.'
+      );
+    }
+    if (
+      params.lidHandle.enabled &&
+      params.lidHandle.shape === 'recess' &&
+      params.lidHandle.height > params.lidThickness - 0.6
+    ) {
+      errors.push(
+        `Głębokość wgłębienia na palec (${params.lidHandle.height} mm) jest za duża — musi zostać min. 0,6 mm grubości pokrywki.`
+      );
     }
   }
 

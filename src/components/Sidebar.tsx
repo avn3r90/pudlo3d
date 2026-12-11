@@ -21,6 +21,8 @@ import type {
   BedSize,
   BoxParams,
   ColorSettings,
+  LidHandleSettings,
+  LidHandleShape,
   LidType,
   PatternFaces,
   PatternMode,
@@ -60,6 +62,19 @@ const LID_OPTIONS: { value: LidType; label: string }[] = [
   { value: 'inset', label: 'Na rancie' },
   { value: 'overfit', label: 'Nakładana' },
   { value: 'sliding', label: 'Wsuwana' },
+];
+
+const HANDLE_SHAPES: { value: LidHandleShape; label: string }[] = [
+  { value: 'arch', label: 'Łuk / Mostek' },
+  { value: 'bar', label: 'Pałąk prosty' },
+  { value: 'knob', label: 'Gałka okrągła' },
+  { value: 'hex_knob', label: 'Gałka 6-kąt' },
+  { value: 'cone', label: 'Stożek (bez podpór)' },
+  { value: 'chamfer_bar', label: 'Listwa 45°' },
+  { value: 'tab', label: 'Wypustka' },
+  { value: 'ring', label: 'Pierścień' },
+  { value: 't_handle', label: 'Uchwyt T' },
+  { value: 'recess', label: 'Wgłębienie (płasko)' },
 ];
 
 const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
@@ -144,6 +159,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ...params,
       skadis: {
         ...params.skadis,
+        [key]: value,
+      },
+    });
+  };
+
+  const updateHandle = <K extends keyof LidHandleSettings>(
+    key: K,
+    value: LidHandleSettings[K]
+  ) => {
+    onChange({
+      ...params,
+      lidHandle: {
+        ...params.lidHandle,
         [key]: value,
       },
     });
@@ -564,6 +592,94 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
               )}
             </>
+          )}
+
+          {params.lidType !== 'none' && (
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 4 }}>
+              <div className="section-toggle-row" style={{ marginBottom: 8 }}>
+                <span className="param-label" style={{ fontWeight: 600 }}>
+                  Uchwyt na pokrywce
+                </span>
+                <label className="switch-label">
+                  <input
+                    type="checkbox"
+                    checked={params.lidHandle.enabled}
+                    onChange={(e) => updateHandle('enabled', e.target.checked)}
+                  />
+                  <span>{params.lidHandle.enabled ? 'Włączony' : 'Brak'}</span>
+                </label>
+              </div>
+
+              {params.lidHandle.enabled && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="segmented-3">
+                    {HANDLE_SHAPES.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={params.lidHandle.shape === opt.value ? 'active' : ''}
+                        onClick={() => updateHandle('shape', opt.value)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <NumberSlider
+                    label="Szerokość / Średnica uchwytu"
+                    value={params.lidHandle.width}
+                    min={8}
+                    max={Math.max(20, Math.round(validation.dimensions.lidOuterWidth - 6))}
+                    step={1}
+                    onChange={(v) => updateHandle('width', v)}
+                  />
+
+                  <NumberSlider
+                    label="Grubość / Głębokość (Y)"
+                    value={params.lidHandle.depth}
+                    min={4}
+                    max={40}
+                    step={0.5}
+                    onChange={(v) => updateHandle('depth', v)}
+                  />
+
+                  <NumberSlider
+                    label={
+                      params.lidHandle.shape === 'recess'
+                        ? 'Głębokość wgłębienia'
+                        : 'Wysokość uchwytu'
+                    }
+                    value={params.lidHandle.height}
+                    min={params.lidHandle.shape === 'recess' ? 0.6 : 3}
+                    max={params.lidHandle.shape === 'recess' ? 5 : 40}
+                    step={params.lidHandle.shape === 'recess' ? 0.2 : 1}
+                    onChange={(v) => updateHandle('height', v)}
+                  />
+
+                  {!simpleMode && (
+                    <>
+                      <NumberSlider
+                        label="Przesunięcie X (0 = środek)"
+                        value={params.lidHandle.offsetX}
+                        min={-Math.max(10, Math.round(validation.dimensions.lidOuterWidth / 2 - 8))}
+                        max={Math.max(10, Math.round(validation.dimensions.lidOuterWidth / 2 - 8))}
+                        step={1}
+                        onChange={(v) => updateHandle('offsetX', v)}
+                      />
+
+                      <NumberSlider
+                        label="Przesunięcie Y (0 = środek)"
+                        value={params.lidHandle.offsetY}
+                        min={-Math.max(10, Math.round(validation.dimensions.lidOuterDepth / 2 - 8))}
+                        max={Math.max(10, Math.round(validation.dimensions.lidOuterDepth / 2 - 8))}
+                        step={1}
+                        onChange={(v) => updateHandle('offsetY', v)}
+                      />
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
         )}

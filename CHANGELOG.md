@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.11] - 2026-12-11
+### Dodano
+- **Kreator uchwytów do pokrywek** ([handleBuilder.ts](src/worker/handleBuilder.ts)): domyślnie mocowany centralnie na środku, z regulacją szerokości/średnicy, grubości, wysokości oraz przesunięcia `X`/`Y`.
+- 10 popularnych kształtów uchwytów: *Łuk / Mostek*, *Pałąk prosty*, *Gałka okrągła*, *Gałka 6-kąt*, *Stożek (bez podpór)*, *Listwa 45°*, *Wypustka*, *Pierścień*, *Uchwyt T* oraz *Wgłębienie (płasko)*.
+
 ## [0.0.10] - 2026-12-11
 ### Dodano
 - Interaktywne klikanie pokrywki na podglądzie 3D (zdejmuje/zsuwa pokrywkę, aby zajrzeć do środka pudełka, i zakłada ją z powrotem).

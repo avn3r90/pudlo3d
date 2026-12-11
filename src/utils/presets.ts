@@ -124,6 +124,10 @@ export function mergeWithDefaultParams(raw: unknown): BoxParams {
       ...DEFAULT_BOX_PARAMS.skadis,
       ...(obj.skadis ?? {}),
     },
+    lidHandle: {
+      ...DEFAULT_BOX_PARAMS.lidHandle,
+      ...(obj.lidHandle ?? {}),
+    },
   };
 }
 

@@ -42,6 +42,28 @@ export interface ColorSettings {
   stripeHeight: number;
 }
 
+export type LidHandleShape =
+  | 'bar'
+  | 'arch'
+  | 'knob'
+  | 'hex_knob'
+  | 'tab'
+  | 'ring'
+  | 'recess'
+  | 't_handle'
+  | 'cone'
+  | 'chamfer_bar';
+
+export interface LidHandleSettings {
+  enabled: boolean;
+  shape: LidHandleShape;
+  width: number;
+  depth: number;
+  height: number;
+  offsetX: number;
+  offsetY: number;
+}
+
 export type SkadisMountMode = 'slide_in' | 'integrated';
 
 export interface SkadisSettings {
@@ -73,6 +95,7 @@ export interface BoxParams {
   lidClearance: number;
   lidSkirtHeight: number;
   lidLipWidth: number;
+  lidHandle: LidHandleSettings;
 
   // Etap 2: Organizer z przegrodami
   dividersEnabled: boolean;
