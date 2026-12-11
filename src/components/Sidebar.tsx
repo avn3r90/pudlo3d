@@ -812,6 +812,73 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 })}
               </div>
 
+              <div className="segmented">
+                <button
+                  type="button"
+                  className={params.patternLayoutMode === 'fill' ? 'active' : ''}
+                  onClick={() => update('patternLayoutMode', 'fill')}
+                >
+                  Wypełnij ściankę
+                </button>
+                <button
+                  type="button"
+                  className={params.patternLayoutMode === 'count' ? 'active' : ''}
+                  onClick={() => update('patternLayoutMode', 'count')}
+                >
+                  Ręczna ilość
+                </button>
+              </div>
+
+              {params.patternLayoutMode === 'count' && (
+                <>
+                  <NumberSlider
+                    label="Ilość w poziomie (X)"
+                    value={params.patternCountX}
+                    min={1}
+                    max={12}
+                    step={1}
+                    unit="szt."
+                    onChange={(v) => update('patternCountX', Math.round(v))}
+                  />
+                  <NumberSlider
+                    label="Ilość w pionie (Y)"
+                    value={params.patternCountY}
+                    min={1}
+                    max={12}
+                    step={1}
+                    unit="szt."
+                    onChange={(v) => update('patternCountY', Math.round(v))}
+                  />
+                  <NumberSlider
+                    label="Przesuń lewo / prawo"
+                    value={params.patternOffsetX}
+                    min={-80}
+                    max={80}
+                    step={1}
+                    onChange={(v) => update('patternOffsetX', v)}
+                  />
+                  <NumberSlider
+                    label="Przesuń góra / dół"
+                    value={params.patternOffsetY}
+                    min={-80}
+                    max={80}
+                    step={1}
+                    onChange={(v) => update('patternOffsetY', v)}
+                  />
+                  {(params.patternOffsetX !== 0 || params.patternOffsetY !== 0) && (
+                    <button
+                      type="button"
+                      className="mini-btn"
+                      onClick={() =>
+                        onChange({ ...params, patternOffsetX: 0, patternOffsetY: 0 })
+                      }
+                    >
+                      Wyśrodkuj wzór
+                    </button>
+                  )}
+                </>
+              )}
+
               <NumberSlider
                 label={
                   params.patternType === 'stripes' || params.patternType === 'slots'

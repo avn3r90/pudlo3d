@@ -86,6 +86,8 @@ function makeHeart(api: ManifoldToplevel, size: number): CrossSection {
       (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s;
     pts.push([x, y]);
   }
+  // Kolejność CCW wymagana przez Manifold/Clipper2
+  pts.reverse();
   return new CrossSection([pts]);
 }
 
@@ -118,7 +120,17 @@ export function buildPattern2D(
   params: BoxParams
 ): CrossSection | null {
   const { CrossSection } = api;
-  const { patternType, patternCellSize, patternRibWidth, patternRotation } = params;
+  const {
+    patternType,
+    patternLayoutMode,
+    patternCountX,
+    patternCountY,
+    patternOffsetX,
+    patternOffsetY,
+    patternCellSize,
+    patternRibWidth,
+    patternRotation,
+  } = params;
 
   if (patternType === 'none' || regionWidth < 3 || regionHeight < 3) {
     return null;
@@ -127,100 +139,129 @@ export function buildPattern2D(
   const diag = Math.hypot(regionWidth, regionHeight) + patternCellSize * 2;
   const halfSpan = diag / 2;
 
+  let effectiveCellSize = patternCellSize;
+  if (patternLayoutMode === 'count') {
+    const cx = Math.max(1, patternCountX);
+    const cy = Math.max(1, patternCountY);
+    const maxW = (regionWidth - (cx - 1) * patternRibWidth) / cx;
+    const maxH = (regionHeight - (cy - 1) * patternRibWidth) / cy;
+    effectiveCellSize = Math.max(1, Math.min(Math.max(patternCellSize, 18), maxW, maxH));
+  }
+
   let baseShape: CrossSection;
   let altShape: CrossSection | null = null;
-  let dx = patternCellSize + patternRibWidth;
-  let dy = patternCellSize + patternRibWidth;
+  let dx = effectiveCellSize + patternRibWidth;
+  let dy = effectiveCellSize + patternRibWidth;
   let staggerX = false;
   let singleRow = false;
   let singleCol = false;
 
   if (patternType === 'honeycomb') {
-    baseShape = makePointyHexagon(api, patternCellSize);
-    dx = patternCellSize + patternRibWidth;
-    dy = (patternCellSize + patternRibWidth) * (Math.sqrt(3) / 2);
+    baseShape = makePointyHexagon(api, effectiveCellSize);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = (effectiveCellSize + patternRibWidth) * (Math.sqrt(3) / 2);
     staggerX = true;
   } else if (patternType === 'squares') {
-    baseShape = CrossSection.square([patternCellSize, patternCellSize], true);
+    baseShape = CrossSection.square([effectiveCellSize, effectiveCellSize], true);
   } else if (patternType === 'diamonds') {
-    const side = patternCellSize / Math.SQRT2;
+    const side = effectiveCellSize / Math.SQRT2;
     const sq = CrossSection.square([side, side], true);
     baseShape = sq.rotate(45);
     sq.delete();
-    const step = patternCellSize + patternRibWidth * Math.SQRT2;
+    const step = effectiveCellSize + patternRibWidth * Math.SQRT2;
     dx = step;
     dy = step / 2;
     staggerX = true;
   } else if (patternType === 'circles') {
-    baseShape = CrossSection.circle(patternCellSize / 2, 24);
-    dx = patternCellSize + patternRibWidth;
-    dy = (patternCellSize + patternRibWidth) * (Math.sqrt(3) / 2);
+    baseShape = CrossSection.circle(effectiveCellSize / 2, 24);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = (effectiveCellSize + patternRibWidth) * (Math.sqrt(3) / 2);
     staggerX = true;
   } else if (patternType === 'dots') {
-    // Proste oczka w równej siatce prostokątnej
-    baseShape = CrossSection.circle(patternCellSize / 2, 20);
+    baseShape = CrossSection.circle(effectiveCellSize / 2, 20);
   } else if (patternType === 'slots') {
-    const slotH = Math.max(patternCellSize, regionHeight);
-    baseShape = makeCapsuleSlot(api, patternCellSize, slotH);
-    dx = patternCellSize + patternRibWidth;
-    dy = diag * 2;
-    singleRow = true;
+    const slotH =
+      patternLayoutMode === 'count' ? effectiveCellSize * 2.2 : Math.max(effectiveCellSize, regionHeight);
+    baseShape = makeCapsuleSlot(api, effectiveCellSize, slotH);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = patternLayoutMode === 'count' ? slotH + patternRibWidth : diag * 2;
+    singleRow = patternLayoutMode !== 'count';
   } else if (patternType === 'stripes') {
-    // Paski na całą szerokość (można je obracać kątem obrotu np. 45°)
-    baseShape = CrossSection.square([diag, patternCellSize], true);
-    dx = diag * 2;
-    dy = patternCellSize + patternRibWidth;
-    singleCol = true;
+    const stripeW = patternLayoutMode === 'count' ? regionWidth * 0.85 : diag;
+    baseShape = CrossSection.square([stripeW, effectiveCellSize], true);
+    dx = patternLayoutMode === 'count' ? stripeW + patternRibWidth : diag * 2;
+    dy = effectiveCellSize + patternRibWidth;
+    singleCol = patternLayoutMode !== 'count';
   } else if (patternType === 'triangles') {
-    baseShape = makeEquilateralTriangle(api, patternCellSize, true);
-    altShape = makeEquilateralTriangle(api, patternCellSize, false);
-    dx = (patternCellSize + patternRibWidth) * 0.55;
-    dy = (patternCellSize + patternRibWidth) * (Math.sqrt(3) / 2);
+    baseShape = makeEquilateralTriangle(api, effectiveCellSize, true);
+    altShape = makeEquilateralTriangle(api, effectiveCellSize, false);
+    dx = (effectiveCellSize + patternRibWidth) * 0.55;
+    dy = (effectiveCellSize + patternRibWidth) * (Math.sqrt(3) / 2);
   } else if (patternType === 'stars') {
-    baseShape = makeFivePointStar(api, patternCellSize);
-    dx = patternCellSize + patternRibWidth;
-    dy = (patternCellSize + patternRibWidth) * 0.92;
+    baseShape = makeFivePointStar(api, effectiveCellSize);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = (effectiveCellSize + patternRibWidth) * 0.92;
     staggerX = true;
   } else if (patternType === 'chevron') {
-    baseShape = makeChevron(api, patternCellSize);
-    dx = patternCellSize + patternRibWidth;
-    dy = patternCellSize * 0.36 + patternRibWidth;
+    baseShape = makeChevron(api, effectiveCellSize);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = effectiveCellSize * 0.36 + patternRibWidth;
   } else if (patternType === 'plus') {
-    baseShape = makePlusSign(api, patternCellSize);
-    dx = patternCellSize + patternRibWidth;
-    dy = patternCellSize + patternRibWidth;
+    baseShape = makePlusSign(api, effectiveCellSize);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = effectiveCellSize + patternRibWidth;
     staggerX = true;
   } else if (patternType === 'octagons') {
-    baseShape = makeOctagon(api, patternCellSize);
-    dx = patternCellSize + patternRibWidth;
-    dy = patternCellSize + patternRibWidth;
+    baseShape = makeOctagon(api, effectiveCellSize);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = effectiveCellSize + patternRibWidth;
   } else {
-    // 'hearts'
-    baseShape = makeHeart(api, patternCellSize);
-    dx = patternCellSize + patternRibWidth;
-    dy = patternCellSize + patternRibWidth;
-    staggerX = true;
+    baseShape = makeHeart(api, effectiveCellSize);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = effectiveCellSize + patternRibWidth;
+    staggerX = patternLayoutMode === 'fill';
   }
 
   const cells: CrossSection[] = [];
-  const maxCols = singleCol ? 0 : Math.ceil(halfSpan / dx) + 1;
-  const maxRows = singleRow ? 0 : Math.ceil(halfSpan / dy) + 1;
 
-  const maxTotalCells = 900;
-  let count = 0;
+  if (patternLayoutMode === 'count') {
+    const cx = Math.max(1, Math.min(12, Math.round(patternCountX)));
+    const cy = Math.max(1, Math.min(12, Math.round(patternCountY)));
+    const totalW = (cx - 1) * dx;
+    const totalH = (cy - 1) * dy;
 
-  for (let row = -maxRows; row <= maxRows && count < maxTotalCells; row++) {
-    const y = row * dy;
-    const xShift = staggerX && Math.abs(row) % 2 === 1 ? dx / 2 : 0;
-    for (let col = -maxCols; col <= maxCols && count < maxTotalCells; col++) {
-      const x = col * dx + xShift;
-      if (altShape) {
-        const useAlt = Math.abs(row + col) % 2 === 1;
-        cells.push((useAlt ? altShape : baseShape).translate([x, y]));
-      } else {
-        cells.push(baseShape.translate([x, y]));
+    for (let r = 0; r < cy; r++) {
+      const y = -totalH / 2 + r * dy;
+      for (let c = 0; c < cx; c++) {
+        const x = -totalW / 2 + c * dx;
+        if (altShape) {
+          const useAlt = (r + c) % 2 === 1;
+          cells.push((useAlt ? altShape : baseShape).translate([x, y]));
+        } else {
+          cells.push(baseShape.translate([x, y]));
+        }
       }
-      count++;
+    }
+  } else {
+    const maxCols = singleCol ? 0 : Math.ceil(halfSpan / dx) + 1;
+    const maxRows = singleRow ? 0 : Math.ceil(halfSpan / dy) + 1;
+
+    const maxTotalCells = 900;
+    let count = 0;
+
+    for (let row = -maxRows; row <= maxRows && count < maxTotalCells; row++) {
+      const y = row * dy;
+      const xShift = staggerX && Math.abs(row) % 2 === 1 ? dx / 2 : 0;
+      for (let col = -maxCols; col <= maxCols && count < maxTotalCells; col++) {
+        const x = col * dx + xShift;
+        if (altShape) {
+          const useAlt = Math.abs(row + col) % 2 === 1;
+          cells.push((useAlt ? altShape : baseShape).translate([x, y]));
+        } else {
+          cells.push(baseShape.translate([x, y]));
+        }
+        count++;
+      }
     }
   }
 
@@ -242,7 +283,12 @@ export function buildPattern2D(
     unioned = rotated;
   }
 
-  const shifted = unioned.translate(centerOffset);
+  const finalOffset: [number, number] =
+    patternLayoutMode === 'count'
+      ? [centerOffset[0] + patternOffsetX, centerOffset[1] + patternOffsetY]
+      : centerOffset;
+
+  const shifted = unioned.translate(finalOffset);
   unioned.delete();
 
   const clipped = shifted.intersect(safeRegion);

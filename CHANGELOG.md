@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.12] - 2026-12-11
+### Dodano
+- Dwa tryby układu wzorów: **Wypełnij ściankę** (domyślny) oraz **Ręczna ilość** (wybór liczby elementów w poziomie i pionie z automatycznym wyśrodkowaniem i dopasowaniem do ścianki oraz suwakami przesuwania *lewo/prawo* i *góra/dół*).
+### Poprawiono
+- Naprawiono kolejność wierzchołków (CCW) w generatorze wzoru **Serca**, dzięki czemu serca generują się poprawnie na ściankach, dnie i pokrywce.
+
 ## [0.0.11] - 2026-12-11
 ### Dodano
 - **Kreator uchwytów do pokrywek** ([handleBuilder.ts](src/worker/handleBuilder.ts)): domyślnie mocowany centralnie na środku, z regulacją szerokości/średnicy, grubości, wysokości oraz przesunięcia `X`/`Y`.

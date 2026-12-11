@@ -20,6 +20,7 @@ export type PatternType =
   | 'octagons'
   | 'hearts';
 export type PatternMode = 'through' | 'emboss' | 'deboss';
+export type PatternLayoutMode = 'fill' | 'count';
 
 export interface PatternFaces {
   front: boolean;
@@ -108,6 +109,11 @@ export interface BoxParams {
   // Etap 3: Wzory na ścianach
   patternType: PatternType;
   patternMode: PatternMode;
+  patternLayoutMode: PatternLayoutMode;
+  patternCountX: number;
+  patternCountY: number;
+  patternOffsetX: number;
+  patternOffsetY: number;
   patternCellSize: number;
   patternRibWidth: number;
   patternRotation: number;
