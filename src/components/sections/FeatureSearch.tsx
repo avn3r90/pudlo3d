@@ -111,24 +111,30 @@ export const FeatureSearch: React.FC<FeatureSearchProps> = ({ onSelectFeature })
         )}
       </div>
 
-      {results.length > 0 && (
+      {query.trim().length > 0 && (
         <div className="feature-search-results" role="listbox" aria-label="Wyniki wyszukiwania">
-          {results.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="option"
-              aria-selected={false}
-              className="feature-search-item"
-              onClick={() => {
-                onSelectFeature(item.section, item.requiresAdvanced);
-                setQuery('');
-              }}
-            >
-              <span className="feature-search-item-label">{item.label}</span>
-              <span className="feature-search-item-meta">{item.sectionLabel}</span>
-            </button>
-          ))}
+          {results.length > 0 ? (
+            results.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="option"
+                aria-selected={false}
+                className="feature-search-item"
+                onClick={() => {
+                  onSelectFeature(item.section, item.requiresAdvanced);
+                  setQuery('');
+                }}
+              >
+                <span className="feature-search-item-label">{item.label}</span>
+                <span className="feature-search-item-meta">{item.sectionLabel}</span>
+              </button>
+            ))
+          ) : (
+            <div className="feature-search-empty">
+              Brak wyników. Spróbuj: gwint, magnes, napis
+            </div>
+          )}
         </div>
       )}
     </div>

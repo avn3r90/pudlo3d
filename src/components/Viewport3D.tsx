@@ -30,6 +30,8 @@ interface Viewport3DProps {
   bedSize: BedSize;
   onBedSizeChange: (size: BedSize) => void;
   isMobile?: boolean;
+  projectName?: string;
+  onProjectNameChange?: (name: string) => void;
   canExport?: boolean;
   exportBlockedReason?: string | null;
   wallThickness?: number;
@@ -90,6 +92,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   bedSize,
   onBedSizeChange,
   isMobile = false,
+  projectName = '',
+  onProjectNameChange,
   canExport = false,
   exportBlockedReason = null,
   wallThickness = 2,
@@ -422,9 +426,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         vertexColors: dfmCheckMode,
         roughness: 0.52,
         metalness: 0.05,
-        transparent: xrayMode || isDimmed,
-        opacity: isDimmed ? 0.14 : xrayMode ? 0.58 : 1.0,
-        depthWrite: !xrayMode && !isDimmed,
+        transparent: xrayMode || isDimmed || isBuilding,
+        opacity: isDimmed ? 0.14 : isBuilding ? 0.6 : xrayMode ? 0.58 : 1.0,
+        depthWrite: !xrayMode && !isDimmed && !isBuilding,
       });
 
       const mesh = new THREE.Mesh(geometry, material);
@@ -474,6 +478,21 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       dfmCheckMode && totalTriCount > 0 ? (overhangTriCount / totalTriCount) * 100 : 0
     );
   }, [parts, xrayMode, partOffsets, viewMode, inspectedGroup, theme, dfmCheckMode]);
+
+  useEffect(() => {
+    const modelGroup = modelGroupRef.current;
+    if (!modelGroup) return;
+    for (const child of modelGroup.children) {
+      if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
+        const isDimmed =
+          inspectedGroup !== null && child.userData?.groupKey !== inspectedGroup;
+        child.material.transparent = xrayMode || isDimmed || isBuilding;
+        child.material.opacity = isDimmed ? 0.14 : isBuilding ? 0.6 : xrayMode ? 0.58 : 1.0;
+        child.material.depthWrite = !xrayMode && !isDimmed && !isBuilding;
+        child.material.needsUpdate = true;
+      }
+    }
+  }, [isBuilding, xrayMode, inspectedGroup]);
 
   useEffect(() => {
     const dimsGroup = dimsGroupRef.current;
@@ -826,7 +845,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
           <div className="hud-card status-pill">
             <span className={`status-dot ${isBuilding ? 'busy' : ''}`} />
-            <span>{isBuilding ? 'Liczenie geometrii…' : `Gotowe (${buildTimeMs} ms)`}</span>
+            <span>{`${buildTimeMs} ms`}</span>
           </div>
         </div>
 
@@ -913,6 +932,12 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         </div>
       </div>
 
+      {isBuilding && (
+        <div className="viewport-progress-bar" role="progressbar" aria-label="Aktualizacja geometrii">
+          <div className="viewport-progress-fill" />
+        </div>
+      )}
+
       <div className="viewport-alerts">
         {bedSize !== 'none' && !fitsBox && (
           <div className="hud-card hud-alert-error">
@@ -986,6 +1011,21 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       <div className="viewport-drawing-dock">
         <table className="drawing-table" aria-label="Tabelka wymiarowa projektu">
           <tbody>
+            {onProjectNameChange && (
+              <tr>
+                <th>Projekt</th>
+                <td>
+                  <input
+                    type="text"
+                    className="table-project-input"
+                    placeholder={`pudlo3d_${dimensions.outerWidth}x${dimensions.outerDepth}x${dimensions.outerHeight}`}
+                    value={projectName}
+                    onChange={(e) => onProjectNameChange(e.target.value)}
+                    aria-label="Nazwa projektu"
+                  />
+                </td>
+              </tr>
+            )}
             <tr>
               <th>Gabaryt</th>
               <td>

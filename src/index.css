@@ -1813,3 +1813,48 @@ select {
     inset: -10px;
   }
 }
+
+.table-project-input {
+  width: 100%;
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.table-project-input::placeholder {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.viewport-progress-bar {
+  position: absolute;
+  top: 46px;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+  z-index: 19;
+  pointer-events: none;
+}
+
+.viewport-progress-fill {
+  width: 35%;
+  height: 100%;
+  background: var(--accent);
+  animation: progress-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}

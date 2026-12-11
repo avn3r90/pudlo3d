@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.50] - 2026-12-12
+### Dodano (Runda 2 — Punkt 7: Detale)
+- **Nazwa projektu w tabelce wymiarowej** (`App.tsx`, `Viewport3D.tsx`): edytowalny górny wiersz z domyślnym `pudlo3d_SxGxW`, używany automatycznie jako nazwa pobieranych plików (STL, STL ZIP, 3MF, JSON).
+- **Cienki pasek postępu i przygaszenie modelu (60%)** podczas przeliczania geometrii w Web Workerze zamiast tekstu „Liczenie…”.
+- **Podpowiedź w pustym stanie wyszukiwarki funkcji**: „Brak wyników. Spróbuj: gwint, magnes, napis”.
+
 ## [0.0.49] - 2026-12-12
 ### Poprawiono (Runda 2 — Punkt 6: Mobile 390 px)
 - Automatyczne dopasowanie odległości kamery 3D (`Viewport3D.tsx`) na wąskim ekranie i przy zmianie rozmiaru tak, aby cały model mieścił się z marginesem `12%`.

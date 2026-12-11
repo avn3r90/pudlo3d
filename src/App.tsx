@@ -60,6 +60,9 @@ export const App: React.FC = () => {
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>('dimensions');
   const [partOffsets, setPartOffsets] = useState<PartOffsetMap>({});
+  const [projectName, setProjectName] = useState('');
+  const projectNameRef = useRef('');
+  projectNameRef.current = projectName;
   const partOffsetsRef = useRef<PartOffsetMap>(partOffsets);
   partOffsetsRef.current = partOffsets;
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -159,7 +162,9 @@ export const App: React.FC = () => {
           return;
         }
         const d = msg.dimensions;
-        const baseName = `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}`;
+        const defaultName = `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}`;
+        const safeCustom = projectNameRef.current.trim().replace(/[\\/:*?"<>|]+/g, '_');
+        const baseName = safeCustom || defaultName;
         const exportParts = applyPartOffsetsForExport(msg.parts, partOffsetsRef.current);
         if (msg.purpose === 'export-stl') {
           const blob = buildBinaryStlBlob(exportParts);
@@ -227,13 +232,19 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [params, viewMode, validation.valid, textVector, insertContour, qrMatrix]);
 
+  const getExportBaseName = () => {
+    const d = validation.dimensions;
+    const defaultName = `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}`;
+    const safeCustom = projectName.trim().replace(/[\\/:*?"<>|]+/g, '_');
+    return safeCustom || defaultName;
+  };
+
   const handleExportStl = () => {
     if (parts.length === 0) return;
     if (viewMode === 'print' || !hasSeparateParts) {
       const exportParts = applyPartOffsetsForExport(parts, partOffsets);
       const blob = buildBinaryStlBlob(exportParts);
-      const d = validation.dimensions;
-      triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.stl`);
+      triggerFileDownload(blob, `${getExportBaseName()}.stl`);
       return;
     }
     const nextId = ++exportReqIdRef.current;
@@ -253,8 +264,7 @@ export const App: React.FC = () => {
     if (viewMode === 'print' || !hasSeparateParts) {
       const exportParts = applyPartOffsetsForExport(parts, partOffsets);
       const blob = await buildStlColorZipBlob(exportParts);
-      const d = validation.dimensions;
-      triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}_kolory_stl.zip`);
+      triggerFileDownload(blob, `${getExportBaseName()}_kolory_stl.zip`);
       return;
     }
     const nextId = ++exportReqIdRef.current;
@@ -274,8 +284,7 @@ export const App: React.FC = () => {
     if (viewMode === 'print' || !hasSeparateParts) {
       const exportParts = applyPartOffsetsForExport(parts, partOffsets);
       const blob = await build3mfBlob(exportParts);
-      const d = validation.dimensions;
-      triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.3mf`);
+      triggerFileDownload(blob, `${getExportBaseName()}.3mf`);
       return;
     }
     const nextId = ++exportReqIdRef.current;
@@ -304,8 +313,7 @@ export const App: React.FC = () => {
   const handleSaveJson = () => {
     const json = JSON.stringify(params, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
-    const d = validation.dimensions;
-    triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.json`);
+    triggerFileDownload(blob, `${getExportBaseName()}.json`);
   };
 
   const canExport = validation.valid && !isBuilding && parts.length > 0 && !workerError;
@@ -379,6 +387,8 @@ export const App: React.FC = () => {
             bedSize={bedSize}
             onBedSizeChange={setBedSize}
             isMobile={isMobile}
+            projectName={projectName}
+            onProjectNameChange={setProjectName}
             canExport={canExport}
             exportBlockedReason={exportBlockedReason}
             wallThickness={params.wallThickness}
