@@ -18,6 +18,7 @@ import {
   Save,
   Sun,
   Trash2,
+  Type,
 } from 'lucide-react';
 import type {
   BedSize,
@@ -31,8 +32,13 @@ import type {
   PatternType,
   ScoopFaces,
   SkadisSettings,
+  TextAlignX,
+  TextAlignY,
+  TextEngraveSettings,
+  TextFace,
   ValidationResult,
 } from '../types/cad';
+import { QUICK_SYMBOLS, TEXT_FONTS } from '../utils/textVectorize';
 import {
   PRESETS,
   type PresetItem,
@@ -41,6 +47,7 @@ import {
   saveCustomPresets,
 } from '../utils/presets';
 import { makeEvenSplits } from '../utils/validation';
+import { CollapsibleCard } from './CollapsibleCard';
 import { DividerEditor2D } from './DividerEditor2D';
 import { NumberSlider } from './NumberSlider';
 import { SkadisEditor2D } from './SkadisEditor2D';
@@ -189,6 +196,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
     });
   };
 
+  const updateText = <K extends keyof TextEngraveSettings>(
+    key: K,
+    value: TextEngraveSettings[K]
+  ) => {
+    onChange({
+      ...params,
+      textEngrave: {
+        ...params.textEngrave,
+        [key]: value,
+      },
+    });
+  };
+
   const toggleSkadisSlot = (slotId: string) => {
     const exists = params.skadis.disabledSlots.includes(slotId);
     const nextDisabled = exists
@@ -313,8 +333,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
 
         {(!isMobile || wizardStep === 0) && (
-        <div className="section-card">
-          <h2 className="section-title">Presety i projekt</h2>
+        <CollapsibleCard title="Presety i projekt" defaultOpen={true}>
           <div style={{ display: 'flex', gap: 6 }}>
             <select
               className="preset-select"
@@ -430,12 +449,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span>{jsonError}</span>
             </div>
           )}
-        </div>
+        </CollapsibleCard>
         )}
 
         {(!isMobile || wizardStep === 0) && (
-        <div className="section-card">
-          <h2 className="section-title">Kształt i wymiary</h2>
+        <CollapsibleCard title="Kształt i wymiary" defaultOpen={true}>
 
           <div className="segmented">
             <button
@@ -620,12 +638,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </div>
           )}
-        </div>
+        </CollapsibleCard>
         )}
 
         {(!isMobile || wizardStep === 1) && (
-        <div className="section-card">
-          <h2 className="section-title">Pokrywka</h2>
+        <CollapsibleCard title="Pokrywka" defaultOpen={true}>
 
           <div className="segmented-3">
             {LID_OPTIONS.map((opt) => {
@@ -827,15 +844,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </div>
           )}
-        </div>
+        </CollapsibleCard>
         )}
 
         {(!isMobile || wizardStep === 2) && (
-        <div className="section-card">
-          <div className="section-toggle-row">
-            <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <CollapsibleCard
+          title={
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <Layers size={14} /> Organizer z przegrodami
-            </h2>
+            </span>
+          }
+          defaultOpen={params.dividersEnabled}
+          rightSlot={
             <label className="switch-label">
               <input
                 type="checkbox"
@@ -844,7 +864,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
               <span>{params.dividersEnabled ? 'Włączone' : 'Wyłączone'}</span>
             </label>
-          </div>
+          }
+        >
 
           {params.dividersEnabled && (
             <>
@@ -900,14 +921,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </>
           )}
-        </div>
+        </CollapsibleCard>
         )}
 
         {(!isMobile || wizardStep === 3) && (
-        <div className="section-card">
-          <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Grid3X3 size={14} /> Wzory na ścianach
-          </h2>
+        <CollapsibleCard
+          title={
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Grid3X3 size={14} /> Wzory na ścianach
+            </span>
+          }
+          defaultOpen={params.patternType !== 'none'}
+        >
 
           <div className="segmented-3">
             {PATTERN_OPTIONS.map((opt) => (
@@ -1209,15 +1234,206 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </>
           )}
-        </div>
+        </CollapsibleCard>
+        )}
+
+        {(!isMobile || wizardStep === 3) && (
+        <CollapsibleCard
+          title={
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Type size={14} /> Grawerowanie napisów i ikon
+            </span>
+          }
+          defaultOpen={params.textEngrave.enabled}
+          rightSlot={
+            <label className="switch-label">
+              <input
+                type="checkbox"
+                checked={params.textEngrave.enabled}
+                onChange={(e) => updateText('enabled', e.target.checked)}
+              />
+              <span>{params.textEngrave.enabled ? 'Tak' : 'Nie'}</span>
+            </label>
+          }
+        >
+          {params.textEngrave.enabled && (
+            <>
+              <input
+                type="text"
+                className="preset-input"
+                value={params.textEngrave.text}
+                placeholder="Wpisz tekst lub wstaw ikonę…"
+                onChange={(e) => updateText('text', e.target.value)}
+              />
+
+              <div className="symbol-grid" title="Kliknij ikonę, aby dodać do tekstu">
+                {QUICK_SYMBOLS.map((sym) => (
+                  <button
+                    key={sym}
+                    type="button"
+                    className="symbol-btn"
+                    onClick={() => updateText('text', `${params.textEngrave.text}${sym}`)}
+                  >
+                    {sym}
+                  </button>
+                ))}
+              </div>
+
+              <select
+                className="preset-select"
+                value={params.textEngrave.fontId}
+                onChange={(e) => updateText('fontId', e.target.value)}
+              >
+                {TEXT_FONTS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    Czcionka: {f.label}
+                  </option>
+                ))}
+              </select>
+
+              <div className="face-grid">
+                {(
+                  [
+                    { value: 'front', label: 'Przód' },
+                    { value: 'back', label: 'Tył' },
+                    { value: 'left', label: 'Lewa' },
+                    { value: 'right', label: 'Prawa' },
+                    { value: 'bottom', label: 'Dno' },
+                    { value: 'lid', label: 'Pokrywka' },
+                  ] as { value: TextFace; label: string }[]
+                ).map((f) => {
+                  const disabled =
+                    (f.value === 'lid' && params.lidType === 'none') ||
+                    (params.shape === 'round' &&
+                      (f.value === 'front' ||
+                        f.value === 'back' ||
+                        f.value === 'left' ||
+                        f.value === 'right'));
+                  return (
+                    <button
+                      key={f.value}
+                      type="button"
+                      disabled={disabled}
+                      className={`face-chip ${params.textEngrave.face === f.value ? 'active' : ''}`}
+                      onClick={() => updateText('face', f.value)}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="segmented-3">
+                {(
+                  [
+                    { value: 'deboss', label: 'Wyżłobiony' },
+                    { value: 'emboss', label: 'Wypukły' },
+                    { value: 'through', label: 'Na wylot' },
+                  ] as { value: PatternMode; label: string }[]
+                ).map((m) => (
+                  <button
+                    key={m.value}
+                    type="button"
+                    className={params.textEngrave.mode === m.value ? 'active' : ''}
+                    onClick={() => updateText('mode', m.value)}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              <NumberSlider
+                label="Rozmiar napisu"
+                value={params.textEngrave.size}
+                min={4}
+                max={40}
+                step={0.5}
+                onChange={(v) => updateText('size', v)}
+              />
+
+              {params.textEngrave.mode !== 'through' && (
+                <NumberSlider
+                  label="Głębokość / wysokość reliefu"
+                  value={params.textEngrave.depth}
+                  min={0.4}
+                  max={3.0}
+                  step={0.2}
+                  onChange={(v) => updateText('depth', v)}
+                />
+              )}
+
+              <div className="segmented-3">
+                {(
+                  [
+                    { value: 'left', label: 'Do lewej' },
+                    { value: 'center', label: 'Środek X' },
+                    { value: 'right', label: 'Do prawej' },
+                  ] as { value: TextAlignX; label: string }[]
+                ).map((a) => (
+                  <button
+                    key={a.value}
+                    type="button"
+                    className={params.textEngrave.alignX === a.value ? 'active' : ''}
+                    onClick={() => updateText('alignX', a.value)}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="segmented-3">
+                {(
+                  [
+                    { value: 'top', label: 'Do góry' },
+                    { value: 'center', label: 'Środek Y' },
+                    { value: 'bottom', label: 'Do dołu' },
+                  ] as { value: TextAlignY; label: string }[]
+                ).map((a) => (
+                  <button
+                    key={a.value}
+                    type="button"
+                    className={params.textEngrave.alignY === a.value ? 'active' : ''}
+                    onClick={() => updateText('alignY', a.value)}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+
+              {!simpleMode && (
+                <>
+                  <NumberSlider
+                    label="Przesunięcie ręczne X"
+                    value={params.textEngrave.offsetX}
+                    min={-80}
+                    max={80}
+                    step={1}
+                    onChange={(v) => updateText('offsetX', v)}
+                  />
+                  <NumberSlider
+                    label="Przesunięcie ręczne Y"
+                    value={params.textEngrave.offsetY}
+                    min={-80}
+                    max={80}
+                    step={1}
+                    onChange={(v) => updateText('offsetY', v)}
+                  />
+                </>
+              )}
+            </>
+          )}
+        </CollapsibleCard>
         )}
 
         {(!isMobile || wizardStep === 4) && (
-        <div className="section-card">
-          <div className="section-toggle-row">
-            <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <CollapsibleCard
+          title={
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <Anchor size={14} /> Zaczepy IKEA Skadis
-            </h2>
+            </span>
+          }
+          defaultOpen={params.skadis.enabled}
+          rightSlot={
             <label className="switch-label">
               <input
                 type="checkbox"
@@ -1227,7 +1443,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
               <span>{params.skadis.enabled ? 'Włączone' : 'Wyłączone'}</span>
             </label>
-          </div>
+          }
+        >
 
           {params.skadis.enabled && (
             <>
@@ -1305,14 +1522,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </>
           )}
-        </div>
+        </CollapsibleCard>
         )}
 
         {(!isMobile || wizardStep === 4) && (
-        <div className="section-card">
-          <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Palette size={14} /> Kolory (3MF / STL ZIP)
-          </h2>
+        <CollapsibleCard
+          title={
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Palette size={14} /> Kolory (3MF / STL ZIP)
+            </span>
+          }
+          defaultOpen={false}
+        >
 
           <div className="color-grid">
             <label className="color-item">
@@ -1464,7 +1685,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </>
           )}
-        </div>
+        </CollapsibleCard>
         )}
 
         {validation.errors.map((err, i) => (

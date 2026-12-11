@@ -727,3 +727,47 @@ body,
 :root[data-theme='light'] .btn-secondary:hover:not(:disabled) {
   background: #e2e8f0;
 }
+
+.section-collapse-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.section-collapse-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.section-collapse-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.symbol-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+
+.symbol-btn {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 0;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.symbol-btn:hover {
+  border-color: var(--accent);
+}

@@ -88,6 +88,25 @@ export interface SkadisSettings {
 
 export type ScoopFaces = 'front' | 'front_back' | 'left_right';
 
+export type TextAlignX = 'left' | 'center' | 'right';
+export type TextAlignY = 'top' | 'center' | 'bottom';
+export type TextFace = 'front' | 'back' | 'left' | 'right' | 'bottom' | 'lid';
+
+export interface TextEngraveSettings {
+  enabled: boolean;
+  text: string;
+  fontId: string;
+  face: TextFace;
+  mode: PatternMode;
+  size: number;
+  depth: number;
+  alignX: TextAlignX;
+  alignY: TextAlignY;
+  offsetX: number;
+  offsetY: number;
+  margin: number;
+}
+
 export interface BoxParams {
   shape: BoxShape;
   dimensionMode: DimensionMode;
@@ -149,6 +168,9 @@ export interface BoxParams {
   scoopWidth: number;
   scoopDepth: number;
   topRimEnabled: boolean;
+
+  // Grawerowanie napisów
+  textEngrave: TextEngraveSettings;
 }
 
 export interface ComputedDimensions {
@@ -186,6 +208,11 @@ export interface WorkerRequest {
   params: BoxParams;
   viewMode: ViewMode;
   purpose?: WorkerPurpose;
+  textVector?: {
+    polygons: [number, number][][];
+    widthMm: number;
+    heightMm: number;
+  } | null;
 }
 
 export interface WorkerResponse {

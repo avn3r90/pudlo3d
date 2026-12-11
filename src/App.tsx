@@ -4,6 +4,7 @@ import type { BedSize, BoxParams, MeshPartData, ViewMode, WorkerResponse } from 
 import { DEFAULT_BOX_PARAMS, validateBoxParams } from './utils/validation';
 import { buildBinaryStlBlob, buildStlColorZipBlob, triggerFileDownload } from './utils/exportStl';
 import { build3mfBlob } from './utils/export3mf';
+import { vectorizeTextToPolygons } from './utils/textVectorize';
 import { Sidebar } from './components/Sidebar';
 import { Viewport3D } from './components/Viewport3D';
 
@@ -43,6 +44,20 @@ export const App: React.FC = () => {
   const exportReqIdRef = useRef(0);
 
   const validation = useMemo(() => validateBoxParams(params, bedSize), [params, bedSize]);
+
+  const textVector = useMemo(() => {
+    if (!params.textEngrave.enabled) return null;
+    return vectorizeTextToPolygons(
+      params.textEngrave.text,
+      params.textEngrave.fontId,
+      params.textEngrave.size
+    );
+  }, [
+    params.textEngrave.enabled,
+    params.textEngrave.text,
+    params.textEngrave.fontId,
+    params.textEngrave.size,
+  ]);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 900);
@@ -126,11 +141,12 @@ export const App: React.FC = () => {
         params,
         viewMode,
         purpose: 'preview',
+        textVector,
       });
     }, 80);
 
     return () => window.clearTimeout(timer);
-  }, [params, viewMode, validation.valid]);
+  }, [params, viewMode, validation.valid, textVector]);
 
   const handleExportStl = () => {
     if (parts.length === 0) return;
@@ -146,6 +162,7 @@ export const App: React.FC = () => {
       params,
       viewMode: 'print',
       purpose: 'export-stl',
+      textVector,
     });
   };
 
@@ -163,6 +180,7 @@ export const App: React.FC = () => {
       params,
       viewMode: 'print',
       purpose: 'export-stl-zip',
+      textVector,
     });
   };
 
@@ -180,6 +198,7 @@ export const App: React.FC = () => {
       params,
       viewMode: 'print',
       purpose: 'export-3mf',
+      textVector,
     });
   };
 

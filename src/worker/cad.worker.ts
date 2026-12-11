@@ -226,7 +226,8 @@ function positionLidManifold(
 function buildGeometry(
   api: ManifoldToplevel,
   params: BoxParams,
-  viewMode: ViewMode
+  viewMode: ViewMode,
+  textVector?: WorkerRequest['textVector']
 ): {
   parts: MeshPartData[];
   totalVolumeMm3: number;
@@ -868,6 +869,123 @@ function buildGeometry(
     }
   }
 
+  // Grawerowanie napisów / ikon na dowolnej płaszczyźnie korpusu lub dna
+  let lidTextPending = false;
+  if (
+    params.textEngrave.enabled &&
+    textVector &&
+    textVector.polygons.length > 0
+  ) {
+    const te = params.textEngrave;
+    if (te.face === 'lid') {
+      lidTextPending = true;
+    } else if (shape === 'rect' || te.face === 'bottom') {
+      let text2d = new CrossSection(textVector.polygons, 'EvenOdd');
+      const mirrorX = te.face === 'back' || te.face === 'left' || te.face === 'bottom';
+      if (mirrorX) {
+        const mir = text2d.mirror([1, 0]);
+        text2d.delete();
+        text2d = mir;
+      }
+
+      const d =
+        te.mode === 'through'
+          ? (te.face === 'bottom' ? bottomThickness : wallThickness) + 1.0
+          : te.mode === 'deboss'
+            ? te.depth + 0.5
+            : te.depth + 0.3;
+
+      // Wyliczenie dostępnego obszaru na docelowej ściance
+      const cornerPad = Math.max(wallThickness, effectiveRadius);
+      let topReserved = 0;
+      if (lidType === 'inset') {
+        topReserved = lidThickness + Math.min(1.6, Math.max(0.8, lidLipWidth)) + lidLipWidth;
+      } else if (lidType === 'sliding') {
+        topReserved = 1.6 + lidThickness + lidClearance;
+      } else if (lidType === 'sliding_dovetail') {
+        topReserved = lidThickness + 2.6;
+      } else if (lidType === 'overfit' || lidType === 'screw') {
+        topReserved = lidSkirtHeight;
+      }
+
+      let areaW = outerWidth - 2 * cornerPad;
+      let areaH = outerHeight - bottomThickness - topReserved;
+      let centerV = (bottomThickness + (outerHeight - topReserved)) / 2;
+
+      if (te.face === 'left' || te.face === 'right') {
+        areaW = outerDepth - 2 * cornerPad;
+      } else if (te.face === 'bottom') {
+        areaW = innerWidth - 4;
+        areaH = innerDepth - 4;
+        centerV = 0;
+      }
+
+      const m = te.margin;
+      let posU = 0;
+      if (te.alignX === 'left') posU = -areaW / 2 + m + textVector.widthMm / 2;
+      else if (te.alignX === 'right') posU = areaW / 2 - m - textVector.widthMm / 2;
+      posU += te.offsetX;
+
+      let posV = centerV;
+      if (te.alignY === 'top') posV = centerV + areaH / 2 - m - textVector.heightMm / 2;
+      else if (te.alignY === 'bottom') posV = centerV - areaH / 2 + m + textVector.heightMm / 2;
+      posV += te.offsetY;
+
+      const positioned2d = text2d.translate([posU, posV]);
+      text2d.delete();
+      const rawText = positioned2d.extrude(d);
+      positioned2d.delete();
+
+      let text3d: Manifold;
+      if (te.face === 'bottom') {
+        const zPos = te.mode === 'emboss' ? bottomThickness - 0.3 : -0.5;
+        text3d = rawText.translate([0, 0, zPos]);
+        rawText.delete();
+      } else if (te.face === 'front' || te.face === 'back') {
+        const rot = rawText.rotate([90, 0, 0]);
+        rawText.delete();
+        const yPos =
+          te.face === 'front'
+            ? te.mode === 'through'
+              ? -outerDepth / 2 + wallThickness + 0.5
+              : te.mode === 'deboss'
+                ? -outerDepth / 2 + te.depth
+                : -outerDepth / 2 + 0.3
+            : te.mode === 'through'
+              ? outerDepth / 2 + 0.5
+              : te.mode === 'deboss'
+                ? outerDepth / 2 + 0.5
+                : outerDepth / 2 + te.depth;
+        text3d = rot.translate([0, yPos, 0]);
+        rot.delete();
+      } else {
+        const r1 = rawText.rotate([90, 0, 0]);
+        const rot = r1.rotate([0, 0, 90]);
+        rawText.delete();
+        r1.delete();
+        const xPos =
+          te.face === 'left'
+            ? te.mode === 'through'
+              ? -outerWidth / 2 - 0.5
+              : te.mode === 'deboss'
+                ? -outerWidth / 2 - 0.5
+                : -outerWidth / 2 - te.depth
+            : te.mode === 'through'
+              ? outerWidth / 2 - wallThickness - 0.5
+              : te.mode === 'deboss'
+                ? outerWidth / 2 - te.depth
+                : outerWidth / 2 - 0.3;
+        text3d = rot.translate([xPos, 0, 0]);
+        rot.delete();
+      }
+
+      const nextBox = te.mode === 'emboss' ? boxManifold.add(text3d) : boxManifold.subtract(text3d);
+      boxManifold.delete();
+      text3d.delete();
+      boxManifold = nextBox;
+    }
+  }
+
   // Przegrody organizera
   let dividersManifold: Manifold | null = null;
   if (params.dividersEnabled && (params.dividerCols > 1 || params.dividerRows > 1)) {
@@ -1169,6 +1287,48 @@ function buildGeometry(
       }
     }
 
+    // Grawerowanie napisu na pokrywce
+    if (lidManifold && lidTextPending && textVector && textVector.polygons.length > 0) {
+      const te = params.textEngrave;
+      const areaW = Math.max(8, dimensions.lidOuterWidth - 8);
+      const areaH = Math.max(8, dimensions.lidOuterDepth - 8);
+      const m = te.margin;
+
+      let posU = 0;
+      if (te.alignX === 'left') posU = -areaW / 2 + m + textVector.widthMm / 2;
+      else if (te.alignX === 'right') posU = areaW / 2 - m - textVector.widthMm / 2;
+      posU += te.offsetX;
+
+      let posV = 0;
+      if (te.alignY === 'top') posV = areaH / 2 - m - textVector.heightMm / 2;
+      else if (te.alignY === 'bottom') posV = -areaH / 2 + m + textVector.heightMm / 2;
+      posV += te.offsetY;
+
+      const text2d = new CrossSection(textVector.polygons, 'EvenOdd').translate([posU, posV]);
+      const d =
+        te.mode === 'through'
+          ? lidThickness + 1.0
+          : te.mode === 'deboss'
+            ? te.depth + 0.5
+            : te.depth + 0.3;
+      const rawText = text2d.extrude(d);
+      text2d.delete();
+
+      const zPos =
+        te.mode === 'through'
+          ? lidTopZ - lidThickness - 0.5
+          : te.mode === 'deboss'
+            ? lidTopZ - te.depth
+            : lidTopZ - 0.3;
+      const text3d = rawText.translate([0, 0, zPos]);
+      rawText.delete();
+
+      const nextLid = te.mode === 'emboss' ? lidManifold.add(text3d) : lidManifold.subtract(text3d);
+      lidManifold.delete();
+      text3d.delete();
+      lidManifold = nextLid;
+    }
+
     if (lidManifold) {
       const movedLid = positionLidManifold(lidManifold, params, dimensions, viewMode);
       if (movedLid !== lidManifold) {
@@ -1262,7 +1422,7 @@ function buildGeometry(
 }
 
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
-  const { requestId, params, viewMode, purpose = 'preview' } = event.data;
+  const { requestId, params, viewMode, purpose = 'preview', textVector } = event.data;
   const startedAt = performance.now();
   const validation = validateBoxParams(params);
 
@@ -1282,7 +1442,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
   try {
     const api = await getManifoldApi();
-    const { parts, totalVolumeMm3 } = buildGeometry(api, params, viewMode);
+    const { parts, totalVolumeMm3 } = buildGeometry(api, params, viewMode, textVector);
     const buildTimeMs = Math.round(performance.now() - startedAt);
 
     const transferables: Transferable[] = [];

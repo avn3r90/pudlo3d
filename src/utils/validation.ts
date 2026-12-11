@@ -104,6 +104,21 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   scoopWidth: 44,
   scoopDepth: 16,
   topRimEnabled: false,
+
+  textEngrave: {
+    enabled: false,
+    text: 'PUDLO 3D 🔧',
+    fontId: 'sans',
+    face: 'front',
+    mode: 'deboss',
+    size: 11,
+    depth: 0.8,
+    alignX: 'center',
+    alignY: 'center',
+    offsetX: 0,
+    offsetY: 0,
+    margin: 6,
+  },
 };
 
 function round2(value: number): number {
@@ -463,6 +478,20 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
     errors.push(
       'Dwukolorowa ścianka (zewnątrz + wkładka) wymaga grubości ścian co najmniej 1,6 mm (po 0,8 mm na każdą warstwę).'
     );
+  }
+
+  if (params.textEngrave.enabled && params.textEngrave.mode === 'deboss') {
+    const targetWall =
+      params.textEngrave.face === 'bottom'
+        ? params.bottomThickness
+        : params.textEngrave.face === 'lid' && params.lidType !== 'none'
+          ? params.lidThickness
+          : params.wallThickness;
+    if (params.textEngrave.depth > targetWall - 0.6) {
+      errors.push(
+        `Głębokość graweru napisu (${params.textEngrave.depth} mm) jest za duża — musi zostać min. 0,6 mm ścianki.`
+      );
+    }
   }
 
   if (params.wallThickness >= 0.4 && params.wallThickness < 1.2) {
