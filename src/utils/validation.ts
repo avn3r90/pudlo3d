@@ -43,6 +43,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
 
   patternType: 'none',
   patternMode: 'through',
+  patternInlay: false,
   patternLayoutMode: 'fill',
   patternCountX: 3,
   patternCountY: 1,

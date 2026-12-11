@@ -97,7 +97,7 @@ const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
 const PATTERN_MODE_OPTIONS: { value: PatternMode; label: string }[] = [
   { value: 'through', label: 'Na wylot' },
   { value: 'emboss', label: 'Wypukły' },
-  { value: 'deboss', label: 'Wklęsły' },
+  { value: 'deboss', label: 'Wyżłobiony' },
 ];
 
 const FACE_LABELS: { key: keyof PatternFaces; label: string }[] = [
@@ -808,6 +808,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </button>
                 ))}
               </div>
+
+              {params.patternMode === 'deboss' && (
+                <div className="section-toggle-row">
+                  <span className="param-hint">
+                    Wyżłobienie w płaszczyźnie (opcjonalnie wypełnione drugim kolorem)
+                  </span>
+                  <label className="switch-label">
+                    <input
+                      type="checkbox"
+                      checked={params.patternInlay}
+                      onChange={(e) => update('patternInlay', e.target.checked)}
+                    />
+                    <span>Wkładka 3MF</span>
+                  </label>
+                </div>
+              )}
 
               <div className="face-grid">
                 {FACE_LABELS.map((f) => {

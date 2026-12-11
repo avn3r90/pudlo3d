@@ -109,6 +109,7 @@ export interface BoxParams {
   // Etap 3: Wzory na ścianach
   patternType: PatternType;
   patternMode: PatternMode;
+  patternInlay: boolean;
   patternLayoutMode: PatternLayoutMode;
   patternCountX: number;
   patternCountY: number;

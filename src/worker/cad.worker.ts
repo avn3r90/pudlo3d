@@ -297,8 +297,11 @@ function buildGeometry(
   const patternColorParts: Manifold[] = [];
   const separatePatternColor =
     params.patternType !== 'none' &&
-    params.patternMode !== 'through' &&
-    colors.pattern.toLowerCase() !== colors.body.toLowerCase();
+    ((params.patternMode === 'emboss' &&
+      colors.pattern.toLowerCase() !== colors.body.toLowerCase()) ||
+      (params.patternMode === 'deboss' &&
+        params.patternInlay &&
+        colors.pattern.toLowerCase() !== colors.body.toLowerCase()));
 
   if (params.patternType !== 'none') {
     const {
@@ -732,7 +735,11 @@ function buildGeometry(
       if (patLid) {
         const { patternMode, patternDepth } = params;
         const separateLidPattern =
-          patternMode !== 'through' && colors.pattern.toLowerCase() !== colors.lid.toLowerCase();
+          (patternMode === 'emboss' &&
+            colors.pattern.toLowerCase() !== colors.lid.toLowerCase()) ||
+          (patternMode === 'deboss' &&
+            params.patternInlay &&
+            colors.pattern.toLowerCase() !== colors.lid.toLowerCase());
         const d =
           patternMode === 'through'
             ? lidThickness + 1.0
