@@ -119,6 +119,9 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     offsetY: 0,
     margin: 6,
   },
+
+  split5Parts: false,
+  split5Clearance: 0.15,
 };
 
 function round2(value: number): number {
@@ -491,6 +494,31 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
       errors.push(
         `Głębokość graweru napisu (${params.textEngrave.depth} mm) jest za duża — musi zostać min. 0,6 mm ścianki.`
       );
+    }
+  }
+
+  if (params.split5Parts) {
+    if (params.shape !== 'rect') {
+      errors.push('Rozdzielenie na 5 części jest dostępne tylko dla pudełek prostokątnych.');
+    }
+    if (params.wallThickness < 2.0) {
+      errors.push('Tryb 5 części wymaga grubości ścian co najmniej 2,0 mm (dla złączy jaskółczy ogon).');
+    }
+    if (params.bottomThickness < 2.0) {
+      errors.push('Tryb 5 części wymaga grubości dna co najmniej 2,0 mm.');
+    }
+    if (dimensions.outerHeight < 18) {
+      errors.push('Minimalna wysokość pudełka w trybie 5 części to 18 mm.');
+    }
+    if (
+      params.lidType === 'sliding' ||
+      params.lidType === 'sliding_dovetail' ||
+      params.lidType === 'hinge'
+    ) {
+      errors.push('W trybie 5 części obsługiwane są pokrywki: Brak, Na rancie lub Nakładana.');
+    }
+    if (params.cornerRadius > 0) {
+      warnings.push('W trybie 5 części zaokrąglenie narożników jest wyłączone, aby złącza jaskółczy ogon pasowały szczelnie.');
     }
   }
 

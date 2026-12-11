@@ -12,6 +12,7 @@ import { validateBoxParams } from '../utils/validation';
 import { buildPattern2D } from './patternBuilder';
 import { buildSkadisParts, computeSkadisAnchors, maskSkadisZones2D } from './skadisBuilder';
 import { buildLidHandleManifold } from './handleBuilder';
+import { buildSplit5Parts } from './splitBoxBuilder';
 import { applyScrewClosure } from './screwBuilder';
 import { buildHingeLidParts } from './hingeBuilder';
 
@@ -248,8 +249,9 @@ function buildGeometry(
     colors,
   } = params;
 
-  const effectiveRadius =
-    lidType === 'sliding' || lidType === 'sliding_dovetail'
+  const effectiveRadius = params.split5Parts
+    ? 0
+    : lidType === 'sliding' || lidType === 'sliding_dovetail'
       ? Math.min(cornerRadius, wallThickness * 1.5)
       : cornerRadius;
 
@@ -1469,10 +1471,20 @@ function buildGeometry(
     }
   }
 
-  pushPart('Korpus', colors.body, bodyManifold);
-  pushPart('Wkładka wewnętrzna', colors.innerShellColor, innerShellManifold);
-  pushPart('Dno', colors.bottom, bottomManifold);
-  pushPart('Pasek', colors.stripeColor, stripeManifold);
+  if (params.split5Parts) {
+    const splitRes = buildSplit5Parts(api, bodyManifold, params, dimensions, viewMode);
+    bodyManifold.delete();
+    pushPart('Dno', colors.bottom, splitRes.bottom);
+    pushPart('Ściana Przód', colors.body, splitRes.front);
+    pushPart('Ściana Tył', colors.body, splitRes.back);
+    pushPart('Ściana Lewa', colors.body, splitRes.left);
+    pushPart('Ściana Prawa', colors.body, splitRes.right);
+  } else {
+    pushPart('Korpus', colors.body, bodyManifold);
+    pushPart('Wkładka wewnętrzna', colors.innerShellColor, innerShellManifold);
+    pushPart('Dno', colors.bottom, bottomManifold);
+    pushPart('Pasek', colors.stripeColor, stripeManifold);
+  }
   pushPart('Przegrody', colors.dividers, dividersManifold);
 
   if (patternColorParts.length > 0) {

@@ -636,6 +636,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </label>
                 </div>
               )}
+
+              <div className="section-toggle-row">
+                <span className="param-label">Rozdziel na 5 części (druk na płasko)</span>
+                <label className="switch-label">
+                  <input
+                    type="checkbox"
+                    checked={params.split5Parts}
+                    onChange={(e) => update('split5Parts', e.target.checked)}
+                  />
+                  <span>{params.split5Parts ? 'Włącz' : 'Włącz'}</span>
+                </label>
+              </div>
+
+              {params.split5Parts && (
+                <NumberSlider
+                  label="Luz złączy jaskółczy ogon"
+                  value={params.split5Clearance}
+                  min={0.05}
+                  max={0.4}
+                  step={0.05}
+                  hint="0,15 mm – ciasny wcisk bez kleju; 0,2 mm – łatwiejszy montaż."
+                  onChange={(v) => update('split5Clearance', v)}
+                />
+              )}
             </div>
           )}
         </CollapsibleCard>

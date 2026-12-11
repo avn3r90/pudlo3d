@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.23] - 2026-12-11
+### Dodano
+- **Tryb „Rozdziel na 5 części (druk na płasko)”** ([splitBoxBuilder.ts](src/worker/splitBoxBuilder.ts)): dzieli pudełko na dno oraz 4 symetryczne ścianki z wiatraczkowym układem złączy **jaskółczy ogon** (z jednej strony wypust, z drugiej gniazdo — każda ścianka zaczepia się o następną) oraz dolnymi wypustami spinającymi z dnem. W pozycji *Do druku* wszystkie 5 części leży płasko na stole (`0 podpór`).
+
 ## [0.0.22] - 2026-12-11
 ### Dodano
 - **Przesuwanie pudełka i rozłożonych części po stole (`Przesuwaj` + `Resetuj układ`):** dowolny element można przesuwać w płaszczyźnie stołu (`X`, `Y`) zarówno w widoku *Złożone*, jak i w rozłożeniu *Do druku* — układ zachowuje się w eksporcie STL / STL ZIP / 3MF.

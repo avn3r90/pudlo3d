@@ -172,6 +172,10 @@ export interface BoxParams {
 
   // Grawerowanie napisów
   textEngrave: TextEngraveSettings;
+
+  // Rozdzielenie pudełka na 5 płaskich części (4 ścianki + dno) na jaskółczy ogon
+  split5Parts: boolean;
+  split5Clearance: number;
 }
 
 export interface ComputedDimensions {
