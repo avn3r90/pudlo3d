@@ -1098,6 +1098,12 @@ function buildGeometry(
       const lifted = innerShellManifold.translate([0, 0, 28]);
       innerShellManifold.delete();
       innerShellManifold = lifted;
+
+      if (dividersManifold) {
+        const divLifted = dividersManifold.translate([0, 0, 28]);
+        dividersManifold.delete();
+        dividersManifold = divLifted;
+      }
     } else if (viewMode === 'print' && colors.dualShellSeparatePrint) {
       const shiftX = -(outerWidth + 16);
       const moved = innerShellManifold.translate([
@@ -1107,6 +1113,16 @@ function buildGeometry(
       ]);
       innerShellManifold.delete();
       innerShellManifold = moved;
+
+      if (dividersManifold) {
+        const divMoved = dividersManifold.translate([
+          shiftX,
+          0,
+          -(bottomThickness * 0.5 + colors.dualShellClearance),
+        ]);
+        dividersManifold.delete();
+        dividersManifold = divMoved;
+      }
     }
   }
 

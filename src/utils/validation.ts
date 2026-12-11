@@ -81,8 +81,8 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     stripeHeight: 6,
     dualShellEnabled: false,
     innerShellColor: '#f8fafc',
-    dualShellClearance: 0,
-    dualShellSeparatePrint: false,
+    dualShellClearance: 0.2,
+    dualShellSeparatePrint: true,
   },
 
   skadis: {

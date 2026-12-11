@@ -176,7 +176,9 @@ export const App: React.FC = () => {
 
   const canExport = validation.valid && !isBuilding && parts.length > 0 && !workerError;
   const hasSeparateParts =
-    params.lidType !== 'none' || (params.skadis.enabled && params.skadis.mountMode === 'slide_in');
+    params.lidType !== 'none' ||
+    (params.skadis.enabled && params.skadis.mountMode === 'slide_in') ||
+    (params.colors.dualShellEnabled && params.colors.dualShellSeparatePrint);
 
   return (
     <div className={`app-layout ${isMobile ? 'mobile-mode' : ''}`}>
