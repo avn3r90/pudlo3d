@@ -72,6 +72,8 @@ function buildSingleHookLShape(api: ManifoldToplevel, params: BoxParams): Manifo
     [armT, -armT],
     [-0.4, -(armT + armT)],
   ];
+  // Kolejność CCW wymagana przez Manifold/Clipper2
+  pts.reverse();
 
   const profile = new CrossSection([pts]);
   const raw = profile.extrude(hookW);
