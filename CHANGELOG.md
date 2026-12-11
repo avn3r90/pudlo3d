@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.16] - 2026-12-11
+### Dodano
+- **Dwukolorowa ścianka (inny kolor wewnątrz i na zewnątrz):** pełna wkładka wewnętrzna w drugim kolorze prześwitująca przez otwory wzoru na zewnętrznej powłoce. Obsługuje zarówno druk wielokolorowy 3MF (`luz = 0 mm`), jak i druk osobno na jednej dyszy bez AMS (`luz = 0,15–0,2 mm` + opcja rozłożenia wkładki obok pudełka w pozycji do druku).
+
 ## [0.0.15] - 2026-12-11
 ### Dodano
 - **Wycięcie uchwytowe w górnej krawędzi (styl koszykowy):** zaokrąglone obniżenie krawędzi na przedniej ścianie, przodzie i tyle lub na bokach, z automatycznym zachowaniem pełnej ramki wzoru wokół wycięcia.

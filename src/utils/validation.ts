@@ -79,6 +79,10 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     stripeColor: '#f8fafc',
     stripeZ: 22,
     stripeHeight: 6,
+    dualShellEnabled: false,
+    innerShellColor: '#f8fafc',
+    dualShellClearance: 0,
+    dualShellSeparatePrint: false,
   },
 
   skadis: {
@@ -436,6 +440,12 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
     if (params.scoopDepth > dimensions.innerHeight - 4) {
       errors.push('Głębokość wycięcia uchwytowego jest za duża względem wysokości pudełka.');
     }
+  }
+
+  if (params.colors.dualShellEnabled && params.wallThickness < 1.6) {
+    errors.push(
+      'Dwukolorowa ścianka (zewnątrz + wkładka) wymaga grubości ścian co najmniej 1,6 mm (po 0,8 mm na każdą warstwę).'
+    );
   }
 
   if (params.wallThickness >= 0.4 && params.wallThickness < 1.2) {

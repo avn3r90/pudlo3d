@@ -1327,6 +1327,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
 
+          <div className="section-toggle-row" style={{ marginTop: 4 }}>
+            <span className="param-label">Inny kolor wewnątrz (wkładka)</span>
+            <label className="switch-label">
+              <input
+                type="checkbox"
+                checked={params.colors.dualShellEnabled}
+                onChange={(e) => updateColor('dualShellEnabled', e.target.checked)}
+              />
+              <span>{params.colors.dualShellEnabled ? 'Tak' : 'Nie'}</span>
+            </label>
+          </div>
+
+          {params.colors.dualShellEnabled && (
+            <>
+              <div className="color-grid">
+                <label className="color-item">
+                  <span>Kolor wnętrza</span>
+                  <input
+                    type="color"
+                    value={params.colors.innerShellColor}
+                    onChange={(e) => updateColor('innerShellColor', e.target.value)}
+                  />
+                </label>
+              </div>
+              {!simpleMode && (
+                <>
+                  <NumberSlider
+                    label="Luz wkładki (0 = AMS 3MF)"
+                    value={params.colors.dualShellClearance}
+                    min={0}
+                    max={0.4}
+                    step={0.05}
+                    hint="0 mm dla druku wielokolorowego 3MF; 0,15–0,2 mm do wsuwania osobno bez AMS."
+                    onChange={(v) => updateColor('dualShellClearance', v)}
+                  />
+                  <div className="section-toggle-row">
+                    <span className="param-hint">Rozłóż wkładkę obok do druku (bez AMS)</span>
+                    <label className="switch-label">
+                      <input
+                        type="checkbox"
+                        checked={params.colors.dualShellSeparatePrint}
+                        onChange={(e) => updateColor('dualShellSeparatePrint', e.target.checked)}
+                      />
+                      <span>Osobno</span>
+                    </label>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
           {!simpleMode && (
             <>
               <div className="section-toggle-row" style={{ marginTop: 4 }}>

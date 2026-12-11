@@ -230,6 +230,44 @@ function buildGeometry(
   innerRaw.delete();
   innerCavity.delete();
 
+  // Dwukolorowa ścianka: dzielimy ścianę na zewnętrzną powłokę (boxManifold) i pełną wkładkę wewnętrzną (innerShellManifold)
+  let innerShellManifold: Manifold | null = null;
+  if (colors.dualShellEnabled) {
+    const outerShellWall = wallThickness * 0.5;
+    const outerShellBottom = Math.max(0.6, bottomThickness * 0.5);
+    const clr = Math.max(0, colors.dualShellClearance);
+
+    const midSection = outerSection.offset(-outerShellWall, 'Round', 2, 32).simplify(1e-4);
+    const midSolid = midSection.extrude(outerHeight - outerShellBottom + 1).translate([
+      0,
+      0,
+      outerShellBottom,
+    ]);
+    const outerShellOnly = outerSection.extrude(outerHeight).subtract(midSolid);
+    boxManifold.delete();
+    boxManifold = outerShellOnly;
+    midSolid.delete();
+
+    const linerOuterSec =
+      clr > 0.001
+        ? midSection.offset(-clr, 'Round', 2, 32).simplify(1e-4)
+        : midSection.translate([0, 0]);
+    const linerHeight = Math.max(2, outerHeight - outerShellBottom - clr);
+    const linerOuterSolid = linerOuterSec.extrude(linerHeight);
+    const linerCavityH = Math.max(1, linerHeight - (bottomThickness - outerShellBottom) + 1);
+    const linerCavity = innerSection
+      .extrude(linerCavityH)
+      .translate([0, 0, bottomThickness - outerShellBottom]);
+    const linerRaw = linerOuterSolid.subtract(linerCavity);
+    innerShellManifold = linerRaw.translate([0, 0, outerShellBottom + clr]);
+
+    midSection.delete();
+    linerOuterSec.delete();
+    linerOuterSolid.delete();
+    linerCavity.delete();
+    linerRaw.delete();
+  }
+
   // Dodatki do korpusu zależne od typu pokrywki
   if (lidType === 'inset') {
     const zLidBottom = outerHeight - lidThickness;
@@ -1055,7 +1093,25 @@ function buildGeometry(
     parts.push({ name, color, ...data });
   };
 
+  if (colors.dualShellEnabled && innerShellManifold) {
+    if (viewMode === 'exploded') {
+      const lifted = innerShellManifold.translate([0, 0, 28]);
+      innerShellManifold.delete();
+      innerShellManifold = lifted;
+    } else if (viewMode === 'print' && colors.dualShellSeparatePrint) {
+      const shiftX = -(outerWidth + 16);
+      const moved = innerShellManifold.translate([
+        shiftX,
+        0,
+        -(bottomThickness * 0.5 + colors.dualShellClearance),
+      ]);
+      innerShellManifold.delete();
+      innerShellManifold = moved;
+    }
+  }
+
   pushPart('Korpus', colors.body, bodyManifold);
+  pushPart('Wkładka wewnętrzna', colors.innerShellColor, innerShellManifold);
   pushPart('Dno', colors.bottom, bottomManifold);
   pushPart('Pasek', colors.stripeColor, stripeManifold);
   pushPart('Przegrody', colors.dividers, dividersManifold);

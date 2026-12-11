@@ -43,6 +43,10 @@ export interface ColorSettings {
   stripeColor: string;
   stripeZ: number;
   stripeHeight: number;
+  dualShellEnabled: boolean;
+  innerShellColor: string;
+  dualShellClearance: number;
+  dualShellSeparatePrint: boolean;
 }
 
 export type LidHandleShape =
