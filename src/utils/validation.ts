@@ -75,7 +75,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
 
   colors: {
     body: '#2563EB',
-    bottom: '#06B6D4',
+    bottom: '#2563EB',
     dividers: '#6E7774',
     lid: '#7C3AED',
     pattern: '#EAB308',

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.40] - 2026-12-11
+### Zmieniono
+- Domyślny kolor dna w `DEFAULT_BOX_PARAMS` ustawiono tak samo jak korpusu (`#2563EB`), dzięki czemu dno jest domyślnie zintegrowane w jednej bryle z pudełkiem (wkładka wewnętrzna pozostaje cyan `#06B6D4`, a pokrywka osobną częścią `#7C3AED`).
+
 ## [0.0.39] - 2026-12-11
 ### Dodano (Rozbudowa wzorów na ścianach)
 - **6 nowych wzorów** z próbkami SVG (`VisualThumbnails.tsx`, `patternBuilder.ts`): **Warkocz (plecionka)** (`braid`), **Fale** (`waves`), **Lamelki** (`louvers`), **Cegiełki** (`bricks`), **Gradient kropek** (`gradient_dots`) oraz **Bąbelki** (`bubbles`).
