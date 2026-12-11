@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.42] - 2026-12-12
+### Poprawiono
+- **Podziałka stołu co 1 cm (`Viewport3D.tsx`)**: zastąpiono słabo widoczny `GridHelper` dokładną siatką **co 10 mm (1 cm)** z wyraźniejszymi liniami głównymi **co 50 mm (5 cm)** oraz obramowaniem stołu, dobrze widoczną na szarej płycie w obu motywach.
+
 ## [0.0.41] - 2026-12-11
 ### Poprawiono
 - **Eksport 3MF (`export3mf.ts`)**: elementy takie jak **Pudełko**, **Pokrywka**, **Wkładka**, **Obudowa szufladek**, **Zaczepy Skadis** oraz poszczególne ścianki (w trybie 5 części) są teraz eksportowane jako **osobne obiekty** w `<build>`, dzięki czemu w OrcaSlicer / ElegooSlicer od razu da się je niezależnie przesuwać i układać na stole bez ręcznego rozdzielania.

@@ -228,7 +228,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     while (bedGroup.children.length > 0) {
       const child = bedGroup.children.pop()!;
-      if (child instanceof THREE.GridHelper || child instanceof THREE.Mesh) {
+      if (
+        child instanceof THREE.GridHelper ||
+        child instanceof THREE.Mesh ||
+        child instanceof THREE.LineSegments
+      ) {
         child.geometry.dispose();
         if (Array.isArray(child.material)) {
           child.material.forEach((m) => m.dispose());
@@ -240,9 +244,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const tokens = readSceneTokens();
     const size = bedSize === 'none' ? 200 : Number(bedSize);
-    const divisions = Math.max(10, Math.round(size / 10));
+    const half = size / 2;
 
-    // Matte gold PEI build plate under the grid
+    // Matte gray build plate under the 1 cm grid
     const plateGeo = new THREE.PlaneGeometry(size, size);
     const plateMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(tokens.pei),
@@ -254,21 +258,46 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     plate.position.set(0, 0, -0.15);
     bedGroup.add(plate);
 
-    const gridColor = new THREE.Color(tokens.line);
-    const gridCenterColor = new THREE.Color(tokens.inkSoft);
-    const grid = new THREE.GridHelper(size, divisions, gridCenterColor, gridColor);
-    grid.rotation.x = Math.PI / 2;
-    grid.position.set(0, 0, 0.02);
-    if (Array.isArray(grid.material)) {
-      grid.material.forEach((m) => {
-        m.transparent = true;
-        m.opacity = 0.28;
-      });
-    } else {
-      grid.material.transparent = true;
-      grid.material.opacity = 0.28;
+    // Exact 10 mm (1 cm) minor grid + 50 mm (5 cm) major grid + outer border
+    const minorVerts: number[] = [];
+    const majorVerts: number[] = [];
+    const maxStep = Math.floor(half / 10) * 10;
+
+    for (let v = -maxStep; v <= maxStep; v += 10) {
+      const target = v % 50 === 0 ? majorVerts : minorVerts;
+      target.push(-half, v, 0.02, half, v, 0.02);
+      target.push(v, -half, 0.02, v, half, 0.02);
     }
-    bedGroup.add(grid);
+
+    // Outer bed border
+    majorVerts.push(
+      -half, -half, 0.03, half, -half, 0.03,
+      half, -half, 0.03, half, half, 0.03,
+      half, half, 0.03, -half, half, 0.03,
+      -half, half, 0.03, -half, -half, 0.03
+    );
+
+    if (minorVerts.length > 0) {
+      const minorGeo = new THREE.BufferGeometry();
+      minorGeo.setAttribute('position', new THREE.Float32BufferAttribute(minorVerts, 3));
+      const minorMat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(tokens.ink),
+        transparent: true,
+        opacity: 0.24,
+      });
+      bedGroup.add(new THREE.LineSegments(minorGeo, minorMat));
+    }
+
+    if (majorVerts.length > 0) {
+      const majorGeo = new THREE.BufferGeometry();
+      majorGeo.setAttribute('position', new THREE.Float32BufferAttribute(majorVerts, 3));
+      const majorMat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(tokens.ink),
+        transparent: true,
+        opacity: 0.52,
+      });
+      bedGroup.add(new THREE.LineSegments(majorGeo, majorMat));
+    }
   }, [bedSize, theme]);
 
   useEffect(() => {
