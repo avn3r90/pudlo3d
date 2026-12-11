@@ -3,6 +3,7 @@ export type SectionId =
   | 'lid'
   | 'handles'
   | 'dividers'
+  | 'insert'
   | 'patterns'
   | 'text'
   | 'skadis'

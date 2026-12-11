@@ -30,7 +30,7 @@ const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'gridfinity', label: 'Stopka Gridfinity (siatka 42×42 mm)', keywords: 'gridfinity 42mm kratka stopka warsztat', section: 'dimensions', sectionLabel: 'Wymiary' },
   { id: 'nfc-pocket', label: 'Kieszonka na tag NFC pod dnem', keywords: 'nfc tag naklejka kieszonka dno', section: 'dimensions', sectionLabel: 'Wymiary' },
   { id: 'qr-code', label: 'Kod QR na pokrywce (3MF)', keywords: 'qr kod etykieta link pokrywka', section: 'lid', sectionLabel: 'Pokrywka' },
-  { id: 'insert-cutout', label: 'Wkładka na kształt przedmiotu (SVG / zdjęcie)', keywords: 'wkladka obrys ksztalt zdjecie svg shadowfoam klucz', section: 'dividers', sectionLabel: 'Przegrody' },
+  { id: 'insert-cutout', label: 'Wkładka na kształt przedmiotu (SVG / zdjęcie)', keywords: 'wkladka obrys ksztalt zdjecie svg shadowfoam klucz', section: 'insert', sectionLabel: 'Wkładka' },
   { id: 'lid-handle', label: 'Kreator uchwytu na pokrywce (10 kształtów)', keywords: 'uchwyt uchwyty galka palak luk stozek wglebienie', section: 'handles', sectionLabel: 'Uchwyty' },
   { id: 'dividers', label: 'Organizer z przegrodami (kolumny, rzędy, edytor 2D)', keywords: 'przegrody organizer kolumny rzedy komory', section: 'dividers', sectionLabel: 'Przegrody' },
   { id: 'pattern-type', label: 'Wzory na ścianach (plaster miodu, plecionka, serca...)', keywords: 'wzory plaster miodu plecionka serca gwiazdki trojkaty paski radelkowanie', section: 'patterns', sectionLabel: 'Wzory' },

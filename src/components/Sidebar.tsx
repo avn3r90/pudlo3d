@@ -24,6 +24,7 @@ import { DimensionsSection } from './sections/DimensionsSection';
 import { LidSection } from './sections/LidSection';
 import { HandlesSection } from './sections/HandlesSection';
 import { DividersSection } from './sections/DividersSection';
+import { InsertSection } from './sections/InsertSection';
 import { PatternsSection } from './sections/PatternsSection';
 import { TextEngraveSection } from './sections/TextEngraveSection';
 import { SkadisSection } from './sections/SkadisSection';
@@ -55,6 +56,7 @@ const RAIL_SECTIONS: Array<{ id: SectionId; label: string }> = [
   { id: 'lid', label: 'Pokrywka' },
   { id: 'handles', label: 'Uchwyty' },
   { id: 'dividers', label: 'Przegrody' },
+  { id: 'insert', label: 'Wkładka' },
   { id: 'patterns', label: 'Wzory' },
   { id: 'text', label: 'Napisy' },
   { id: 'skadis', label: 'Skadis' },
@@ -123,6 +125,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         return params.lidType !== 'none' && params.lidHandle.enabled;
       case 'dividers':
         return params.dividersEnabled;
+      case 'insert':
+        return params.insertCutout.enabled;
       case 'patterns':
         return params.patternType !== 'none';
       case 'text':
@@ -272,6 +276,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               params={params}
               dimensions={dims}
               simpleMode={simpleMode}
+              onChange={onChange}
+            />
+          )}
+          {activeSection === 'insert' && (
+            <InsertSection
+              params={params}
+              dimensions={dims}
               onChange={onChange}
             />
           )}

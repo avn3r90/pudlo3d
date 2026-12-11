@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.38] - 2026-12-11
+### Zmieniono
+- Wydzielono menu **Wkładka** (`InsertSection.tsx`) jako osobną zakładkę w szynie bocznej zaraz po **Przegrodach**, a przed **Wzorami**, przenosząc tam obsługę wkładki wyciętej pod kształt przedmiotu (SVG / zdjęcie).
+
 ## [0.0.37] - 2026-12-11
 ### Zmieniono
 - Wydzielono menu **Uchwyty** (`HandlesSection.tsx`) jako osobną sekcję w szynie bocznej dokładnie między **Pokrywką** a **Przegrodami**, przenosząc cały zestaw ustawień uchwytu (10 kształtów SVG, szerokość, głębokość, wysokość/głębokość wgłębienia oraz przesunięcia X/Y).
