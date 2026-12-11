@@ -243,7 +243,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         >
           <option value="180">Stół 180 × 180 mm (A1 mini)</option>
           <option value="220">Stół 220 × 220 mm (Ender / Neptune)</option>
-          <option value="256">Stół 256 × 256 mm (Bambu P1/X1)</option>
+          <option value="256">Stół 256 × 256 mm (Elegoo Centauri Carbon 2)</option>
           <option value="none">Ukryj limit stołu</option>
         </select>
       </div>
