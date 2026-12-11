@@ -1,5 +1,6 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Vec2 } from 'manifold-3d';
 import type { BoxParams, ComputedDimensions, ViewMode } from '../types/cad';
+import { computeSkadisGridSlots } from '../utils/skadisLayout';
 
 export interface SkadisAnchor {
   x: number;
@@ -7,56 +8,15 @@ export interface SkadisAnchor {
 }
 
 /**
- * Wylicza pozycje zaczepów Skadis na tylnej ściance (+Y).
- * Kolumny główne rozstawione co `spacingX` (40 mm); jeśli wysokość pozwala,
- * opcjonalna kolumna pośrednia (co 20 mm) jest przesunięta o `spacingY / 2` (20 mm).
+ * Zwraca aktywne pozycje zaczepów Skadis (pomija wyłączone przez użytkownika).
  */
 export function computeSkadisAnchors(
   params: BoxParams,
   dimensions: ComputedDimensions
 ): SkadisAnchor[] {
-  const { skadis, wallThickness, cornerRadius } = params;
-  if (!skadis.enabled || params.shape !== 'rect') return [];
-
-  const usableW = dimensions.outerWidth - 2 * Math.max(wallThickness, cornerRadius) - 12;
-  const colStep = skadis.spacingX;
-  const colCount = usableW >= colStep ? Math.floor(usableW / colStep) + 1 : 1;
-
-  const xs: number[] = [];
-  if (colCount === 1) {
-    xs.push(0);
-  } else {
-    const totalSpan = (colCount - 1) * colStep;
-    for (let i = 0; i < colCount; i++) {
-      xs.push(-totalSpan / 2 + i * colStep);
-    }
-  }
-
-  const topMargin = 8;
-  const zTop = dimensions.outerHeight - topMargin;
-  const minZ = params.bottomThickness + skadis.slotHeight + 4;
-
-  const anchors: SkadisAnchor[] = [];
-  for (let r = 0; r < skadis.rows; r++) {
-    const z = zTop - r * skadis.spacingY;
-    if (z >= minZ) {
-      for (const x of xs) {
-        anchors.push({ x, z });
-      }
-    }
-  }
-
-  // Dodatkowe przesunięte zaczepy co połowę rastra (20 mm) jeśli są min. 2 kolumny i jest miejsce w Z
-  if (colCount >= 2 && colStep >= 30) {
-    const midZ = zTop - skadis.spacingY / 2;
-    if (midZ >= minZ) {
-      for (let i = 0; i < xs.length - 1; i++) {
-        anchors.push({ x: (xs[i] + xs[i + 1]) / 2, z: midZ });
-      }
-    }
-  }
-
-  return anchors;
+  return computeSkadisGridSlots(params, dimensions)
+    .filter((s) => s.enabled)
+    .map((s) => ({ x: s.x, z: s.z }));
 }
 
 /**

@@ -72,6 +72,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     spacingY: 40.0,
     clearance: 0.2,
     rows: 1,
+    disabledSlots: [],
   },
 };
 
@@ -359,9 +360,6 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
     }
     if (dimensions.outerHeight < 25) {
       errors.push('Wysokość pudełka dla zaczepów Skadis musi wynosić co najmniej 25 mm.');
-    }
-    if (params.skadis.rows > 1 && dimensions.outerHeight < 25 + (params.skadis.rows - 1) * params.skadis.spacingY) {
-      errors.push('Pudełko jest za niskie dla wybranej liczby rzędów zaczepów Skadis.');
     }
     if (params.skadis.mountMode === 'integrated') {
       warnings.push(

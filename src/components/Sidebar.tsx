@@ -35,6 +35,7 @@ import {
 import { makeEvenSplits } from '../utils/validation';
 import { DividerEditor2D } from './DividerEditor2D';
 import { NumberSlider } from './NumberSlider';
+import { SkadisEditor2D } from './SkadisEditor2D';
 
 interface SidebarProps {
   version: string;
@@ -122,6 +123,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         [key]: value,
       },
     });
+  };
+
+  const toggleSkadisSlot = (slotId: string) => {
+    const exists = params.skadis.disabledSlots.includes(slotId);
+    const nextDisabled = exists
+      ? params.skadis.disabledSlots.filter((id) => id !== slotId)
+      : [...params.skadis.disabledSlots, slotId];
+    updateSkadis('disabledSlots', nextDisabled);
   };
 
   const handleColsChange = (cols: number) => {
@@ -752,14 +761,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </button>
               </div>
 
-              <NumberSlider
-                label="Rzędy zaczepów"
-                value={params.skadis.rows}
-                min={1}
-                max={3}
-                step={1}
-                unit="rz."
-                onChange={(v) => updateSkadis('rows', Math.round(v))}
+              <SkadisEditor2D
+                params={params}
+                dimensions={validation.dimensions}
+                onToggleSlot={toggleSkadisSlot}
+                onResetAll={() => updateSkadis('disabledSlots', [])}
               />
 
               {!simpleMode && (

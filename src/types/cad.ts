@@ -40,6 +40,7 @@ export interface SkadisSettings {
   spacingY: number;
   clearance: number;
   rows: number;
+  disabledSlots: string[];
 }
 
 export interface BoxParams {
