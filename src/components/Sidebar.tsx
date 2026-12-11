@@ -22,6 +22,7 @@ import { FeatureSearch } from './sections/FeatureSearch';
 import { ProjectMenu } from './sections/ProjectMenu';
 import { DimensionsSection } from './sections/DimensionsSection';
 import { LidSection } from './sections/LidSection';
+import { HandlesSection } from './sections/HandlesSection';
 import { DividersSection } from './sections/DividersSection';
 import { PatternsSection } from './sections/PatternsSection';
 import { TextEngraveSection } from './sections/TextEngraveSection';
@@ -52,6 +53,7 @@ interface SidebarProps {
 const RAIL_SECTIONS: Array<{ id: SectionId; label: string }> = [
   { id: 'dimensions', label: 'Wymiary' },
   { id: 'lid', label: 'Pokrywka' },
+  { id: 'handles', label: 'Uchwyty' },
   { id: 'dividers', label: 'Przegrody' },
   { id: 'patterns', label: 'Wzory' },
   { id: 'text', label: 'Napisy' },
@@ -117,6 +119,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     switch (id) {
       case 'lid':
         return params.lidType !== 'none';
+      case 'handles':
+        return params.lidType !== 'none' && params.lidHandle.enabled;
       case 'dividers':
         return params.dividersEnabled;
       case 'patterns':
@@ -250,10 +254,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {activeSection === 'lid' && (
             <LidSection
               params={params}
-              dimensions={dims}
               simpleMode={simpleMode}
               onChange={onChange}
               onDownloadToleranceTest={onDownloadToleranceTest}
+            />
+          )}
+          {activeSection === 'handles' && (
+            <HandlesSection
+              params={params}
+              dimensions={dims}
+              simpleMode={simpleMode}
+              onChange={onChange}
             />
           )}
           {activeSection === 'dividers' && (

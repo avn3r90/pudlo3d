@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.37] - 2026-12-11
+### Zmieniono
+- Wydzielono menu **Uchwyty** (`HandlesSection.tsx`) jako osobną sekcję w szynie bocznej dokładnie między **Pokrywką** a **Przegrodami**, przenosząc cały zestaw ustawień uchwytu (10 kształtów SVG, szerokość, głębokość, wysokość/głębokość wgłębienia oraz przesunięcia X/Y).
+
 ## [0.0.36] - 2026-12-11
 ### Zmieniono
 - Zmieniono domyślny kolor stołu roboczego w widoku 3D na **szary** (`#525856` ciemny / `#9EA4A2` jasny).

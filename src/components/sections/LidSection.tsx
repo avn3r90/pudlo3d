@@ -1,21 +1,17 @@
 import React from 'react';
 import type {
   BoxParams,
-  ComputedDimensions,
-  LidHandleSettings,
-  LidHandleShape,
   LidType,
   ToleranceTestTarget,
 } from '../../types/cad';
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
 import { ToleranceTesterCard } from './ToleranceTesterCard';
-import { HandleThumbnail, LidThumbnail } from './VisualThumbnails';
+import { LidThumbnail } from './VisualThumbnails';
 import { VisualToggleCard } from './VisualToggleCard';
 
 interface LidSectionProps {
   params: BoxParams;
-  dimensions: ComputedDimensions;
   simpleMode: boolean;
   onChange: (next: BoxParams) => void;
   onDownloadToleranceTest?: (target: ToleranceTestTarget) => void;
@@ -31,41 +27,14 @@ const LID_OPTIONS: { value: LidType; label: string }[] = [
   { value: 'hinge', label: 'Zawias (bez śrubek)' },
 ];
 
-const HANDLE_SHAPES: { value: LidHandleShape; label: string }[] = [
-  { value: 'arch', label: 'Łuk / Mostek' },
-  { value: 'bar', label: 'Pałąk prosty' },
-  { value: 'knob', label: 'Gałka okrągła' },
-  { value: 'hex_knob', label: 'Gałka 6-kąt' },
-  { value: 'cone', label: 'Stożek (bez podpór)' },
-  { value: 'chamfer_bar', label: 'Listwa 45°' },
-  { value: 'tab', label: 'Wypustka' },
-  { value: 'ring', label: 'Pierścień' },
-  { value: 't_handle', label: 'Uchwyt T' },
-  { value: 'recess', label: 'Wgłębienie (płasko)' },
-];
-
 export const LidSection: React.FC<LidSectionProps> = ({
   params,
-  dimensions,
   simpleMode,
   onChange,
   onDownloadToleranceTest,
 }) => {
   const update = <K extends keyof BoxParams>(key: K, value: BoxParams[K]) => {
     onChange({ ...params, [key]: value });
-  };
-
-  const updateHandle = <K extends keyof LidHandleSettings>(
-    key: K,
-    value: LidHandleSettings[K]
-  ) => {
-    onChange({
-      ...params,
-      lidHandle: {
-        ...params.lidHandle,
-        [key]: value,
-      },
-    });
   };
 
   return (
@@ -277,118 +246,6 @@ export const LidSection: React.FC<LidSectionProps> = ({
           clearance={params.lidClearance}
           onDownload={onDownloadToleranceTest}
         />
-      )}
-
-      {params.lidType !== 'none' && (
-        <div className="sub-group">
-          <ToggleSwitch
-            label="Uchwyt na pokrywce"
-            checked={params.lidHandle.enabled}
-            onChange={(v) => updateHandle('enabled', v)}
-          />
-
-          {params.lidHandle.enabled && (
-            <>
-              <div
-                className="svg-tile-grid"
-                role="radiogroup"
-                aria-label="Kształt uchwytu"
-              >
-                {HANDLE_SHAPES.map((opt) => {
-                  const active = params.lidHandle.shape === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      className={`svg-tile${active ? ' active' : ''}`}
-                      onClick={() => {
-                        const nextHeight =
-                          opt.value === 'recess'
-                            ? Math.min(
-                                params.lidHandle.height,
-                                Math.max(
-                                  0.6,
-                                  Math.round((params.lidThickness - 0.8) * 10) / 10
-                                )
-                              )
-                            : params.lidHandle.shape === 'recess' &&
-                                params.lidHandle.height < 4
-                              ? 12
-                              : params.lidHandle.height;
-                        onChange({
-                          ...params,
-                          lidHandle: {
-                            ...params.lidHandle,
-                            shape: opt.value,
-                            height: nextHeight,
-                          },
-                        });
-                      }}
-                    >
-                      <HandleThumbnail shape={opt.value} />
-                      <span className="svg-tile-label">{opt.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <NumberSlider
-                label="Szerokość / Średnica uchwytu"
-                value={params.lidHandle.width}
-                min={8}
-                max={Math.max(20, Math.round(dimensions.lidOuterWidth - 6))}
-                step={1}
-                onChange={(v) => updateHandle('width', v)}
-              />
-
-              <NumberSlider
-                label="Grubość / Głębokość (Y)"
-                value={params.lidHandle.depth}
-                min={4}
-                max={40}
-                step={0.5}
-                onChange={(v) => updateHandle('depth', v)}
-              />
-
-              <NumberSlider
-                label={
-                  params.lidHandle.shape === 'recess'
-                    ? 'Głębokość wgłębienia'
-                    : 'Wysokość uchwytu'
-                }
-                value={params.lidHandle.height}
-                min={params.lidHandle.shape === 'recess' ? 0.6 : 3}
-                max={params.lidHandle.shape === 'recess' ? 5 : 40}
-                step={params.lidHandle.shape === 'recess' ? 0.2 : 1}
-                onChange={(v) => updateHandle('height', v)}
-              />
-
-              {!simpleMode && (
-                <>
-                  <NumberSlider
-                    label="Przesunięcie X (0 = środek)"
-                    value={params.lidHandle.offsetX}
-                    min={-Math.max(10, Math.round(dimensions.lidOuterWidth / 2 - 8))}
-                    max={Math.max(10, Math.round(dimensions.lidOuterWidth / 2 - 8))}
-                    step={1}
-                    onChange={(v) => updateHandle('offsetX', v)}
-                  />
-
-                  <NumberSlider
-                    label="Przesunięcie Y (0 = środek)"
-                    value={params.lidHandle.offsetY}
-                    min={-Math.max(10, Math.round(dimensions.lidOuterDepth / 2 - 8))}
-                    max={Math.max(10, Math.round(dimensions.lidOuterDepth / 2 - 8))}
-                    step={1}
-                    onChange={(v) => updateHandle('offsetY', v)}
-                  />
-                </>
-              )}
-            </>
-          )}
-        </div>
       )}
     </div>
   );
