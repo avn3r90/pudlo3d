@@ -813,11 +813,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               <NumberSlider
-                label="Rozmiar oczka"
+                label={
+                  params.patternType === 'stripes' || params.patternType === 'slots'
+                    ? 'Szerokość paska / szczeliny'
+                    : 'Rozmiar oczka'
+                }
                 value={params.patternCellSize}
-                min={3}
+                min={0.4}
                 max={30}
-                step={0.5}
+                step={0.05}
                 hint={
                   params.patternType === 'honeycomb'
                     ? 'Domyślnie wierzchołkiem do góry — druk bez podpór.'
@@ -831,9 +835,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <NumberSlider
                     label="Grubość żeberek"
                     value={params.patternRibWidth}
-                    min={0.8}
+                    min={0.4}
                     max={10}
-                    step={0.2}
+                    step={0.05}
                     onChange={(v) => update('patternRibWidth', v)}
                   />
 

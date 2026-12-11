@@ -294,11 +294,15 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
 
   // Walidacja wzorów na ścianach
   if (params.patternType !== 'none') {
-    if (params.patternCellSize < 3) {
-      errors.push('Rozmiar oczka wzoru musi wynosić co najmniej 3 mm.');
+    if (params.patternCellSize < 0.4) {
+      errors.push('Rozmiar oczka / szczeliny wzoru musi wynosić co najmniej 0,4 mm.');
     }
-    if (params.patternRibWidth < 0.8) {
-      errors.push('Grubość żeberek wzoru musi wynosić co najmniej 0,8 mm (min. 2 ścieżki dyszy).');
+    if (params.patternRibWidth < 0.4) {
+      errors.push('Grubość żeberek wzoru musi wynosić co najmniej 0,4 mm.');
+    } else if (params.patternRibWidth < 0.8) {
+      warnings.push(
+        'Cienkie żeberka (< 0,8 mm) mogą być delikatne przy druku dyszą 0,4 mm.'
+      );
     }
     if (params.patternMode !== 'through') {
       if (params.patternDepth < 0.2) {

@@ -6,6 +6,8 @@ Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 ### Dodano
 - **Kreator uchwytów do pokrywek** ([handleBuilder.ts](src/worker/handleBuilder.ts)): domyślnie mocowany centralnie na środku, z regulacją szerokości/średnicy, grubości, wysokości oraz przesunięcia `X`/`Y`.
 - 10 popularnych kształtów uchwytów: *Łuk / Mostek*, *Pałąk prosty*, *Gałka okrągła*, *Gałka 6-kąt*, *Stożek (bez podpór)*, *Listwa 45°*, *Wypustka*, *Pierścień*, *Uchwyt T* oraz *Wgłębienie (płasko)*.
+### Poprawiono
+- Obniżono minimalny rozmiar oczka/szczeliny i żeberek wzorów do `0,4 mm` ze skokiem `0,05 mm` (umożliwia m.in. drobne paski i szczeliny `0,75 mm`).
 
 ## [0.0.10] - 2026-12-11
 ### Dodano
