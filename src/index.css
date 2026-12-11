@@ -1551,14 +1551,16 @@ select {
 
 .visual-toggle-body {
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: 40px 1fr;
   align-items: center;
   gap: 8px;
 }
 
 .visual-toggle-svg {
-  width: 76px;
-  height: 44px;
+  width: 40px;
+  height: 32px;
+  max-width: 40px;
+  max-height: 40px;
   color: var(--ink);
   flex-shrink: 0;
 }

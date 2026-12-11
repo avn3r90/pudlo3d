@@ -163,15 +163,12 @@ export const VisualToggleCard: React.FC<VisualToggleCardProps> = ({
 }) => {
   return (
     <div className={`visual-toggle-card${checked ? ' active' : ''}`}>
-      <div className="row-inline">
-        <span className="field-label">{title}</span>
-        <ToggleSwitch
-          label={title}
-          checked={checked}
-          disabled={disabled}
-          onChange={onChange}
-        />
-      </div>
+      <ToggleSwitch
+        label={title}
+        checked={checked}
+        disabled={disabled}
+        onChange={onChange}
+      />
       <div className="visual-toggle-body">
         <ExplainSvg kind={kind} />
         <p className="hint-text">{description}</p>

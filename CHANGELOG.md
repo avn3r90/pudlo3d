@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.44] - 2026-12-12
+### Poprawiono (Runda 2 — Punkt 1)
+- Usunięto zdublowane tytuły w kartach przełączników `VisualToggleCard.tsx` (jeden tytuł razem z przełącznikiem `ToggleSwitch`, pod nim krótki opis i mała ilustracja SVG maks. `40 px` z boku).
+
 ## [0.0.43] - 2026-12-12
 ### Zmieniono
 - Wydzielono osobne menu **Dodatki** (`AddonsSection.tsx`) w szynie bocznej i przeniesiono tam ustawienia **magnesów w narożnikach** (z *Pokrywki*) oraz **kieszonki na tag NFC** (z *Wymiarów*).
