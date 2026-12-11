@@ -22,6 +22,14 @@
   --dfm-ok: #2E9B6E;
   --dfm-overhang: #D99B26;
 
+  --pla-white: #F4F4F0;
+  --pla-black: #22252A;
+  --pla-gray: #8F9794;
+  --pla-wood: #B8693D;
+  --pla-red: #C83E37;
+  --pla-yellow: #E0A82E;
+  --pla-green: #2F7A57;
+
   --radius-control: 2px;
   --radius-panel: 0px;
 }
@@ -1568,6 +1576,48 @@ select {
 .visual-toggle-card.active .visual-toggle-svg {
   color: var(--accent);
 }
+
+.color-item.is-target {
+  border-color: var(--accent);
+}
+
+.color-target-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  flex: 1;
+}
+
+.filament-swatch-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.filament-swatch {
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  padding: 0;
+}
+
+.filament-swatch:hover {
+  border-color: var(--ink);
+}
+
+.swatch-white { background: var(--pla-white); }
+.swatch-black { background: var(--pla-black); }
+.swatch-gray { background: var(--pla-gray); }
+.swatch-wood { background: var(--pla-wood); }
+.swatch-red { background: var(--pla-red); }
+.swatch-yellow { background: var(--pla-yellow); }
+.swatch-green { background: var(--pla-green); }
 
 .dfm-legend-card {
   display: flex;

@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.45] - 2026-12-12
+### Zmieniono (Runda 2 — Punkt 2)
+- Zaktualizowano domyślne kolory filamentów PLA w `DEFAULT_BOX_PARAMS`: korpus i dno `#8F9794`, pokrywka `#D9DCD8`, wkładka `#6E7774`, przegrody `#B8693D` (presety bez zmian).
+- Dodano szybki rząd próbek filamentów PLA (biały, czarny, szary, drewno, czerwony, żółty, zielony) w `ColorsSection.tsx`.
+
 ## [0.0.44] - 2026-12-12
 ### Poprawiono (Runda 2 — Punkt 1)
 - Usunięto zdublowane tytuły w kartach przełączników `VisualToggleCard.tsx` (jeden tytuł razem z przełącznikiem `ToggleSwitch`, pod nim krótki opis i mała ilustracja SVG maks. `40 px` z boku).

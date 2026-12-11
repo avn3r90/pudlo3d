@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
 import { BoxParams, ComputedDimensions } from '../../types/cad';
@@ -8,18 +9,52 @@ interface ColorsSectionProps {
   onChange: (next: BoxParams) => void;
 }
 
+type ColorTargetKey = 'body' | 'bottom' | 'dividers' | 'lid' | 'pattern';
+
+const COLOR_TARGETS: Array<{ key: ColorTargetKey; label: string }> = [
+  { key: 'body', label: 'Korpus' },
+  { key: 'bottom', label: 'Dno' },
+  { key: 'dividers', label: 'Przegrody' },
+  { key: 'lid', label: 'Pokrywka' },
+  { key: 'pattern', label: 'Wzór / uchwyt' },
+];
+
+const FILAMENT_SWATCHES: Array<{
+  id: string;
+  label: string;
+  cssToken: string;
+  fallback: string;
+}> = [
+  { id: 'white', label: 'Biały PLA', cssToken: '--pla-white', fallback: '#F4F4F0' },
+  { id: 'black', label: 'Czarny PLA', cssToken: '--pla-black', fallback: '#22252A' },
+  { id: 'gray', label: 'Szary PLA', cssToken: '--pla-gray', fallback: '#8F9794' },
+  { id: 'wood', label: 'Drewno PLA', cssToken: '--pla-wood', fallback: '#B8693D' },
+  { id: 'red', label: 'Czerwony PLA', cssToken: '--pla-red', fallback: '#C83E37' },
+  { id: 'yellow', label: 'Żółty PLA', cssToken: '--pla-yellow', fallback: '#E0A82E' },
+  { id: 'green', label: 'Zielony PLA', cssToken: '--pla-green', fallback: '#2F7A57' },
+];
+
 export function ColorsSection({
   params,
   dimensions,
   onChange,
 }: ColorsSectionProps) {
   const { colors } = params;
+  const [activeTarget, setActiveTarget] = useState<ColorTargetKey>('body');
 
   const updateColors = (patch: Partial<BoxParams['colors']>) => {
     onChange({
       ...params,
       colors: { ...colors, ...patch },
     });
+  };
+
+  const applySwatch = (cssToken: string, fallback: string) => {
+    const val =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue(cssToken)
+        .trim() || fallback;
+    updateColors({ [activeTarget]: val });
   };
 
   return (
@@ -29,46 +64,46 @@ export function ColorsSection({
       </div>
 
       <div className="color-grid">
-        <label className="color-item">
-          <span>Korpus</span>
-          <input
-            type="color"
-            value={colors.body}
-            onChange={(e) => updateColors({ body: e.target.value })}
-          />
-        </label>
-        <label className="color-item">
-          <span>Dno</span>
-          <input
-            type="color"
-            value={colors.bottom}
-            onChange={(e) => updateColors({ bottom: e.target.value })}
-          />
-        </label>
-        <label className="color-item">
-          <span>Przegrody</span>
-          <input
-            type="color"
-            value={colors.dividers}
-            onChange={(e) => updateColors({ dividers: e.target.value })}
-          />
-        </label>
-        <label className="color-item">
-          <span>Pokrywka</span>
-          <input
-            type="color"
-            value={colors.lid}
-            onChange={(e) => updateColors({ lid: e.target.value })}
-          />
-        </label>
-        <label className="color-item">
-          <span>Wzór / uchwyt</span>
-          <input
-            type="color"
-            value={colors.pattern}
-            onChange={(e) => updateColors({ pattern: e.target.value })}
-          />
-        </label>
+        {COLOR_TARGETS.map((item) => (
+          <div
+            key={item.key}
+            className={`color-item${activeTarget === item.key ? ' is-target' : ''}`}
+          >
+            <button
+              type="button"
+              className="color-target-btn"
+              onClick={() => setActiveTarget(item.key)}
+              aria-pressed={activeTarget === item.key}
+            >
+              {item.label}
+            </button>
+            <input
+              type="color"
+              aria-label={`Kolor: ${item.label}`}
+              value={colors[item.key]}
+              onFocus={() => setActiveTarget(item.key)}
+              onChange={(e) => updateColors({ [item.key]: e.target.value })}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="sub-group">
+        <span className="field-label">
+          Próbki filamentów ({COLOR_TARGETS.find((t) => t.key === activeTarget)?.label})
+        </span>
+        <div className="filament-swatch-row" role="group" aria-label="Próbki filamentów PLA">
+          {FILAMENT_SWATCHES.map((sw) => (
+            <button
+              key={sw.id}
+              type="button"
+              className={`filament-swatch swatch-${sw.id}`}
+              title={sw.label}
+              aria-label={sw.label}
+              onClick={() => applySwatch(sw.cssToken, sw.fallback)}
+            />
+          ))}
+        </div>
       </div>
 
       <div className="sub-group">
