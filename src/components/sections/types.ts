@@ -7,4 +7,5 @@ export type SectionId =
   | 'patterns'
   | 'text'
   | 'skadis'
+  | 'addons'
   | 'colors';

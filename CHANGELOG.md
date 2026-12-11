@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.43] - 2026-12-12
+### Zmieniono
+- Wydzielono osobne menu **Dodatki** (`AddonsSection.tsx`) w szynie bocznej i przeniesiono tam ustawienia **magnesów w narożnikach** (z *Pokrywki*) oraz **kieszonki na tag NFC** (z *Wymiarów*).
+
 ## [0.0.42] - 2026-12-12
 ### Poprawiono
 - **Podziałka stołu co 1 cm (`Viewport3D.tsx`)**: zastąpiono słabo widoczny `GridHelper` dokładną siatką **co 10 mm (1 cm)** z wyraźniejszymi liniami głównymi **co 50 mm (5 cm)** oraz obramowaniem stołu, dobrze widoczną na szarej płycie w obu motywach.
