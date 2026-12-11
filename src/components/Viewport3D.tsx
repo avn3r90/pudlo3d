@@ -51,7 +51,7 @@ function readSceneTokens() {
     inkSoft: get('--ink-soft', '#A5AEAA'),
     line: get('--line', '#444B49'),
     accent: get('--accent', '#4FBF95'),
-    pei: get('--scene-pei', '#9C8450'),
+    pei: get('--scene-pei', '#6A706E'),
     dimX: get('--scene-dim-x', '#4FBF95'),
     dimY: get('--scene-dim-y', '#E8EAE6'),
     dimZ: get('--scene-dim-z', '#D97706'),

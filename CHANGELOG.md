@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.36] - 2026-12-11
+### Zmieniono
+- Zmieniono domyślny kolor stołu roboczego w widoku 3D na **szary** (`#525856` ciemny / `#9EA4A2` jasny).
+- Ustawiono nowe domyślne kolory w `DEFAULT_BOX_PARAMS`: korpus **niebieski** (`#2563EB`), pokrywka **fioletowa** (`#7C3AED`), dno i wkładka **cyan** (`#06B6D4`), uchwyt/wzór **żółty** (`#EAB308`).
+- Uchwyt pokrywki renderuje się i eksportuje (3MF/STL ZIP) w osobnym kolorze `colors.pattern`, gdy różni się od koloru pokrywki.
+
 ## [0.0.35] - 2026-12-11
 ### Dodano (Etap F — Wkładka z obrysu przedmiotu oraz kod QR / tag NFC)
 - **Wkładka na kształt przedmiotu** ([contourVectorize.ts](src/utils/contourVectorize.ts), `insertCutout`): wektoryzacja wgranego pliku SVG lub zdjęcia na jasnym tle (plus 3 gotowe kształty przykładowe) i wycięcie dopasowanego gniazda z wycięciem pod palec.

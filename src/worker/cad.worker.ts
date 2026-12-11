@@ -1684,12 +1684,26 @@ function buildGeometry(
       if (handleRes) {
         const positioned = handleRes.manifold.translate([0, 0, lidTopZ]);
         handleRes.manifold.delete();
-        const nextLid = handleRes.isSubtract
-          ? lidManifold.subtract(positioned)
-          : lidManifold.add(positioned);
-        lidManifold.delete();
-        positioned.delete();
-        lidManifold = nextLid;
+        if (handleRes.isSubtract) {
+          const nextLid = lidManifold.subtract(positioned);
+          lidManifold.delete();
+          positioned.delete();
+          lidManifold = nextLid;
+        } else if (colors.pattern.toLowerCase() !== colors.lid.toLowerCase()) {
+          if (lidPatternManifold) {
+            const nextPat = lidPatternManifold.add(positioned);
+            lidPatternManifold.delete();
+            positioned.delete();
+            lidPatternManifold = nextPat;
+          } else {
+            lidPatternManifold = positioned;
+          }
+        } else {
+          const nextLid = lidManifold.add(positioned);
+          lidManifold.delete();
+          positioned.delete();
+          lidManifold = nextLid;
+        }
       }
     }
 
