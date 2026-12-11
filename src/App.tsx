@@ -21,6 +21,22 @@ export const App: React.FC = () => {
     typeof window !== 'undefined' ? window.innerWidth <= 900 : false
   );
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('pudlo3d_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('pudlo3d_theme', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
 
   const workerRef = useRef<Worker | null>(null);
   const previewReqIdRef = useRef(0);
@@ -190,6 +206,8 @@ export const App: React.FC = () => {
           validation={validation}
           canExport={canExport}
           isMobile={isMobile}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           onOpenMobilePreview={() => setMobilePreviewOpen(true)}
           onChange={setParams}
           onExportStl={handleExportStl}
@@ -222,6 +240,7 @@ export const App: React.FC = () => {
               }))
             }
             viewMode={viewMode}
+            theme={theme}
             onViewModeChange={setViewMode}
             totalVolumeMm3={totalVolumeMm3}
             buildTimeMs={buildTimeMs}

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.20] - 2026-12-11
+### Dodano
+- **Jasny motyw (Light Mode):** przełącznik motywu *Jasny / Ciemny* w nagłówku aplikacji (zapisywany w `localStorage`), z dopasowaną paletą paneli, przycisków oraz jasnym tłem i siatką stołu w podglądzie 3D.
+
 ## [0.0.19] - 2026-12-11
 ### Dodano
 - **Przeciąganie uchwytu bezpośrednio po pokrywce w 3D** ([Viewport3D.tsx](src/components/Viewport3D.tsx)): kliknięcie i przeciągnięcie uchwytu przesuwa go w dowolne miejsce na pokrywce, z automatycznym przyciąganiem (snapem ±4 mm) do osi środka `X = 0` i `Y = 0` oraz zielonymi liniami pomocniczymi.

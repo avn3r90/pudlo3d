@@ -693,3 +693,37 @@ body,
 .app-layout.mobile-mode .viewport-container {
   height: 100vh;
 }
+
+:root[data-theme='light'] {
+  --bg-app: #f1f5f9;
+  --bg-panel: #ffffff;
+  --bg-card: #f8fafc;
+  --bg-input: #ffffff;
+  --border: #cbd5e1;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --danger-bg: rgba(239, 68, 68, 0.1);
+  --danger-text: #b91c1c;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-text: #b45309;
+}
+
+:root[data-theme='light'] .viewport-container {
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #dbeafe 100%);
+}
+
+:root[data-theme='light'] .hud-card,
+:root[data-theme='light'] .bed-select,
+:root[data-theme='light'] .view-mode-pills,
+:root[data-theme='light'] .hud-bottom-left {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+}
+
+:root[data-theme='light'] .divider-svg-wrap {
+  background: #e2e8f0;
+}
+
+:root[data-theme='light'] .btn-secondary:hover:not(:disabled) {
+  background: #e2e8f0;
+}

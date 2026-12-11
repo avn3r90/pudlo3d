@@ -18,6 +18,7 @@ interface Viewport3DProps {
   lidHandle: LidHandleSettings;
   onMoveHandle: (offsetX: number, offsetY: number) => void;
   viewMode: ViewMode;
+  theme: 'dark' | 'light';
   onViewModeChange: (mode: ViewMode) => void;
   totalVolumeMm3: number;
   buildTimeMs: number;
@@ -35,6 +36,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   lidHandle,
   onMoveHandle,
   viewMode,
+  theme,
   onViewModeChange,
   totalVolumeMm3,
   buildTimeMs,
@@ -171,15 +173,16 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const size = bedSize === 'none' ? 200 : Number(bedSize);
     const divisions = Math.max(10, Math.round(size / 10));
+    const secondaryGrid = theme === 'light' ? 0xcbd5e1 : 0x1e293b;
     const grid = new THREE.GridHelper(
       size,
       divisions,
-      bedSize === 'none' ? 0x334155 : 0x3b82f6,
-      0x1e293b
+      bedSize === 'none' ? (theme === 'light' ? 0x94a3b8 : 0x334155) : 0x3b82f6,
+      secondaryGrid
     );
     grid.rotation.x = Math.PI / 2;
     bedGroup.add(grid);
-  }, [bedSize]);
+  }, [bedSize, theme]);
 
   useEffect(() => {
     const modelGroup = modelGroupRef.current;
@@ -535,7 +538,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
           type="button"
           className={`mini-btn ${showDims3D ? 'active-outline' : ''}`}
           style={{
-            background: showDims3D ? 'rgba(59, 130, 246, 0.25)' : 'rgba(15, 23, 42, 0.88)',
+            background: showDims3D
+              ? 'rgba(59, 130, 246, 0.25)'
+              : theme === 'light'
+                ? 'rgba(255, 255, 255, 0.88)'
+                : 'rgba(15, 23, 42, 0.88)',
             padding: '7px 10px',
             borderRadius: 8,
             fontWeight: 600,
@@ -550,7 +557,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
           type="button"
           className={`mini-btn ${xrayMode ? 'active-outline' : ''}`}
           style={{
-            background: xrayMode ? 'rgba(59, 130, 246, 0.25)' : 'rgba(15, 23, 42, 0.88)',
+            background: xrayMode
+              ? 'rgba(59, 130, 246, 0.25)'
+              : theme === 'light'
+                ? 'rgba(255, 255, 255, 0.88)'
+                : 'rgba(15, 23, 42, 0.88)',
             padding: '7px 10px',
             borderRadius: 8,
             fontWeight: 600,

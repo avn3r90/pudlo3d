@@ -12,9 +12,11 @@ import {
   FolderOpen,
   Grid3X3,
   Layers,
+  Moon,
   Palette,
   Plus,
   Save,
+  Sun,
   Trash2,
 } from 'lucide-react';
 import type {
@@ -50,6 +52,8 @@ interface SidebarProps {
   validation: ValidationResult;
   canExport: boolean;
   isMobile: boolean;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
   onOpenMobilePreview: () => void;
   onChange: (next: BoxParams) => void;
   onExportStl: () => void;
@@ -130,6 +134,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   validation,
   canExport,
   isMobile,
+  theme,
+  onToggleTheme,
   onOpenMobilePreview,
   onChange,
   onExportStl,
@@ -268,7 +274,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Box size={20} color="#3b82f6" />
           <h1 className="brand-title">pudlo3d</h1>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button
+            type="button"
+            className="mini-btn"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Przełącz na jasny motyw' : 'Przełącz na ciemny motyw'}
+            style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 7px' }}
+          >
+            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+          </button>
           <button
             type="button"
             className={`mini-btn ${simpleMode ? '' : 'active-outline'}`}
