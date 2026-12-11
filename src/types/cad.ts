@@ -21,9 +21,16 @@ export type PatternType =
   | 'octagons'
   | 'hearts'
   | 'knurl'
-  | 'basket_mesh';
+  | 'basket_mesh'
+  | 'braid'
+  | 'waves'
+  | 'louvers'
+  | 'gradient_dots'
+  | 'bricks'
+  | 'bubbles';
 export type PatternMode = 'through' | 'emboss' | 'deboss';
 export type PatternLayoutMode = 'fill' | 'count';
+export type PatternZone = 'full' | 'top' | 'bottom';
 
 export interface PatternFaces {
   front: boolean;
@@ -158,6 +165,9 @@ export interface BoxParams {
   patternTopMargin: number;
   patternLinkTB: boolean;
   patternFaces: PatternFaces;
+  patternZone: PatternZone;
+  patternInvert: boolean;
+  patternSoften: boolean;
 
   // Etap 4: Kolory i pasek wysokości
   colors: ColorSettings;

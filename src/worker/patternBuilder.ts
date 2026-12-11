@@ -108,6 +108,32 @@ function makeCapsuleSlot(api: ManifoldToplevel, width: number, height: number): 
   return slot;
 }
 
+function makeWaveStrip(
+  api: ManifoldToplevel,
+  width: number,
+  thickness: number,
+  waveLen: number,
+  amp: number
+): CrossSection {
+  const { CrossSection } = api;
+  const steps = Math.max(16, Math.min(96, Math.round((width / Math.max(4, waveLen)) * 12)));
+  const topPts: Vec2[] = [];
+  const botPts: Vec2[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = -width / 2 + (i / steps) * width;
+    const yMid = Math.sin((x / Math.max(4, waveLen)) * Math.PI * 2) * amp;
+    topPts.push([x, yMid + thickness / 2]);
+    botPts.push([x, yMid - thickness / 2]);
+  }
+  const pts: Vec2[] = [...topPts, ...botPts.reverse()];
+  return new CrossSection([pts]);
+}
+
+function pseudoRandom01(row: number, col: number): number {
+  const s = Math.sin(row * 12.9898 + col * 78.233) * 43758.5453;
+  return s - Math.floor(s);
+}
+
 /**
  * Tworzy 2D CrossSection oczek wzoru przycięty do `safeRegion` (współrzędne wycentrowane wokół 0,0).
  */
@@ -131,6 +157,9 @@ export function buildPattern2D(
     patternCellSize,
     patternRibWidth,
     patternRotation,
+    patternZone,
+    patternInvert,
+    patternSoften,
   } = params;
 
   if (patternType === 'none' || regionWidth < 3 || regionHeight < 3) {
@@ -235,6 +264,44 @@ export function buildPattern2D(
     dx = effectiveCellSize + patternRibWidth;
     dy = slotH + patternRibWidth;
     staggerX = true;
+  } else if (patternType === 'braid') {
+    // Warkocz / plecionka jodełkowa (±45° przeplatane pasma)
+    const barW = Math.max(1.0, effectiveCellSize * 0.42);
+    const barL = effectiveCellSize * 1.45;
+    const cap = makeCapsuleSlot(api, barW, barL);
+    baseShape = cap.rotate(45);
+    altShape = cap.rotate(-45);
+    cap.delete();
+    dx = effectiveCellSize + patternRibWidth;
+    dy = (effectiveCellSize + patternRibWidth) * 0.68;
+  } else if (patternType === 'waves') {
+    const waveW = patternLayoutMode === 'count' ? regionWidth * 0.85 : diag;
+    const thick = Math.max(1.0, effectiveCellSize * 0.45);
+    const amp = Math.max(1.2, effectiveCellSize * 0.35);
+    baseShape = makeWaveStrip(api, waveW, thick, effectiveCellSize * 2.4, amp);
+    dx = patternLayoutMode === 'count' ? waveW + patternRibWidth : diag * 2;
+    dy = thick + amp * 1.1 + patternRibWidth;
+    singleCol = patternLayoutMode !== 'count';
+  } else if (patternType === 'louvers') {
+    const slatW = Math.max(1.0, effectiveCellSize * 0.36);
+    const slatH =
+      patternLayoutMode === 'count' ? effectiveCellSize * 2.5 : Math.max(effectiveCellSize, regionHeight);
+    baseShape = CrossSection.square([slatW, slatH], true);
+    dx = slatW + Math.max(1.2, patternRibWidth * 0.85);
+    dy = patternLayoutMode === 'count' ? slatH + patternRibWidth : diag * 2;
+    singleRow = patternLayoutMode !== 'count';
+  } else if (patternType === 'bricks') {
+    const bw = effectiveCellSize * 1.6;
+    const bh = effectiveCellSize * 0.82;
+    baseShape = CrossSection.square([bw, bh], true);
+    dx = bw + patternRibWidth;
+    dy = bh + patternRibWidth;
+    staggerX = true;
+  } else if (patternType === 'gradient_dots' || patternType === 'bubbles') {
+    baseShape = CrossSection.circle(effectiveCellSize / 2, 20);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = (effectiveCellSize + patternRibWidth) * 0.9;
+    staggerX = true;
   } else {
     baseShape = makeHeart(api, effectiveCellSize);
     dx = effectiveCellSize + patternRibWidth;
@@ -277,7 +344,17 @@ export function buildPattern2D(
       const xShift = staggerX && Math.abs(row) % 2 === 1 ? dx / 2 : 0;
       for (let col = -maxCols; col <= maxCols && count < maxTotalCells; col++) {
         const x = col * dx + xShift;
-        if (altShape) {
+        if (patternType === 'gradient_dots') {
+          const t = Math.max(0, Math.min(1, (y + regionHeight / 2) / Math.max(1, regionHeight)));
+          const r = Math.max(0.6, (effectiveCellSize / 2) * (0.28 + 0.72 * (1 - t)));
+          cells.push(CrossSection.circle(r, 18).translate([x, y]));
+        } else if (patternType === 'bubbles') {
+          const rndR = pseudoRandom01(row, col);
+          const rndX = (pseudoRandom01(row + 17, col - 9) - 0.5) * dx * 0.34;
+          const rndY = (pseudoRandom01(row - 5, col + 31) - 0.5) * dy * 0.34;
+          const r = Math.max(0.7, (effectiveCellSize / 2) * (0.42 + 0.62 * rndR));
+          cells.push(CrossSection.circle(r, 18).translate([x + rndX, y + rndY]));
+        } else if (altShape) {
           const useAlt = Math.abs(row + col) % 2 === 1;
           cells.push((useAlt ? altShape : baseShape).translate([x, y]));
         } else {
@@ -314,8 +391,44 @@ export function buildPattern2D(
   const shifted = unioned.translate(finalOffset);
   unioned.delete();
 
-  const clipped = shifted.intersect(safeRegion);
+  let zoneSafeRegion = safeRegion;
+  let ownsZoneRegion = false;
+  if (patternZone === 'top' || patternZone === 'bottom') {
+    const zoneH = regionHeight * 0.55;
+    const zoneShiftY =
+      patternZone === 'top'
+        ? centerOffset[1] + regionHeight / 2 - zoneH / 2
+        : centerOffset[1] - regionHeight / 2 + zoneH / 2;
+    const zoneBox = CrossSection.square([regionWidth + 2, zoneH], true).translate([
+      centerOffset[0],
+      zoneShiftY,
+    ]);
+    zoneSafeRegion = safeRegion.intersect(zoneBox);
+    zoneBox.delete();
+    ownsZoneRegion = true;
+  }
+
+  let clipped = shifted.intersect(zoneSafeRegion);
   shifted.delete();
+
+  if (patternSoften && !clipped.isEmpty()) {
+    const sr = Math.min(0.85, Math.max(0.25, effectiveCellSize * 0.14));
+    const roundedOut = clipped.offset(sr, 'Round', 2, 8);
+    const roundedIn = roundedOut.offset(-sr, 'Round', 2, 8).simplify(1e-4);
+    clipped.delete();
+    roundedOut.delete();
+    clipped = roundedIn;
+  }
+
+  if (patternInvert) {
+    const inverted = zoneSafeRegion.subtract(clipped);
+    clipped.delete();
+    clipped = inverted;
+  }
+
+  if (ownsZoneRegion) {
+    zoneSafeRegion.delete();
+  }
 
   if (clipped.isEmpty()) {
     clipped.delete();

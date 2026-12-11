@@ -318,6 +318,75 @@ export const PatternThumbnail: React.FC<{ type: PatternType }> = ({ type }) => {
           <rect x="26" y="20" width="6" height="4" rx="1" />
         </>
       )}
+
+      {type === 'braid' && (
+        <>
+          <line x1="7" y1="10" x2="15" y2="4" />
+          <line x1="15" y1="4" x2="23" y2="10" />
+          <line x1="23" y1="10" x2="31" y2="4" />
+          <line x1="7" y1="18" x2="15" y2="12" />
+          <line x1="15" y1="12" x2="23" y2="18" />
+          <line x1="23" y1="18" x2="31" y2="12" />
+          <line x1="7" y1="25" x2="15" y2="19" />
+          <line x1="15" y1="19" x2="23" y2="25" />
+          <line x1="23" y1="25" x2="31" y2="19" />
+        </>
+      )}
+
+      {type === 'waves' && (
+        <>
+          <path d="M5 8 Q12 4 20 8 T35 8" />
+          <path d="M5 15 Q12 11 20 15 T35 15" />
+          <path d="M5 22 Q12 18 20 22 T35 22" />
+        </>
+      )}
+
+      {type === 'louvers' && (
+        <>
+          <line x1="7" y1="4" x2="7" y2="24" />
+          <line x1="12" y1="4" x2="12" y2="24" />
+          <line x1="17" y1="4" x2="17" y2="24" />
+          <line x1="22" y1="4" x2="22" y2="24" />
+          <line x1="27" y1="4" x2="27" y2="24" />
+          <line x1="32" y1="4" x2="32" y2="24" />
+        </>
+      )}
+
+      {type === 'gradient_dots' && (
+        <>
+          <circle cx="10" cy="6" r="1.1" />
+          <circle cx="20" cy="6" r="1.1" />
+          <circle cx="30" cy="6" r="1.1" />
+          <circle cx="10" cy="13" r="1.9" />
+          <circle cx="20" cy="13" r="1.9" />
+          <circle cx="30" cy="13" r="1.9" />
+          <circle cx="10" cy="21" r="2.8" />
+          <circle cx="20" cy="21" r="2.8" />
+          <circle cx="30" cy="21" r="2.8" />
+        </>
+      )}
+
+      {type === 'bricks' && (
+        <>
+          <rect x="5" y="4" width="12" height="5" />
+          <rect x="20" y="4" width="12" height="5" />
+          <rect x="11" y="12" width="12" height="5" />
+          <rect x="26" y="12" width="9" height="5" />
+          <rect x="5" y="20" width="12" height="5" />
+          <rect x="20" y="20" width="12" height="5" />
+        </>
+      )}
+
+      {type === 'bubbles' && (
+        <>
+          <circle cx="10" cy="8" r="3" />
+          <circle cx="21" cy="7" r="1.8" />
+          <circle cx="30" cy="10" r="3.5" />
+          <circle cx="15" cy="18" r="4" />
+          <circle cx="27" cy="20" r="2.2" />
+          <circle cx="8" cy="21" r="1.7" />
+        </>
+      )}
     </svg>
   );
 };

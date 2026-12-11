@@ -69,6 +69,9 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     bottom: false,
     lid: false,
   },
+  patternZone: 'full',
+  patternInvert: false,
+  patternSoften: false,
 
   colors: {
     body: '#2563EB',

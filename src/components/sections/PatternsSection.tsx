@@ -1,5 +1,11 @@
 import React from 'react';
-import type { BoxParams, PatternFaces, PatternMode, PatternType } from '../../types/cad';
+import type {
+  BoxParams,
+  PatternFaces,
+  PatternMode,
+  PatternType,
+  PatternZone,
+} from '../../types/cad';
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
 import { PatternThumbnail } from './VisualThumbnails';
@@ -27,6 +33,12 @@ const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
   { value: 'hearts', label: 'Serca' },
   { value: 'knurl', label: 'Radełkowanie' },
   { value: 'basket_mesh', label: 'Drobna plecionka' },
+  { value: 'braid', label: 'Warkocz (plecionka)' },
+  { value: 'waves', label: 'Fale' },
+  { value: 'louvers', label: 'Lamelki' },
+  { value: 'bricks', label: 'Cegiełki' },
+  { value: 'gradient_dots', label: 'Gradient kropek' },
+  { value: 'bubbles', label: 'Bąbelki' },
 ];
 
 const PATTERN_MODE_OPTIONS: { value: PatternMode; label: string }[] = [
@@ -148,6 +160,38 @@ export const PatternsSection: React.FC<PatternsSectionProps> = ({
             >
               Ręczna ilość
             </button>
+          </div>
+
+          <div className="sub-group">
+            <span className="field-label">Strefa wzoru</span>
+            <div className="segmented-3">
+              {(
+                [
+                  { value: 'full', label: 'Cała ściana' },
+                  { value: 'top', label: 'Górna część' },
+                  { value: 'bottom', label: 'Dolna część' },
+                ] as { value: PatternZone; label: string }[]
+              ).map((z) => (
+                <button
+                  key={z.value}
+                  type="button"
+                  className={params.patternZone === z.value ? 'active' : ''}
+                  onClick={() => update('patternZone', z.value)}
+                >
+                  {z.label}
+                </button>
+              ))}
+            </div>
+            <ToggleSwitch
+              label="Zaokrąglij oczka (miękkie krawędzie)"
+              checked={params.patternSoften}
+              onChange={(v) => update('patternSoften', v)}
+            />
+            <ToggleSwitch
+              label="Odwróć wzór (Pozytyw ↔ Negatyw)"
+              checked={params.patternInvert}
+              onChange={(v) => update('patternInvert', v)}
+            />
           </div>
 
           {params.patternLayoutMode === 'count' && (

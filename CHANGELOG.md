@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.39] - 2026-12-11
+### Dodano (Rozbudowa wzorów na ścianach)
+- **6 nowych wzorów** z próbkami SVG (`VisualThumbnails.tsx`, `patternBuilder.ts`): **Warkocz (plecionka)** (`braid`), **Fale** (`waves`), **Lamelki** (`louvers`), **Cegiełki** (`bricks`), **Gradient kropek** (`gradient_dots`) oraz **Bąbelki** (`bubbles`).
+- **Strefa wzoru (`patternZone`)**: wybór wypełnienia całej ścianki, tylko górnej części albo tylko dolnej części.
+- **Zaokrąglanie oczek (`patternSoften`)**: miękkie narożniki dla płynniejszego i czystszego druku FDM.
+- **Odwrócenie wzoru (`patternInvert`)**: szybkie przełączanie Pozytyw ↔ Negatyw.
+
 ## [0.0.38] - 2026-12-11
 ### Zmieniono
 - Wydzielono menu **Wkładka** (`InsertSection.tsx`) jako osobną zakładkę w szynie bocznej zaraz po **Przegrodach**, a przed **Wzorami**, przenosząc tam obsługę wkładki wyciętej pod kształt przedmiotu (SVG / zdjęcie).
