@@ -68,6 +68,10 @@ const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
   { value: 'stripes', label: 'Paski' },
   { value: 'triangles', label: 'Trójkąty' },
   { value: 'stars', label: 'Gwiazdki' },
+  { value: 'chevron', label: 'Jodełka' },
+  { value: 'plus', label: 'Krzyżyki' },
+  { value: 'octagons', label: 'Ośmiokąty' },
+  { value: 'hearts', label: 'Serca' },
 ];
 
 const PATTERN_MODE_OPTIONS: { value: PatternMode; label: string }[] = [

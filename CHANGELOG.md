@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.9] - 2026-12-11
+### Dodano
+- Dodano 4 nowe popularne wzory w druku 3D: **Jodełka** (druk bez podpór pod kątem 45°), **Krzyżyki** (warsztatowy), **Ośmiokąty** (wentylacyjny) oraz **Serca**.
+
 ## [0.0.8] - 2026-12-11
 ### Dodano
 - Utworzono plik `CHANGELOG.md` z historią zmian od początku projektu.

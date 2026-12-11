@@ -14,7 +14,11 @@ export type PatternType =
   | 'slots'
   | 'stripes'
   | 'triangles'
-  | 'stars';
+  | 'stars'
+  | 'chevron'
+  | 'plus'
+  | 'octagons'
+  | 'hearts';
 export type PatternMode = 'through' | 'emboss' | 'deboss';
 
 export interface PatternFaces {

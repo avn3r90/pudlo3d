@@ -37,6 +37,58 @@ function makeFivePointStar(api: ManifoldToplevel, outerDiameter: number): CrossS
   return new CrossSection([pts]);
 }
 
+function makeOctagon(api: ManifoldToplevel, flatWidth: number): CrossSection {
+  const { CrossSection } = api;
+  const r = flatWidth / (2 * Math.cos(Math.PI / 8));
+  const pts: Vec2[] = [];
+  for (let i = 0; i < 8; i++) {
+    const angle = ((22.5 + i * 45) * Math.PI) / 180;
+    pts.push([r * Math.cos(angle), r * Math.sin(angle)]);
+  }
+  return new CrossSection([pts]);
+}
+
+function makePlusSign(api: ManifoldToplevel, size: number): CrossSection {
+  const { CrossSection } = api;
+  const arm = Math.max(1.2, size * 0.36);
+  const hBar = CrossSection.square([size, arm], true);
+  const vBar = CrossSection.square([arm, size], true);
+  const plus = hBar.add(vBar);
+  hBar.delete();
+  vBar.delete();
+  return plus;
+}
+
+function makeChevron(api: ManifoldToplevel, size: number): CrossSection {
+  const { CrossSection } = api;
+  const hw = size / 2;
+  const h = size * 0.36;
+  const lift = hw * 0.65;
+  const pts: Vec2[] = [
+    [-hw, -lift / 2],
+    [0, lift / 2],
+    [hw, -lift / 2],
+    [hw, -lift / 2 + h],
+    [0, lift / 2 + h],
+    [-hw, -lift / 2 + h],
+  ];
+  return new CrossSection([pts]);
+}
+
+function makeHeart(api: ManifoldToplevel, size: number): CrossSection {
+  const { CrossSection } = api;
+  const s = size / 34;
+  const pts: Vec2[] = [];
+  for (let i = 0; i < 28; i++) {
+    const t = (i / 28) * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3) * s;
+    const y =
+      (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s;
+    pts.push([x, y]);
+  }
+  return new CrossSection([pts]);
+}
+
 function makeCapsuleSlot(api: ManifoldToplevel, width: number, height: number): CrossSection {
   const { CrossSection } = api;
   const r = width / 2;
@@ -124,11 +176,29 @@ export function buildPattern2D(
     altShape = makeEquilateralTriangle(api, patternCellSize, false);
     dx = (patternCellSize + patternRibWidth) * 0.55;
     dy = (patternCellSize + patternRibWidth) * (Math.sqrt(3) / 2);
-  } else {
-    // 'stars'
+  } else if (patternType === 'stars') {
     baseShape = makeFivePointStar(api, patternCellSize);
     dx = patternCellSize + patternRibWidth;
     dy = (patternCellSize + patternRibWidth) * 0.92;
+    staggerX = true;
+  } else if (patternType === 'chevron') {
+    baseShape = makeChevron(api, patternCellSize);
+    dx = patternCellSize + patternRibWidth;
+    dy = patternCellSize * 0.36 + patternRibWidth;
+  } else if (patternType === 'plus') {
+    baseShape = makePlusSign(api, patternCellSize);
+    dx = patternCellSize + patternRibWidth;
+    dy = patternCellSize + patternRibWidth;
+    staggerX = true;
+  } else if (patternType === 'octagons') {
+    baseShape = makeOctagon(api, patternCellSize);
+    dx = patternCellSize + patternRibWidth;
+    dy = patternCellSize + patternRibWidth;
+  } else {
+    // 'hearts'
+    baseShape = makeHeart(api, patternCellSize);
+    dx = patternCellSize + patternRibWidth;
+    dy = patternCellSize + patternRibWidth;
     staggerX = true;
   }
 
