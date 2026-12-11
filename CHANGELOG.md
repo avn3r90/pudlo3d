@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.49] - 2026-12-12
+### Poprawiono (Runda 2 — Punkt 6: Mobile 390 px)
+- Automatyczne dopasowanie odległości kamery 3D (`Viewport3D.tsx`) na wąskim ekranie i przy zmianie rozmiaru tak, aby cały model mieścił się z marginesem `12%`.
+- Skrócono nagłówek mobile do jednego wiersza (`pudlo3d` + `Prosty/Zaawansowany` + menu `⋯` z projektem i motywem).
+- Dodano gradientową maskę przycięcia na prawej krawędzi paska zakładek i automatyczne przewijanie aktywnej zakładki do widoku.
+- Zapewniono minimalny obszar trafienia `40 × 40 px` dla kontrolek dotykowych (`@media (pointer: coarse)`).
+
 ## [0.0.48] - 2026-12-12
 ### Zmieniono (Runda 2 — Punkt 5)
 - Pogrupowano pasek narzędzi nad podglądem 3D (`Viewport3D.tsx`): po lewej tryb widoku i status, po prawej osobna grupa narzędzi pracy (`Przesuwaj`, `Obejrzyj obiekt`, `Sprawdź wydruk` z widoczną kropką i podkreśleniem aktywności) oraz kompaktowe ikony wyglądu (`Wymiary 3D`, `Prześwit`).

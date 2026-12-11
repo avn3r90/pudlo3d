@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ChevronDown,
@@ -87,6 +87,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [simpleMode, setSimpleMode] = useState(false);
   const [mobileExportOpen, setMobileExportOpen] = useState(false);
   const sectionContentRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isMobile || !railRef.current) return;
+    const activeTab = railRef.current.querySelector<HTMLElement>('[aria-selected="true"]');
+    activeTab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [activeSection, isMobile]);
 
   const dims = useMemo(() => computeDimensions(params), [params]);
 
@@ -158,13 +165,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         <div className="header-actions">
-          <ProjectMenu
-            params={params}
-            dimensions={dims}
-            onChange={onChange}
-            onSaveJson={onSaveJson}
-          />
-
           <div
             className="segmented segmented-2 mode-switch"
             role="group"
@@ -188,23 +188,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={onToggleTheme}
-            title={
-              theme === 'dark'
-                ? 'Przełącz na jasny motyw'
-                : 'Przełącz na ciemny motyw'
-            }
-            aria-label={
-              theme === 'dark'
-                ? 'Przełącz na jasny motyw'
-                : 'Przełącz na ciemny motyw'
-            }
-          >
-            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-          </button>
+          <ProjectMenu
+            params={params}
+            dimensions={dims}
+            isMobile={isMobile}
+            theme={theme}
+            onToggleTheme={onToggleTheme}
+            onChange={onChange}
+            onSaveJson={onSaveJson}
+          />
+
+          {!isMobile && (
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onToggleTheme}
+              title={
+                theme === 'dark'
+                  ? 'Przełącz na jasny motyw'
+                  : 'Przełącz na ciemny motyw'
+              }
+              aria-label={
+                theme === 'dark'
+                  ? 'Przełącz na jasny motyw'
+                  : 'Przełącz na ciemny motyw'
+              }
+            >
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+          )}
         </div>
       </header>
 
@@ -212,6 +224,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <div className="sidebar-body-grid">
         <div
+          ref={railRef}
           className="section-rail"
           role="tablist"
           aria-label="Sekcje parametrów"

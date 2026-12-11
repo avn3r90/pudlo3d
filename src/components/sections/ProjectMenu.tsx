@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FolderOpen, Plus, Save, Trash2 } from 'lucide-react';
+import { FolderOpen, Moon, MoreHorizontal, Plus, Save, Sun, Trash2 } from 'lucide-react';
 import type { BoxParams, ComputedDimensions } from '../../types/cad';
 import {
   PRESETS,
@@ -12,6 +12,9 @@ import {
 interface ProjectMenuProps {
   params: BoxParams;
   dimensions: ComputedDimensions;
+  isMobile?: boolean;
+  theme?: 'dark' | 'light';
+  onToggleTheme?: () => void;
   onChange: (next: BoxParams) => void;
   onSaveJson: () => void;
 }
@@ -19,6 +22,9 @@ interface ProjectMenuProps {
 export const ProjectMenu: React.FC<ProjectMenuProps> = ({
   params,
   dimensions,
+  isMobile = false,
+  theme = 'dark',
+  onToggleTheme,
   onChange,
   onSaveJson,
 }) => {
@@ -89,16 +95,29 @@ export const ProjectMenu: React.FC<ProjectMenuProps> = ({
     <div className="project-menu-wrap" ref={wrapRef}>
       <button
         type="button"
-        className={`mini-btn ${open ? 'active-outline' : ''}`}
+        className={`mini-btn ${open ? 'active-outline' : ''}${isMobile ? ' icon-btn' : ''}`}
         aria-expanded={open}
+        aria-label={isMobile ? 'Menu projektu i motywu' : 'Projekt i presety'}
+        title={isMobile ? 'Projekt, presety i motyw' : 'Projekt i presety'}
         onClick={() => setOpen((o) => !o)}
       >
-        Projekt
+        {isMobile ? <MoreHorizontal size={16} /> : 'Projekt'}
       </button>
 
       {open && (
         <div className="project-popover" role="dialog" aria-label="Presety i projekt">
           <div className="project-popover-title">Presety i projekt</div>
+
+          {isMobile && onToggleTheme && (
+            <button
+              type="button"
+              className="btn-secondary project-theme-row"
+              onClick={onToggleTheme}
+            >
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+              <span>{theme === 'dark' ? 'Jasny motyw' : 'Ciemny motyw'}</span>
+            </button>
+          )}
 
           <div className="row-inline">
             <select

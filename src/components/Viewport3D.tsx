@@ -109,6 +109,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const bboxHelperRef = useRef<THREE.Box3Helper | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const fitCameraRef = useRef<() => void>(() => {});
   const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
   const draggingHandleRef = useRef(false);
   const draggingPartGroupRef = useRef<string | null>(null);
@@ -201,6 +202,37 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     };
     animate();
 
+    const fitCameraToBounds = () => {
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = Math.max(1, container.clientHeight);
+      const box = new THREE.Box3();
+      if (modelGroup.children.length > 0) {
+        box.setFromObject(modelGroup);
+      }
+      if (box.isEmpty()) {
+        box.setFromCenterAndSize(
+          new THREE.Vector3(0, 0, 25),
+          new THREE.Vector3(120, 90, 55)
+        );
+      }
+      const sphere = new THREE.Sphere();
+      box.getBoundingSphere(sphere);
+      const vFov = (camera.fov * Math.PI) / 180;
+      const aspect = w / h;
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+      const minFov = Math.min(vFov, hFov);
+      const dist = (sphere.radius / Math.sin(minFov / 2)) * 1.12;
+      const dir = new THREE.Vector3()
+        .subVectors(camera.position, controls.target)
+        .normalize();
+      if (dir.lengthSq() < 0.0001) dir.set(0.6, -0.65, 0.45).normalize();
+      controls.target.copy(sphere.center);
+      camera.position.copy(sphere.center).addScaledVector(dir, dist);
+      controls.update();
+    };
+    fitCameraRef.current = fitCameraToBounds;
+
     const resizeObserver = new ResizeObserver(() => {
       if (!container) return;
       const w = container.clientWidth;
@@ -208,6 +240,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (w <= 600) {
+        fitCameraToBounds();
+      }
     });
     resizeObserver.observe(container);
 
@@ -429,6 +464,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       const helper = new THREE.Box3Helper(box, new THREE.Color(tokens.line));
       scene.add(helper);
       bboxHelperRef.current = helper;
+    }
+
+    if (isMobile && !inspectedGroup) {
+      fitCameraRef.current();
     }
 
     setOverhangPercent(

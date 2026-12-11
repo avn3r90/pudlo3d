@@ -1458,13 +1458,22 @@ select {
 }
 
 .app-layout.mobile-mode .sidebar-header {
-  flex-wrap: wrap;
-  padding: 8px 10px;
+  flex-wrap: nowrap;
+  padding: 6px 10px;
 }
 
 .app-layout.mobile-mode .header-actions {
+  width: auto;
+  justify-content: flex-end;
+}
+
+.app-layout.mobile-mode .brand-title {
+  font-size: 16px;
+}
+
+.project-theme-row {
   width: 100%;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .app-layout.mobile-mode .sidebar-body-grid {
@@ -1478,6 +1487,9 @@ select {
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   overflow-y: hidden;
+  padding-right: 28px;
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
 }
 
 .app-layout.mobile-mode .rail-btn {
@@ -1770,4 +1782,34 @@ select {
   display: block;
   margin-top: 2px;
   margin-bottom: 12px;
+}
+
+@media (pointer: coarse) {
+  .rail-btn,
+  .hud-btn,
+  .hud-icon-btn,
+  .icon-btn,
+  .mini-btn,
+  .mode-switch button,
+  .view-mode-pills button,
+  .filament-swatch,
+  .btn-primary,
+  .btn-secondary {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  .toggle-btn,
+  .hint-toggle-btn,
+  .feature-search-clear {
+    position: relative;
+  }
+
+  .toggle-btn::after,
+  .hint-toggle-btn::after,
+  .feature-search-clear::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
 }
