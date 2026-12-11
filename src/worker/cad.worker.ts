@@ -616,6 +616,49 @@ function buildGeometry(
           ? patternDepth + 0.5
           : patternDepth + 0.3;
 
+    // Wspólny rozmiar elementu dla wszystkich aktywnych ścianek w trybie "Ręczna ilość"
+    let sharedCountCellSize: number | undefined = undefined;
+    if (params.patternLayoutMode === 'count') {
+      const cornerPad = Math.max(wallThickness, effectiveRadius);
+      const activeWidths: number[] = [];
+      const activeHeights: number[] = [];
+
+      if (shape === 'rect' && safeH >= 4) {
+        if (patternFaces.front || patternFaces.back) {
+          const w = outerWidth - 2 * cornerPad - leftM - rightM;
+          if (w >= 4) {
+            activeWidths.push(w);
+            activeHeights.push(safeH);
+          }
+        }
+        if (patternFaces.left || patternFaces.right) {
+          const w = outerDepth - 2 * cornerPad - leftM - rightM;
+          if (w >= 4) {
+            activeWidths.push(w);
+            activeHeights.push(safeH);
+          }
+        }
+      }
+      if (patternFaces.bottom) {
+        activeWidths.push(Math.max(4, innerWidth - 2 * patternEdgeMargin));
+        activeHeights.push(Math.max(4, innerDepth - 2 * patternEdgeMargin));
+      }
+      if (patternFaces.lid && lidType !== 'none') {
+        activeWidths.push(Math.max(4, dimensions.lidOuterWidth - 2 * patternEdgeMargin));
+        activeHeights.push(Math.max(4, dimensions.lidOuterDepth - 2 * patternEdgeMargin));
+      }
+
+      if (activeWidths.length > 0) {
+        const minW = Math.min(...activeWidths);
+        const minH = Math.min(...activeHeights);
+        const cx = Math.max(1, params.patternCountX);
+        const cy = Math.max(1, params.patternCountY);
+        const maxW = (minW - (cx - 1) * patternRibWidth) / cx;
+        const maxH = (minH - (cy - 1) * patternRibWidth) / cy;
+        sharedCountCellSize = Math.max(1, Math.min(Math.max(params.patternCellSize, 18), maxW, maxH));
+      }
+    }
+
     if (shape === 'rect' && safeH >= 4) {
       const cornerPad = Math.max(wallThickness, effectiveRadius);
 
@@ -673,7 +716,15 @@ function buildGeometry(
         };
 
         if (skadisAnchors.length === 0 || !patternFaces.back) {
-          const patFB = buildPattern2D(api, safeFBBase, fbW, safeH, [fbCenterU, vCenter], params);
+          const patFB = buildPattern2D(
+            api,
+            safeFBBase,
+            fbW,
+            safeH,
+            [fbCenterU, vCenter],
+            params,
+            sharedCountCellSize
+          );
           if (patFB) {
             if (patternFaces.front) applyFBPattern(patFB, true);
             if (patternFaces.back) applyFBPattern(patFB, false);
@@ -687,7 +738,8 @@ function buildGeometry(
               fbW,
               safeH,
               [fbCenterU, vCenter],
-              params
+              params,
+              sharedCountCellSize
             );
             if (patFront) {
               applyFBPattern(patFront, true);
@@ -701,7 +753,15 @@ function buildGeometry(
               skadisAnchors,
               params
             );
-            const patBack = buildPattern2D(api, safeBack, fbW, safeH, [fbCenterU, vCenter], params);
+            const patBack = buildPattern2D(
+              api,
+              safeBack,
+              fbW,
+              safeH,
+              [fbCenterU, vCenter],
+              params,
+              sharedCountCellSize
+            );
             safeBack.delete();
             if (patBack) {
               applyFBPattern(patBack, false);
@@ -742,7 +802,15 @@ function buildGeometry(
           safeLR = masked;
         }
 
-        const patLR = buildPattern2D(api, safeLR, lrW, safeH, [lrCenterU, vCenter], params);
+        const patLR = buildPattern2D(
+          api,
+          safeLR,
+          lrW,
+          safeH,
+          [lrCenterU, vCenter],
+          params,
+          sharedCountCellSize
+        );
         safeLR.delete();
 
         if (patLR) {
@@ -812,7 +880,8 @@ function buildGeometry(
         Math.max(0, innerWidth - 2 * patternEdgeMargin),
         Math.max(0, innerDepth - 2 * patternEdgeMargin),
         [0, 0],
-        params
+        params,
+        sharedCountCellSize
       );
       safeBot.delete();
 

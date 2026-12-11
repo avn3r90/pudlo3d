@@ -6,6 +6,8 @@ Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 ### Dodano
 - **Przesuwanie pudełka i rozłożonych części po stole (`Przesuwaj` + `Resetuj układ`):** dowolny element można przesuwać w płaszczyźnie stołu (`X`, `Y`) zarówno w widoku *Złożone*, jak i w rozłożeniu *Do druku* — układ zachowuje się w eksporcie STL / STL ZIP / 3MF.
 - **Tryb inspekcji obiektu (`Obejrzyj obiekt`):** kliknięcie wybranego elementu unosi go nad stół (`+55 mm`) i centruje kamerę, pozwalając obejrzeć go z każdej strony, w tym od spodu.
+### Poprawiono
+- W trybie wzoru **Ręczna ilość** wszystkie aktywne ścianki (dłuższe, krótsze, dno) zachowują teraz dokładnie ten sam rozmiar elementów wzoru (dopasowany do najwęższej wybranej ścianki).
 
 ## [0.0.21] - 2026-12-11
 ### Dodano

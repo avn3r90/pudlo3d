@@ -117,7 +117,8 @@ export function buildPattern2D(
   regionWidth: number,
   regionHeight: number,
   centerOffset: [number, number],
-  params: BoxParams
+  params: BoxParams,
+  forcedCellSize?: number
 ): CrossSection | null {
   const { CrossSection } = api;
   const {
@@ -139,8 +140,8 @@ export function buildPattern2D(
   const diag = Math.hypot(regionWidth, regionHeight) + patternCellSize * 2;
   const halfSpan = diag / 2;
 
-  let effectiveCellSize = patternCellSize;
-  if (patternLayoutMode === 'count') {
+  let effectiveCellSize = forcedCellSize ?? patternCellSize;
+  if (forcedCellSize === undefined && patternLayoutMode === 'count') {
     const cx = Math.max(1, patternCountX);
     const cy = Math.max(1, patternCountY);
     const maxW = (regionWidth - (cx - 1) * patternRibWidth) / cx;
