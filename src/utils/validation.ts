@@ -71,10 +71,10 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   },
 
   colors: {
-    body: '#3b82f6',
-    bottom: '#3b82f6',
-    dividers: '#10b981',
-    lid: '#f59e0b',
+    body: '#8F9794',
+    bottom: '#8F9794',
+    dividers: '#6E7774',
+    lid: '#D9DCD8',
     pattern: '#e11d48',
     stripeEnabled: false,
     stripeColor: '#f8fafc',

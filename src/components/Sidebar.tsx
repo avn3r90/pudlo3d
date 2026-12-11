@@ -271,8 +271,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       )}
 
-      <footer className="sidebar-footer">
-        {isMobile && (
+      {isMobile && (
+        <footer className="sidebar-footer">
           <button
             type="button"
             className="btn-secondary mobile-preview-btn"
@@ -281,44 +281,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <Eye size={14} />
             <span>Podgląd 3D</span>
           </button>
-        )}
-        <div className="export-row">
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={!canExport}
-            title={exportBlockedReason ?? 'Pobierz jeden plik STL'}
-            onClick={onExportStl}
-          >
-            <Download size={14} />
-            <span>STL</span>
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={!canExport}
-            title={
-              exportBlockedReason ?? 'Pobierz archiwum ZIP z plikami STL per kolor'
-            }
-            onClick={onExportStlZip}
-          >
-            <FileArchive size={14} />
-            <span>STL ZIP</span>
-          </button>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={!canExport}
-            title={
-              exportBlockedReason ?? 'Pobierz wielokolorowy plik 3MF do slicera'
-            }
-            onClick={onExport3mf}
-          >
-            <FileBox size={14} />
-            <span>3MF</span>
-          </button>
-        </div>
-      </footer>
+          <div className="export-row">
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={!canExport}
+              title={exportBlockedReason ?? 'Pobierz jeden plik STL'}
+              onClick={onExportStl}
+            >
+              <Download size={14} />
+              <span>STL</span>
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={!canExport}
+              title={
+                exportBlockedReason ?? 'Pobierz archiwum ZIP z plikami STL per kolor'
+              }
+              onClick={onExportStlZip}
+            >
+              <FileArchive size={14} />
+              <span>STL ZIP</span>
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={!canExport}
+              title={
+                exportBlockedReason ?? 'Pobierz wielokolorowy plik 3MF do slicera'
+              }
+              onClick={onExport3mf}
+            >
+              <FileBox size={14} />
+              <span>3MF</span>
+            </button>
+          </div>
+        </footer>
+      )}
     </aside>
   );
 };

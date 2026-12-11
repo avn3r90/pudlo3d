@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.28] - 2026-12-11
+### Zmieniono (Przeprojektowanie UI — Etap 4)
+- **Widok 3D**: dodano matową złotą płytę PEI (`#9C8450`) pod delikatną siatką stołu, ujednolicono tło oraz odczyt kolorów linii wymiarowych, krawędzi i obrysu z tokenów CSS.
+- **Domyślne kolory bryły** w `DEFAULT_BOX_PARAMS`: korpus i dno `#8F9794`, pokrywka `#D9DCD8`, przegrody `#6E7774` (presety bez zmian).
+- **Tabelka wymiarowa i eksport**: przeniesiono wymiary, wnętrze, pokrywkę, objętość oraz masę PLA do technicznej tabelki rysunkowej w prawym dolnym rogu widoku 3D, a eksport (`STL`, `STL ZIP`, `3MF`) umieszczono bezpośrednio pod nią.
+- **Pasek narzędzi**: ułożono górny pasek widoku 3D w dwóch niekolizyjnych grupach (lewa: tryb widoku, status, stół; prawa: narzędzia 3D), eliminując nakładanie się elementów przy 1280, 1440 i 1920 px.
+
 ## [0.0.27] - 2026-12-11
 ### Zmieniono (Przeprojektowanie UI — Etap 3)
 - Zastąpiono listy przycisków w sekcjach **Pokrywka**, **Uchwyt** oraz **Wzory na ścianach** kafelkami z rysunkami SVG (`VisualThumbnails.tsx`, kreska `1.5 px`, `currentColor`, obrys aktywnego kafelka `2 px` w `--accent`).

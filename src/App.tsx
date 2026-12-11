@@ -244,6 +244,11 @@ export const App: React.FC = () => {
   };
 
   const canExport = validation.valid && !isBuilding && parts.length > 0 && !workerError;
+  const exportBlockedReason = !canExport
+    ? validation.errors[0] ??
+      workerError ??
+      'Popraw błędy walidacji lub poczekaj na zakończenie generowania modelu.'
+    : null;
   const hasSeparateParts =
     params.lidType !== 'none' ||
     (params.skadis.enabled && params.skadis.mountMode === 'slide_in') ||
@@ -303,6 +308,12 @@ export const App: React.FC = () => {
             isBuilding={isBuilding}
             bedSize={bedSize}
             onBedSizeChange={setBedSize}
+            isMobile={isMobile}
+            canExport={canExport}
+            exportBlockedReason={exportBlockedReason}
+            onExportStl={handleExportStl}
+            onExportStlZip={handleExportStlZip}
+            onExport3mf={handleExport3mf}
             error={workerError}
           />
         </div>

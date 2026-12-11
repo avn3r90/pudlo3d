@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { Download, FileArchive, FileBox } from 'lucide-react';
 import type {
   BedSize,
   ComputedDimensions,
@@ -28,7 +29,30 @@ interface Viewport3DProps {
   isBuilding: boolean;
   bedSize: BedSize;
   onBedSizeChange: (size: BedSize) => void;
+  isMobile?: boolean;
+  canExport?: boolean;
+  exportBlockedReason?: string | null;
+  onExportStl?: () => void;
+  onExportStlZip?: () => void;
+  onExport3mf?: () => void;
   error?: string;
+}
+
+function readSceneTokens() {
+  const styles = getComputedStyle(document.documentElement);
+  const get = (name: string, fallback: string) =>
+    styles.getPropertyValue(name).trim() || fallback;
+  return {
+    panel: get('--panel', '#202322'),
+    ink: get('--ink', '#E8EAE6'),
+    inkSoft: get('--ink-soft', '#A5AEAA'),
+    line: get('--line', '#444B49'),
+    accent: get('--accent', '#4FBF95'),
+    pei: get('--scene-pei', '#9C8450'),
+    dimX: get('--scene-dim-x', '#4FBF95'),
+    dimY: get('--scene-dim-y', '#E8EAE6'),
+    dimZ: get('--scene-dim-z', '#D97706'),
+  };
 }
 
 function getPartGroupKey(partName: string, viewMode: ViewMode): string {
@@ -59,6 +83,12 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   isBuilding,
   bedSize,
   onBedSizeChange,
+  isMobile = false,
+  canExport = false,
+  exportBlockedReason = null,
+  onExportStl,
+  onExportStlZip,
+  onExport3mf,
   error,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -186,7 +216,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     while (bedGroup.children.length > 0) {
       const child = bedGroup.children.pop()!;
-      if (child instanceof THREE.GridHelper) {
+      if (child instanceof THREE.GridHelper || child instanceof THREE.Mesh) {
         child.geometry.dispose();
         if (Array.isArray(child.material)) {
           child.material.forEach((m) => m.dispose());
@@ -196,16 +226,36 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       }
     }
 
+    const tokens = readSceneTokens();
     const size = bedSize === 'none' ? 200 : Number(bedSize);
     const divisions = Math.max(10, Math.round(size / 10));
-    const secondaryGrid = theme === 'light' ? 0xcbd5e1 : 0x1e293b;
-    const grid = new THREE.GridHelper(
-      size,
-      divisions,
-      bedSize === 'none' ? (theme === 'light' ? 0x94a3b8 : 0x334155) : 0x3b82f6,
-      secondaryGrid
-    );
+
+    // Matte gold PEI build plate under the grid
+    const plateGeo = new THREE.PlaneGeometry(size, size);
+    const plateMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(tokens.pei),
+      roughness: 0.92,
+      metalness: 0.08,
+      side: THREE.DoubleSide,
+    });
+    const plate = new THREE.Mesh(plateGeo, plateMat);
+    plate.position.set(0, 0, -0.15);
+    bedGroup.add(plate);
+
+    const gridColor = new THREE.Color(tokens.line);
+    const gridCenterColor = new THREE.Color(tokens.inkSoft);
+    const grid = new THREE.GridHelper(size, divisions, gridCenterColor, gridColor);
     grid.rotation.x = Math.PI / 2;
+    grid.position.set(0, 0, 0.02);
+    if (Array.isArray(grid.material)) {
+      grid.material.forEach((m) => {
+        m.transparent = true;
+        m.opacity = 0.28;
+      });
+    } else {
+      grid.material.transparent = true;
+      grid.material.opacity = 0.28;
+    }
     bedGroup.add(grid);
   }, [bedSize, theme]);
 
@@ -234,6 +284,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     if (parts.length === 0) return;
 
+    const tokens = readSceneTokens();
     const inspectedBox = new THREE.Box3();
 
     for (const part of parts) {
@@ -270,9 +321,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       if (!isDimmed) {
         const edgesGeo = new THREE.EdgesGeometry(geometry, 26);
         const edgesMat = new THREE.LineBasicMaterial({
-          color: 0x0f172a,
+          color: new THREE.Color(tokens.ink),
           transparent: true,
-          opacity: xrayMode ? 0.65 : 0.42,
+          opacity: xrayMode ? 0.45 : 0.25,
         });
         const edges = new THREE.LineSegments(edgesGeo, edgesMat);
         edges.position.set(offset.x, offset.y, liftZ);
@@ -292,11 +343,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const box = new THREE.Box3().setFromObject(modelGroup);
     if (!box.isEmpty()) {
-      const helper = new THREE.Box3Helper(box, new THREE.Color(0x64748b));
+      const helper = new THREE.Box3Helper(box, new THREE.Color(tokens.line));
       scene.add(helper);
       bboxHelperRef.current = helper;
     }
-  }, [parts, xrayMode, partOffsets, viewMode, inspectedGroup]);
+  }, [parts, xrayMode, partOffsets, viewMode, inspectedGroup, theme]);
 
   useEffect(() => {
     const dimsGroup = dimsGroupRef.current;
@@ -316,6 +367,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     if (!showDims3D || parts.length === 0) return;
 
+    const tokens = readSceneTokens();
     const w = dimensions.outerWidth;
     const d = dimensions.outerDepth;
     const h = dimensions.outerHeight;
@@ -326,14 +378,14 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       p1: [number, number, number],
       p2: [number, number, number],
       labelText: string,
-      colorHex: number
+      colorCss: string
     ) => {
       const pts = [
         new THREE.Vector3(p1[0] + boxOff.x, p1[1] + boxOff.y, p1[2]),
         new THREE.Vector3(p2[0] + boxOff.x, p2[1] + boxOff.y, p2[2]),
       ];
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
-      const mat = new THREE.LineBasicMaterial({ color: colorHex });
+      const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(colorCss) });
       dimsGroup.add(new THREE.Line(geo, mat));
 
       const canvas = document.createElement('canvas');
@@ -341,16 +393,16 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       canvas.height = 64;
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.strokeStyle = '#' + colorHex.toString(16).padStart(6, '0');
+        ctx.fillStyle = tokens.panel;
+        ctx.strokeStyle = colorCss;
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(8, 8, 240, 48, 12);
+        ctx.roundRect(8, 8, 240, 48, 4);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillStyle = tokens.ink;
+        ctx.font = '600 22px "IBM Plex Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(labelText, 128, 33);
@@ -368,10 +420,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       dimsGroup.add(sprite);
     };
 
-    addDimensionLine([-w / 2, -d / 2 - pad, 0.5], [w / 2, -d / 2 - pad, 0.5], `X: ${w} mm`, 0x60a5fa);
-    addDimensionLine([w / 2 + pad, -d / 2, 0.5], [w / 2 + pad, d / 2, 0.5], `Y: ${d} mm`, 0x34d399);
-    addDimensionLine([-w / 2 - pad, -d / 2 - pad, 0], [-w / 2 - pad, -d / 2 - pad, h], `Z: ${h} mm`, 0xfbbf24);
-  }, [showDims3D, parts, dimensions, partOffsets]);
+    addDimensionLine([-w / 2, -d / 2 - pad, 0.5], [w / 2, -d / 2 - pad, 0.5], `X: ${w} mm`, tokens.dimX);
+    addDimensionLine([w / 2 + pad, -d / 2, 0.5], [w / 2 + pad, d / 2, 0.5], `Y: ${d} mm`, tokens.dimY);
+    addDimensionLine([-w / 2 - pad, -d / 2 - pad, 0], [-w / 2 - pad, -d / 2 - pad, h], `Z: ${h} mm`, tokens.dimZ);
+  }, [showDims3D, parts, dimensions, partOffsets, theme]);
 
   const clearSnapGuides = () => {
     const snapGroup = snapGroupRef.current;
@@ -390,6 +442,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     clearSnapGuides();
     const snapGroup = snapGroupRef.current;
     if (!snapGroup) return;
+    const tokens = readSceneTokens();
     const off = partOffsets['Pokrywka'] ?? { x: 0, y: 0 };
     const hw = dimensions.lidOuterWidth / 2;
     const hd = dimensions.lidOuterDepth / 2;
@@ -398,14 +451,14 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         new THREE.Vector3(off.x, -hd + off.y, z + 0.3),
         new THREE.Vector3(off.x, hd + off.y, z + 0.3),
       ]);
-      snapGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x22c55e })));
+      snapGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: new THREE.Color(tokens.accent) })));
     }
     if (snapY) {
       const geo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(-hw + off.x, off.y, z + 0.3),
         new THREE.Vector3(hw + off.x, off.y, z + 0.3),
       ]);
-      snapGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x22c55e })));
+      snapGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: new THREE.Color(tokens.accent) })));
     }
   };
 
@@ -596,185 +649,148 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const estGramsPla = volumeCm3 * 1.24;
   const hasCustomOffsets = Object.values(partOffsets).some((o) => o.x !== 0 || o.y !== 0);
 
-  const hudBtnStyle = (active: boolean): React.CSSProperties => ({
-    background: active
-      ? 'rgba(59, 130, 246, 0.28)'
-      : theme === 'light'
-        ? 'rgba(255, 255, 255, 0.88)'
-        : 'rgba(15, 23, 42, 0.88)',
-    padding: '7px 10px',
-    borderRadius: 8,
-    fontWeight: 600,
-  });
-
   return (
     <div className="viewport-container">
       <div
         ref={containerRef}
-        className="viewport-canvas"
-        style={{ cursor: moveMode ? 'grab' : inspectMode ? 'zoom-in' : 'default' }}
+        className={`viewport-canvas${moveMode ? ' mode-move' : inspectMode ? ' mode-inspect' : ''}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
       />
 
-      <div className="hud-top-left">
-        <div className="hud-card">
-          <div className="hud-dims">
-            <span className="label">Gabaryt pudełka:</span>
-            <span className="val">
-              {dimensions.outerWidth} × {dimensions.outerDepth} × {dimensions.outerHeight} mm
-            </span>
-            <span className="label">Wnętrze:</span>
-            <span className="val">
-              {dimensions.innerWidth} × {dimensions.innerDepth} × {dimensions.innerHeight} mm
-            </span>
-            {hasLid && (
-              <>
-                <span className="label">Pokrywka:</span>
-                <span className="val">
-                  {dimensions.lidOuterWidth} × {dimensions.lidOuterDepth} × {dimensions.lidOuterHeight} mm
-                </span>
-              </>
-            )}
-            <span className="label">Objętość / PLA:</span>
-            <span className="val">
-              {volumeCm3.toFixed(1)} cm³ (~{estGramsPla.toFixed(0)} g)
-            </span>
+      <div className="viewport-topbar">
+        <div className="viewport-topbar-left">
+          {hasLid && (
+            <div className="view-mode-pills" role="group" aria-label="Tryb widoku 3D">
+              <button
+                type="button"
+                className={viewMode === 'assembled' ? 'active' : ''}
+                onClick={() => onViewModeChange('assembled')}
+              >
+                Złożone
+              </button>
+              <button
+                type="button"
+                className={viewMode === 'exploded' ? 'active' : ''}
+                onClick={() => onViewModeChange('exploded')}
+              >
+                Rozłożone
+              </button>
+              <button
+                type="button"
+                className={viewMode === 'print' ? 'active' : ''}
+                onClick={() => onViewModeChange('print')}
+              >
+                Do druku
+              </button>
+            </div>
+          )}
+
+          <div className="hud-card status-pill">
+            <span className={`status-dot ${isBuilding ? 'busy' : ''}`} />
+            <span>{isBuilding ? 'Liczenie geometrii…' : `Gotowe (${buildTimeMs} ms)`}</span>
           </div>
+
+          <select
+            className="bed-select"
+            value={bedSize}
+            onChange={(e) => onBedSizeChange(e.target.value as BedSize)}
+            title="Rozmiar stołu drukarki"
+            aria-label="Rozmiar stołu drukarki"
+          >
+            <option value="180">Stół 180 × 180 mm (A1 mini)</option>
+            <option value="220">Stół 220 × 220 mm (Ender / Neptune)</option>
+            <option value="256">Stół 256 × 256 mm (Elegoo Centauri Carbon 2)</option>
+            <option value="none">Ukryj limit stołu</option>
+          </select>
         </div>
 
+        <div className="viewport-topbar-right">
+          <button
+            type="button"
+            className={`hud-btn${moveMode ? ' active' : ''}`}
+            aria-pressed={moveMode}
+            onClick={() => {
+              setMoveMode((m) => !m);
+              setInspectMode(false);
+              setInspectedGroup(null);
+            }}
+            title="Przeciągaj pudełko lub rozłożone części po stole drukarki"
+          >
+            Przesuwaj
+          </button>
+
+          {hasCustomOffsets && (
+            <button
+              type="button"
+              className="hud-btn"
+              onClick={() => onPartOffsetsChange({})}
+              title="Przywróć domyślny układ na środku stołu"
+            >
+              Resetuj układ
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={`hud-btn${inspectMode ? ' active' : ''}`}
+            aria-pressed={inspectMode}
+            onClick={() => {
+              const next = !inspectMode;
+              setInspectMode(next);
+              setMoveMode(false);
+              if (!next) setInspectedGroup(null);
+            }}
+            title="Wybierz obiekt, aby unieść go nad stół i obejrzeć z każdej strony (także od spodu)"
+          >
+            Obejrzyj obiekt
+          </button>
+
+          <button
+            type="button"
+            className={`hud-btn${showDims3D ? ' active' : ''}`}
+            aria-pressed={showDims3D}
+            onClick={() => setShowDims3D(!showDims3D)}
+            title="Pokaż linie wymiarowe bezpośrednio na modelu 3D"
+          >
+            Wymiary 3D
+          </button>
+
+          <button
+            type="button"
+            className={`hud-btn${xrayMode ? ' active' : ''}`}
+            aria-pressed={xrayMode}
+            onClick={() => setXrayMode(!xrayMode)}
+            title="Półprzezroczysty widok ułatwiający podgląd wnętrza"
+          >
+            Prześwit
+          </button>
+        </div>
+      </div>
+
+      <div className="viewport-alerts">
         {bedSize !== 'none' && !fitsBox && (
-          <div className="hud-card" style={{ borderColor: '#ef4444', color: '#fca5a5' }}>
+          <div className="hud-card hud-alert-error">
             Model przekracza stół {bedSize}×{bedSize} mm!
           </div>
         )}
 
         {bedSize !== 'none' && fitsBox && !fitsPrintAll && (
-          <div className="hud-card" style={{ borderColor: '#f59e0b', color: '#fcd34d' }}>
+          <div className="hud-card hud-alert-warn">
             Pudełko z pokrywką obok siebie przekracza {bedSize} mm — wydrukuj części osobno.
           </div>
         )}
 
         {inspectMode && (
-          <div className="hud-card" style={{ borderColor: '#3b82f6' }}>
+          <div className="hud-card hud-alert-info">
             {inspectedGroup
               ? `Oglądasz nad stołem: ${inspectedGroup} (obracaj kamerę także od spodu)`
               : 'Kliknij wybrany element modelu, aby unieść go nad stół i obejrzeć z każdej strony.'}
           </div>
         )}
 
-        {error && (
-          <div className="hud-card" style={{ borderColor: '#ef4444', color: '#fca5a5' }}>
-            {error}
-          </div>
-        )}
-      </div>
-
-      <div className="hud-top-right">
-        <button
-          type="button"
-          className={`mini-btn ${moveMode ? 'active-outline' : ''}`}
-          style={hudBtnStyle(moveMode)}
-          onClick={() => {
-            setMoveMode((m) => !m);
-            setInspectMode(false);
-            setInspectedGroup(null);
-          }}
-          title="Przeciągaj pudełko lub rozłożone części po stole drukarki"
-        >
-          {moveMode ? 'Przesuwaj: WŁ' : 'Przesuwaj'}
-        </button>
-
-        {hasCustomOffsets && (
-          <button
-            type="button"
-            className="mini-btn"
-            style={hudBtnStyle(false)}
-            onClick={() => onPartOffsetsChange({})}
-            title="Przywróć domyślny układ na środku stołu"
-          >
-            Resetuj układ
-          </button>
-        )}
-
-        <button
-          type="button"
-          className={`mini-btn ${inspectMode ? 'active-outline' : ''}`}
-          style={hudBtnStyle(inspectMode)}
-          onClick={() => {
-            const next = !inspectMode;
-            setInspectMode(next);
-            setMoveMode(false);
-            if (!next) setInspectedGroup(null);
-          }}
-          title="Wybierz obiekt, aby unieść go nad stół i obejrzeć z każdej strony (także od spodu)"
-        >
-          {inspectMode ? 'Obejrzyj obiekt: WŁ' : 'Obejrzyj obiekt'}
-        </button>
-
-        <button
-          type="button"
-          className={`mini-btn ${showDims3D ? 'active-outline' : ''}`}
-          style={hudBtnStyle(showDims3D)}
-          onClick={() => setShowDims3D(!showDims3D)}
-          title="Pokaż linie wymiarowe bezpośrednio na modelu 3D"
-        >
-          {showDims3D ? 'Wymiary 3D: WŁ' : 'Wymiary 3D'}
-        </button>
-
-        <button
-          type="button"
-          className={`mini-btn ${xrayMode ? 'active-outline' : ''}`}
-          style={hudBtnStyle(xrayMode)}
-          onClick={() => setXrayMode(!xrayMode)}
-          title="Półprzezroczysty widok ułatwiający podgląd wnętrza"
-        >
-          {xrayMode ? 'Prześwit: WŁ' : 'Prześwit'}
-        </button>
-
-        {hasLid && (
-          <div className="view-mode-pills">
-            <button
-              type="button"
-              className={viewMode === 'assembled' ? 'active' : ''}
-              onClick={() => onViewModeChange('assembled')}
-            >
-              Złożone
-            </button>
-            <button
-              type="button"
-              className={viewMode === 'exploded' ? 'active' : ''}
-              onClick={() => onViewModeChange('exploded')}
-            >
-              Rozłożone
-            </button>
-            <button
-              type="button"
-              className={viewMode === 'print' ? 'active' : ''}
-              onClick={() => onViewModeChange('print')}
-            >
-              Do druku
-            </button>
-          </div>
-        )}
-
-        <div className="hud-card status-pill">
-          <span className={`status-dot ${isBuilding ? 'busy' : ''}`} />
-          <span>{isBuilding ? 'Liczenie geometrii…' : `Gotowe (${buildTimeMs} ms)`}</span>
-        </div>
-
-        <select
-          className="bed-select"
-          value={bedSize}
-          onChange={(e) => onBedSizeChange(e.target.value as BedSize)}
-          title="Rozmiar stołu drukarki"
-        >
-          <option value="180">Stół 180 × 180 mm (A1 mini)</option>
-          <option value="220">Stół 220 × 220 mm (Ender / Neptune)</option>
-          <option value="256">Stół 256 × 256 mm (Elegoo Centauri Carbon 2)</option>
-          <option value="none">Ukryj limit stołu</option>
-        </select>
+        {error && <div className="hud-card hud-alert-error">{error}</div>}
       </div>
 
       <div className="hud-bottom-left">
@@ -786,6 +802,79 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
             : hasLid
               ? ' • Kliknij pokrywkę, aby ją zdjąć'
               : ''}
+      </div>
+
+      <div className="viewport-drawing-dock">
+        <table className="drawing-table" aria-label="Tabelka wymiarowa projektu">
+          <tbody>
+            <tr>
+              <th>Gabaryt</th>
+              <td>
+                {dimensions.outerWidth} × {dimensions.outerDepth} × {dimensions.outerHeight} mm
+              </td>
+            </tr>
+            <tr>
+              <th>Wnętrze</th>
+              <td>
+                {dimensions.innerWidth} × {dimensions.innerDepth} × {dimensions.innerHeight} mm
+              </td>
+            </tr>
+            {hasLid && (
+              <tr>
+                <th>Pokrywka</th>
+                <td>
+                  {dimensions.lidOuterWidth} × {dimensions.lidOuterDepth} ×{' '}
+                  {dimensions.lidOuterHeight} mm
+                </td>
+              </tr>
+            )}
+            <tr>
+              <th>Objętość / PLA</th>
+              <td>
+                {volumeCm3.toFixed(1)} cm³ (~{estGramsPla.toFixed(0)} g)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {!isMobile && onExportStl && onExportStlZip && onExport3mf && (
+          <div className="drawing-export-bar">
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={!canExport}
+              title={exportBlockedReason ?? 'Pobierz jeden plik STL'}
+              onClick={onExportStl}
+            >
+              <Download size={14} />
+              <span>STL</span>
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={!canExport}
+              title={
+                exportBlockedReason ?? 'Pobierz archiwum ZIP z plikami STL per kolor'
+              }
+              onClick={onExportStlZip}
+            >
+              <FileArchive size={14} />
+              <span>STL ZIP</span>
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={!canExport}
+              title={
+                exportBlockedReason ?? 'Pobierz wielokolorowy plik 3MF do slicera'
+              }
+              onClick={onExport3mf}
+            >
+              <FileBox size={14} />
+              <span>3MF</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
