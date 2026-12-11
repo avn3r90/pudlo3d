@@ -5,6 +5,7 @@ import type {
   BoxParams,
   MeshPartData,
   PartOffsetMap,
+  ToleranceTestTarget,
   ViewMode,
   WorkerResponse,
 } from './types/cad';
@@ -109,9 +110,15 @@ export const App: React.FC = () => {
       if (
         msg.purpose === 'export-stl' ||
         msg.purpose === 'export-stl-zip' ||
-        msg.purpose === 'export-3mf'
+        msg.purpose === 'export-3mf' ||
+        msg.purpose === 'export-tolerance-stl'
       ) {
         if (msg.requestId !== exportReqIdRef.current || msg.error || msg.parts.length === 0) {
+          return;
+        }
+        if (msg.purpose === 'export-tolerance-stl') {
+          const blob = buildBinaryStlBlob(msg.parts);
+          triggerFileDownload(blob, 'pudlo3d_test_luzu.stl');
           return;
         }
         const d = msg.dimensions;
@@ -238,6 +245,17 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleDownloadToleranceTest = (toleranceTarget: ToleranceTestTarget) => {
+    const nextId = ++exportReqIdRef.current;
+    workerRef.current?.postMessage({
+      requestId: nextId,
+      params,
+      viewMode: 'print',
+      purpose: 'export-tolerance-stl',
+      toleranceTarget,
+    });
+  };
+
   const handleSaveJson = () => {
     const json = JSON.stringify(params, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
@@ -276,6 +294,7 @@ export const App: React.FC = () => {
           onExportStl={handleExportStl}
           onExportStlZip={handleExportStlZip}
           onExport3mf={handleExport3mf}
+          onDownloadToleranceTest={handleDownloadToleranceTest}
           onSaveJson={handleSaveJson}
         />
       )}

@@ -1473,3 +1473,60 @@ select {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+
+.tolerance-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.tolerance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tolerance-visual-row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.tolerance-svg {
+  width: 92px;
+  height: 44px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.tolerance-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.tolerance-pill {
+  padding: 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.tolerance-pill.active {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.tolerance-btn {
+  width: 100%;
+}

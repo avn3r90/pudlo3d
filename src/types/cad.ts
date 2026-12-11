@@ -209,13 +209,21 @@ export interface MeshPartData {
   triangleCount: number;
 }
 
-export type WorkerPurpose = 'preview' | 'export-stl' | 'export-stl-zip' | 'export-3mf';
+export type WorkerPurpose =
+  | 'preview'
+  | 'export-stl'
+  | 'export-stl-zip'
+  | 'export-3mf'
+  | 'export-tolerance-stl';
+
+export type ToleranceTestTarget = 'lid' | 'split5';
 
 export interface WorkerRequest {
   requestId: number;
   params: BoxParams;
   viewMode: ViewMode;
   purpose?: WorkerPurpose;
+  toleranceTarget?: ToleranceTestTarget;
   textVector?: {
     polygons: [number, number][][];
     widthMm: number;

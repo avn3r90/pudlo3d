@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.30] - 2026-12-11
+### Dodano (Etap A — „Test luzu przed drukiem”)
+- Generator **próbnika pasowania (STL)** w Web Workerze (`toleranceTestBuilder.ts`) dla wybranego typu pokrywki (`inset`, `overfit`, `sliding`, `sliding_dovetail`, `hinge`, `screw`) oraz złączy 5-częściowych (`tslot`, `dovetail`).
+- Próbka zawiera listwę z 3 gniazdami (`-0,05 mm`, `obecnie`, `+0,05 mm`) oznaczonymi odpowiednio 1, 2 lub 3 nacięciami na brzegu oraz pasujący element testowy do szybkiego wydruku (~10 min).
+- Karta **ToleranceTesterCard** z czytelnym schematem SVG i prostą instrukcją w sekcjach **Pokrywka** oraz **Wymiary** (przy trybie 5 części).
+
 ## [0.0.29] - 2026-12-11
 ### Zmieniono (Przeprojektowanie UI — Etap 5)
 - **Mobile (`390 px`)**: zastąpiono podwójny dół jednym paskiem **„Podgląd 3D | Eksport”** z rozwijaną listą formatów (`STL`, `STL ZIP`, `3MF`).

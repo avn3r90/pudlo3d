@@ -5,9 +5,11 @@ import type {
   LidHandleSettings,
   LidHandleShape,
   LidType,
+  ToleranceTestTarget,
 } from '../../types/cad';
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
+import { ToleranceTesterCard } from './ToleranceTesterCard';
 import { HandleThumbnail, LidThumbnail } from './VisualThumbnails';
 
 interface LidSectionProps {
@@ -15,6 +17,7 @@ interface LidSectionProps {
   dimensions: ComputedDimensions;
   simpleMode: boolean;
   onChange: (next: BoxParams) => void;
+  onDownloadToleranceTest?: (target: ToleranceTestTarget) => void;
 }
 
 const LID_OPTIONS: { value: LidType; label: string }[] = [
@@ -45,6 +48,7 @@ export const LidSection: React.FC<LidSectionProps> = ({
   dimensions,
   simpleMode,
   onChange,
+  onDownloadToleranceTest,
 }) => {
   const update = <K extends keyof BoxParams>(key: K, value: BoxParams[K]) => {
     onChange({ ...params, [key]: value });
@@ -158,6 +162,14 @@ export const LidSection: React.FC<LidSectionProps> = ({
             />
           )}
         </div>
+      )}
+
+      {params.lidType !== 'none' && onDownloadToleranceTest && (
+        <ToleranceTesterCard
+          target="lid"
+          clearance={params.lidClearance}
+          onDownload={onDownloadToleranceTest}
+        />
       )}
 
       {params.lidType !== 'none' && (

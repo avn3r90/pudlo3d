@@ -1,13 +1,21 @@
 import React from 'react';
-import type { BedSize, BoxParams, ScoopFaces, Split5JointType } from '../../types/cad';
+import type {
+  BedSize,
+  BoxParams,
+  ScoopFaces,
+  Split5JointType,
+  ToleranceTestTarget,
+} from '../../types/cad';
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
+import { ToleranceTesterCard } from './ToleranceTesterCard';
 
 interface DimensionsSectionProps {
   params: BoxParams;
   bedSize: BedSize;
   simpleMode: boolean;
   onChange: (next: BoxParams) => void;
+  onDownloadToleranceTest?: (target: ToleranceTestTarget) => void;
 }
 
 export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
@@ -15,6 +23,7 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
   bedSize,
   simpleMode,
   onChange,
+  onDownloadToleranceTest,
 }) => {
   const update = <K extends keyof BoxParams>(key: K, value: BoxParams[K]) => {
     onChange({ ...params, [key]: value });
@@ -231,6 +240,13 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
                 hint="0,15 mm – ciasny wcisk bez kleju; 0,2 mm – łatwiejszy montaż."
                 onChange={(v) => update('split5Clearance', v)}
               />
+              {onDownloadToleranceTest && (
+                <ToleranceTesterCard
+                  target="split5"
+                  clearance={params.split5Clearance}
+                  onDownload={onDownloadToleranceTest}
+                />
+              )}
             </>
           )}
         </div>

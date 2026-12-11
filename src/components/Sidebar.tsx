@@ -11,7 +11,12 @@ import {
   Sun,
   XCircle,
 } from 'lucide-react';
-import { BedSize, BoxParams, ValidationResult } from '../types/cad';
+import {
+  BedSize,
+  BoxParams,
+  ToleranceTestTarget,
+  ValidationResult,
+} from '../types/cad';
 import { computeDimensions } from '../utils/validation';
 import { FeatureSearch } from './sections/FeatureSearch';
 import { ProjectMenu } from './sections/ProjectMenu';
@@ -40,6 +45,7 @@ interface SidebarProps {
   onExportStl: () => void;
   onExportStlZip: () => void;
   onExport3mf: () => void;
+  onDownloadToleranceTest: (target: ToleranceTestTarget) => void;
   onSaveJson: () => void;
 }
 
@@ -69,6 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onExportStl,
   onExportStlZip,
   onExport3mf,
+  onDownloadToleranceTest,
   onSaveJson,
 }) => {
   const [simpleMode, setSimpleMode] = useState(false);
@@ -237,6 +244,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               bedSize={bedSize}
               simpleMode={simpleMode}
               onChange={onChange}
+              onDownloadToleranceTest={onDownloadToleranceTest}
             />
           )}
           {activeSection === 'lid' && (
@@ -245,6 +253,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               dimensions={dims}
               simpleMode={simpleMode}
               onChange={onChange}
+              onDownloadToleranceTest={onDownloadToleranceTest}
             />
           )}
           {activeSection === 'dividers' && (

@@ -15,6 +15,7 @@ import { buildLidHandleManifold } from './handleBuilder';
 import { buildSplit5Parts } from './splitBoxBuilder';
 import { applyScrewClosure } from './screwBuilder';
 import { buildHingeLidParts } from './hingeBuilder';
+import { buildToleranceTestParts } from './toleranceTestBuilder';
 
 let manifoldApiPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -1503,9 +1504,57 @@ function buildGeometry(
 }
 
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
-  const { requestId, params, viewMode, purpose = 'preview', textVector } = event.data;
+  const {
+    requestId,
+    params,
+    viewMode,
+    purpose = 'preview',
+    toleranceTarget = 'lid',
+    textVector,
+  } = event.data;
   const startedAt = performance.now();
   const validation = validateBoxParams(params);
+
+  if (purpose === 'export-tolerance-stl') {
+    try {
+      const api = await getManifoldApi();
+      const { parts, totalVolumeMm3 } = buildToleranceTestParts(
+        api,
+        params,
+        toleranceTarget
+      );
+      const buildTimeMs = Math.round(performance.now() - startedAt);
+      const transferables: Transferable[] = [];
+      for (const part of parts) {
+        transferables.push(part.positions.buffer, part.indices.buffer);
+      }
+      const response: WorkerResponse = {
+        requestId,
+        purpose,
+        parts,
+        dimensions: validation.dimensions,
+        totalVolumeMm3,
+        buildTimeMs,
+      };
+      self.postMessage(response, transferables);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Błąd generowania próbki testowej.';
+      const response: WorkerResponse = {
+        requestId,
+        purpose,
+        parts: [],
+        dimensions: validation.dimensions,
+        totalVolumeMm3: 0,
+        buildTimeMs: Math.round(performance.now() - startedAt),
+        error: message,
+      };
+      self.postMessage(response);
+    }
+    return;
+  }
 
   if (!validation.valid) {
     const response: WorkerResponse = {
