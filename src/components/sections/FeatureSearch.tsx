@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import type { SectionId } from './types';
 
@@ -52,6 +52,20 @@ interface FeatureSearchProps {
 
 export const FeatureSearch: React.FC<FeatureSearchProps> = ({ onSelectFeature }) => {
   const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -65,18 +79,27 @@ export const FeatureSearch: React.FC<FeatureSearchProps> = ({ onSelectFeature })
   }, [query]);
 
   return (
-    <div className="feature-search">
-      <div className="feature-search-box">
+    <div className="feature-search-bar">
+      <div className="feature-search-input-wrap">
         <Search size={13} className="feature-search-icon" />
         <input
+          ref={inputRef}
           type="search"
           className="feature-search-input"
-          placeholder="Szukaj funkcji (np. gwint, skadis, napis)…"
+          placeholder="Szukaj funkcji… (skrót /)"
           aria-label="Szukaj funkcji"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setQuery('');
+              inputRef.current?.blur();
+            }
+          }}
         />
-        {query && (
+        {!query ? (
+          <kbd className="feature-search-kbd" aria-hidden="true">/</kbd>
+        ) : (
           <button
             type="button"
             className="feature-search-clear"
@@ -103,7 +126,7 @@ export const FeatureSearch: React.FC<FeatureSearchProps> = ({ onSelectFeature })
               }}
             >
               <span className="feature-search-item-label">{item.label}</span>
-              <span className="feature-search-item-sec">{item.sectionLabel}</span>
+              <span className="feature-search-item-meta">{item.sectionLabel}</span>
             </button>
           ))}
         </div>

@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.47] - 2026-12-12
+### Zmieniono (Runda 2 — Punkt 4)
+- Poprawiono gęstość panelu: odstęp `4 px` nad podziałką suwaka i `12 px` po podpowiedzi; dłuższe podpowiedzi schowane pod rozwijaną ikoną `?` przy etykiecie.
+- Wyrównano wyszukiwarkę funkcji do siatki panelu i dodano skrót klawiaturowy `/` do szybkiego skupienia pola wyszukiwania.
+- Zachowano tytuł sekcji `20 px` i usunięto poziomą linię pod nagłówkiem sekcji.
+
 ## [0.0.46] - 2026-12-12
 ### Zmieniono (Runda 2 — Punkt 3)
 - Wyciszono aktywny stan przycisków segmentowych i zakładek trybu widoku: tło `--field`, tekst `--ink` i dolna kreska `2 px` w `--accent` (nieaktywne: sam tekst `--ink-soft`), z odstępem `8 px` między rzędami.

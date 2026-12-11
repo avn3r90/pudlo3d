@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
 
 interface NumberSliderProps {
   label: string;
@@ -22,6 +22,8 @@ export const NumberSlider: React.FC<NumberSliderProps> = ({
   onChange,
 }) => {
   const inputId = useId();
+  const [hintOpen, setHintOpen] = useState(false);
+  const isLongHint = Boolean(hint && hint.length > 44);
 
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const parsed = parseFloat(e.target.value);
@@ -33,9 +35,23 @@ export const NumberSlider: React.FC<NumberSliderProps> = ({
   return (
     <div className="param-row">
       <div className="param-header">
-        <label htmlFor={inputId} className="param-label">
-          {label}
-        </label>
+        <div className="param-label-wrap">
+          <label htmlFor={inputId} className="param-label">
+            {label}
+          </label>
+          {isLongHint && (
+            <button
+              type="button"
+              className={`hint-toggle-btn${hintOpen ? ' active' : ''}`}
+              aria-expanded={hintOpen}
+              aria-label={`Podpowiedź: ${label}`}
+              title="Pokaż podpowiedź"
+              onClick={() => setHintOpen((o) => !o)}
+            >
+              ?
+            </button>
+          )}
+        </div>
         <div className="param-input-wrap">
           <input
             id={inputId}
@@ -62,7 +78,9 @@ export const NumberSlider: React.FC<NumberSliderProps> = ({
           onChange={(e) => onChange(parseFloat(e.target.value))}
         />
       </div>
-      {hint && <span className="param-hint">{hint}</span>}
+      {hint && (!isLongHint || hintOpen) && (
+        <span className="param-hint">{hint}</span>
+      )}
     </div>
   );
 };
