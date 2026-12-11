@@ -36,6 +36,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const bedGroupRef = useRef<THREE.Group | null>(null);
   const dimsGroupRef = useRef<THREE.Group | null>(null);
   const bboxHelperRef = useRef<THREE.Box3Helper | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
 
   const [xrayMode, setXrayMode] = useState(false);
   const [showDims3D, setShowDims3D] = useState(false);
@@ -55,6 +57,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     );
     camera.up.set(0, 0, 1);
     camera.position.set(170, -180, 145);
+    cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -197,6 +200,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       });
 
       const mesh = new THREE.Mesh(geometry, material);
+      mesh.userData = { partName: part.name };
       modelGroup.add(mesh);
 
       // Wyraźne krawędzie CAD (zwiększają czytelność wnętrza, progu, przegród i wzorów)
@@ -303,9 +307,41 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const volumeCm3 = totalVolumeMm3 / 1000;
   const estGramsPla = volumeCm3 * 1.24;
 
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!hasLid || !pointerDownPosRef.current || !cameraRef.current || !modelGroupRef.current || !containerRef.current) {
+      return;
+    }
+    const dx = e.clientX - pointerDownPosRef.current.x;
+    const dy = e.clientY - pointerDownPosRef.current.y;
+    pointerDownPosRef.current = null;
+    if (Math.hypot(dx, dy) > 5) return; // To był obrót kamery, nie kliknięcie
+
+    const rect = containerRef.current.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(ndc, cameraRef.current);
+    const meshes = modelGroupRef.current.children.filter((c) => c instanceof THREE.Mesh);
+    const hits = raycaster.intersectObjects(meshes, false);
+    if (hits.length > 0 && hits[0].object.userData?.partName === 'Pokrywka') {
+      onViewModeChange(viewMode === 'assembled' ? 'exploded' : 'assembled');
+    }
+  };
+
   return (
     <div className="viewport-container">
-      <div ref={containerRef} className="viewport-canvas" />
+      <div
+        ref={containerRef}
+        className="viewport-canvas"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+      />
 
       <div className="hud-top-left">
         <div className="hud-card">
@@ -428,7 +464,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       </div>
 
       <div className="hud-bottom-left">
-        Obrót: lewy przycisk myszy • Przesuwanie: prawy przycisk • Przybliżenie: rolka • Eksport zawsze w pozycji do druku
+        Obrót: LPM • Przesuwanie: PPM • Zoom: rolka{hasLid ? ' • Kliknij pokrywkę, aby ją zdjąć/założyć' : ''} • Eksport w pozycji do druku
       </div>
     </div>
   );

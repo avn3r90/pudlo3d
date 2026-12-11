@@ -3,7 +3,10 @@ import {
   AlertTriangle,
   Anchor,
   Box,
+  ChevronLeft,
+  ChevronRight,
   Download,
+  Eye,
   FileArchive,
   FileBox,
   FolderOpen,
@@ -43,6 +46,8 @@ interface SidebarProps {
   bedSize: BedSize;
   validation: ValidationResult;
   canExport: boolean;
+  isMobile: boolean;
+  onOpenMobilePreview: () => void;
   onChange: (next: BoxParams) => void;
   onExportStl: () => void;
   onExportStlZip: () => void;
@@ -89,12 +94,22 @@ const FACE_LABELS: { key: keyof PatternFaces; label: string }[] = [
   { key: 'lid', label: 'Pokrywka' },
 ];
 
+const WIZARD_STEPS = [
+  '1. Wymiary',
+  '2. Pokrywka',
+  '3. Przegrody',
+  '4. Wzory',
+  '5. Skadis i Kolory',
+];
+
 export const Sidebar: React.FC<SidebarProps> = ({
   version,
   params,
   bedSize,
   validation,
   canExport,
+  isMobile,
+  onOpenMobilePreview,
   onChange,
   onExportStl,
   onExportStlZip,
@@ -102,6 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSaveJson,
 }) => {
   const [simpleMode, setSimpleMode] = useState(false);
+  const [wizardStep, setWizardStep] = useState(0);
   const [jsonError, setJsonError] = useState<string | null>(null);
   const [customPresets, setCustomPresets] = useState<PresetItem[]>(() => loadCustomPresets());
   const [selectedPresetId, setSelectedPresetId] = useState<string>('');
@@ -232,6 +248,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       <div className="sidebar-scroll">
+        {isMobile && (
+          <div className="wizard-steps-bar">
+            {WIZARD_STEPS.map((label, idx) => (
+              <button
+                key={label}
+                type="button"
+                className={`wizard-pill ${wizardStep === idx ? 'active' : ''}`}
+                onClick={() => setWizardStep(idx)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {(!isMobile || wizardStep === 0) && (
         <div className="section-card">
           <h2 className="section-title">Presety i projekt</h2>
           <div style={{ display: 'flex', gap: 6 }}>
@@ -350,7 +382,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
         </div>
+        )}
 
+        {(!isMobile || wizardStep === 0) && (
         <div className="section-card">
           <h2 className="section-title">Kształt i wymiary</h2>
 
@@ -458,7 +492,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           )}
         </div>
+        )}
 
+        {(!isMobile || wizardStep === 1) && (
         <div className="section-card">
           <h2 className="section-title">Pokrywka</h2>
 
@@ -530,7 +566,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           )}
         </div>
+        )}
 
+        {(!isMobile || wizardStep === 2) && (
         <div className="section-card">
           <div className="section-toggle-row">
             <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -601,7 +639,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           )}
         </div>
+        )}
 
+        {(!isMobile || wizardStep === 3) && (
         <div className="section-card">
           <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Grid3X3 size={14} /> Wzory na ścianach
@@ -821,7 +861,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           )}
         </div>
+        )}
 
+        {(!isMobile || wizardStep === 4) && (
         <div className="section-card">
           <div className="section-toggle-row">
             <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -915,7 +957,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           )}
         </div>
+        )}
 
+        {(!isMobile || wizardStep === 4) && (
         <div className="section-card">
           <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Palette size={14} /> Kolory (3MF / STL ZIP)
@@ -1021,6 +1065,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           )}
         </div>
+        )}
 
         {validation.errors.map((err, i) => (
           <div key={`err-${i}`} className="alert alert-error">
@@ -1036,6 +1081,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         ))}
       </div>
+
+      {isMobile && (
+        <div className="mobile-wizard-nav">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={wizardStep === 0}
+            onClick={() => setWizardStep((s) => Math.max(0, s - 1))}
+          >
+            <ChevronLeft size={16} /> Wstecz
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onOpenMobilePreview}
+          >
+            <Eye size={16} /> Podgląd 3D
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={wizardStep === WIZARD_STEPS.length - 1}
+            onClick={() => setWizardStep((s) => Math.min(WIZARD_STEPS.length - 1, s + 1))}
+          >
+            Dalej <ChevronRight size={16} />
+          </button>
+        </div>
+      )}
 
       <div className="sidebar-footer-3">
         <button

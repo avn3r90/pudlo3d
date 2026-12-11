@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.10] - 2026-12-11
+### Dodano
+- Interaktywne klikanie pokrywki na podglądzie 3D (zdejmuje/zsuwa pokrywkę, aby zajrzeć do środka pudełka, i zakłada ją z powrotem).
+- Tryb kreatora krok po kroku na telefonach (`<= 900 px`) ze stale widocznym przyciskiem **Podgląd 3D** oraz przyciskiem powrotu do kreatora.
+
 ## [0.0.9] - 2026-12-11
 ### Dodano
 - Dodano 4 nowe popularne wzory w druku 3D: **Jodełka** (druk bez podpór pod kątem 45°), **Krzyżyki** (warsztatowy), **Ośmiokąty** (wentylacyjny) oraz **Serca**.

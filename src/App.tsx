@@ -17,11 +17,22 @@ export const App: React.FC = () => {
   const [isBuilding, setIsBuilding] = useState(false);
   const [workerError, setWorkerError] = useState<string | undefined>(undefined);
 
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 900 : false
+  );
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+
   const workerRef = useRef<Worker | null>(null);
   const previewReqIdRef = useRef(0);
   const exportReqIdRef = useRef(0);
 
   const validation = useMemo(() => validateBoxParams(params, bedSize), [params, bedSize]);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 900);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const worker = new Worker(new URL('./worker/cad.worker.ts', import.meta.url), {
@@ -170,32 +181,49 @@ export const App: React.FC = () => {
     params.lidType !== 'none' || (params.skadis.enabled && params.skadis.mountMode === 'slide_in');
 
   return (
-    <div className="app-layout">
-      <Sidebar
-        version={pkg.version}
-        params={params}
-        bedSize={bedSize}
-        validation={validation}
-        canExport={canExport}
-        onChange={setParams}
-        onExportStl={handleExportStl}
-        onExportStlZip={handleExportStlZip}
-        onExport3mf={handleExport3mf}
-        onSaveJson={handleSaveJson}
-      />
-      <Viewport3D
-        parts={parts}
-        dimensions={validation.dimensions}
-        hasLid={hasSeparateParts}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        totalVolumeMm3={totalVolumeMm3}
-        buildTimeMs={buildTimeMs}
-        isBuilding={isBuilding}
-        bedSize={bedSize}
-        onBedSizeChange={setBedSize}
-        error={workerError}
-      />
+    <div className={`app-layout ${isMobile ? 'mobile-mode' : ''}`}>
+      {(!isMobile || !mobilePreviewOpen) && (
+        <Sidebar
+          version={pkg.version}
+          params={params}
+          bedSize={bedSize}
+          validation={validation}
+          canExport={canExport}
+          isMobile={isMobile}
+          onOpenMobilePreview={() => setMobilePreviewOpen(true)}
+          onChange={setParams}
+          onExportStl={handleExportStl}
+          onExportStlZip={handleExportStlZip}
+          onExport3mf={handleExport3mf}
+          onSaveJson={handleSaveJson}
+        />
+      )}
+      {(!isMobile || mobilePreviewOpen) && (
+        <div className="viewport-wrap-mobile">
+          {isMobile && (
+            <button
+              type="button"
+              className="btn btn-primary mobile-back-btn"
+              onClick={() => setMobilePreviewOpen(false)}
+            >
+              ← Wróć do kreatora
+            </button>
+          )}
+          <Viewport3D
+            parts={parts}
+            dimensions={validation.dimensions}
+            hasLid={hasSeparateParts}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            totalVolumeMm3={totalVolumeMm3}
+            buildTimeMs={buildTimeMs}
+            isBuilding={isBuilding}
+            bedSize={bedSize}
+            onBedSizeChange={setBedSize}
+            error={workerError}
+          />
+        </div>
+      )}
     </div>
   );
 };
