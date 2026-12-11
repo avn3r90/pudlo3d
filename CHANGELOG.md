@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.29] - 2026-12-11
+### Zmieniono (Przeprojektowanie UI — Etap 5)
+- **Mobile (`390 px`)**: zastąpiono podwójny dół jednym paskiem **„Podgląd 3D | Eksport”** z rozwijaną listą formatów (`STL`, `STL ZIP`, `3MF`).
+- **Zachowanie aktywnej sekcji**: przełączenie do podglądu 3D na urządzeniach mobilnych i powrót do kreatora nie gubi wybranej sekcji (`activeSection` przeniesione do stanu aplikacji).
+- **Dostępność z klawiatury i WCAG AA**: pełna obsługa zakładek sekcji strzałkami (`tablist` / `tab` / `tabpanel`) oraz wyraźne `:focus-visible` na wszystkich kontrolkach i kafelkach.
+
 ## [0.0.28] - 2026-12-11
 ### Zmieniono (Przeprojektowanie UI — Etap 4)
 - **Widok 3D**: dodano matową złotą płytę PEI (`#9C8450`) pod delikatną siatką stołu, ujednolicono tło oraz odczyt kolorów linii wymiarowych, krawędzi i obrysu z tokenów CSS.

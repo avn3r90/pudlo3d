@@ -1,6 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ChevronDown,
+  ChevronUp,
   Download,
   Eye,
   FileArchive,
@@ -29,6 +31,8 @@ interface SidebarProps {
   validation: ValidationResult;
   canExport: boolean;
   isMobile: boolean;
+  activeSection: SectionId;
+  onActiveSectionChange: (next: SectionId) => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   onOpenMobilePreview: () => void;
@@ -56,6 +60,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   validation,
   canExport,
   isMobile,
+  activeSection,
+  onActiveSectionChange,
   theme,
   onToggleTheme,
   onOpenMobilePreview,
@@ -65,8 +71,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onExport3mf,
   onSaveJson,
 }) => {
-  const [activeSection, setActiveSection] = useState<SectionId>('dimensions');
   const [simpleMode, setSimpleMode] = useState(false);
+  const [mobileExportOpen, setMobileExportOpen] = useState(false);
   const sectionContentRef = useRef<HTMLDivElement>(null);
 
   const dims = useMemo(() => computeDimensions(params), [params]);
@@ -78,10 +84,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (requiresAdvanced && simpleMode) {
       setSimpleMode(false);
     }
-    setActiveSection(section);
+    onActiveSectionChange(section);
     if (sectionContentRef.current) {
       sectionContentRef.current.scrollTop = 0;
     }
+  };
+
+  const handleRailKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    const prevKey = isMobile ? 'ArrowLeft' : 'ArrowUp';
+    const nextKey = isMobile ? 'ArrowRight' : 'ArrowDown';
+    if (e.key !== prevKey && e.key !== nextKey) return;
+    e.preventDefault();
+    const delta = e.key === nextKey ? 1 : -1;
+    const nextIdx = (idx + delta + RAIL_SECTIONS.length) % RAIL_SECTIONS.length;
+    handleSelectSection(RAIL_SECTIONS[nextIdx].id);
+    const parent = e.currentTarget.parentElement;
+    const targetBtn = parent?.querySelectorAll<HTMLButtonElement>('.rail-btn')[nextIdx];
+    targetBtn?.focus();
   };
 
   const sectionHasActive = (id: SectionId): boolean => {
@@ -170,19 +192,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <FeatureSearch onSelectFeature={handleSelectSection} />
 
       <div className="sidebar-body-grid">
-        <nav className="section-rail" aria-label="Sekcje parametrów">
-          {RAIL_SECTIONS.map((sec) => {
+        <div
+          className="section-rail"
+          role="tablist"
+          aria-label="Sekcje parametrów"
+          aria-orientation={isMobile ? 'horizontal' : 'vertical'}
+        >
+          {RAIL_SECTIONS.map((sec, idx) => {
             const isActive = activeSection === sec.id;
             const hasActiveFeature = sectionHasActive(sec.id);
             return (
               <button
                 key={sec.id}
                 type="button"
+                role="tab"
+                id={`tab-${sec.id}`}
+                aria-selected={isActive}
+                aria-controls={`panel-${sec.id}`}
                 className={`rail-btn${isActive ? ' active' : ''}${
                   hasActiveFeature ? ' has-feature' : ''
                 }`}
-                aria-current={isActive ? 'page' : undefined}
                 onClick={() => handleSelectSection(sec.id)}
+                onKeyDown={(e) => handleRailKeyDown(e, idx)}
               >
                 <span className="rail-btn-label">{sec.label}</span>
                 {hasActiveFeature && (
@@ -191,9 +222,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             );
           })}
-        </nav>
+        </div>
 
-        <div className="section-content" ref={sectionContentRef}>
+        <div
+          className="section-content"
+          ref={sectionContentRef}
+          role="tabpanel"
+          id={`panel-${activeSection}`}
+          aria-labelledby={`tab-${activeSection}`}
+        >
           {activeSection === 'dimensions' && (
             <DimensionsSection
               params={params}
@@ -272,49 +309,83 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       {isMobile && (
-        <footer className="sidebar-footer">
-          <button
-            type="button"
-            className="btn-secondary mobile-preview-btn"
-            onClick={onOpenMobilePreview}
-          >
-            <Eye size={14} />
-            <span>Podgląd 3D</span>
-          </button>
-          <div className="export-row">
+        <footer className="sidebar-footer mobile-footer">
+          {mobileExportOpen && (
+            <div
+              id="mobile-export-sheet"
+              className="mobile-export-sheet"
+              role="region"
+              aria-label="Formaty eksportu"
+            >
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={!canExport}
+                title={exportBlockedReason ?? 'Pobierz jeden plik STL'}
+                onClick={() => {
+                  onExportStl();
+                  setMobileExportOpen(false);
+                }}
+              >
+                <Download size={14} />
+                <span>STL</span>
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={!canExport}
+                title={
+                  exportBlockedReason ?? 'Pobierz archiwum ZIP z plikami STL per kolor'
+                }
+                onClick={() => {
+                  onExportStlZip();
+                  setMobileExportOpen(false);
+                }}
+              >
+                <FileArchive size={14} />
+                <span>STL ZIP</span>
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={!canExport}
+                title={
+                  exportBlockedReason ?? 'Pobierz wielokolorowy plik 3MF do slicera'
+                }
+                onClick={() => {
+                  onExport3mf();
+                  setMobileExportOpen(false);
+                }}
+              >
+                <FileBox size={14} />
+                <span>3MF</span>
+              </button>
+            </div>
+          )}
+
+          <div className="mobile-bottom-bar">
             <button
               type="button"
               className="btn-secondary"
-              disabled={!canExport}
-              title={exportBlockedReason ?? 'Pobierz jeden plik STL'}
-              onClick={onExportStl}
+              onClick={onOpenMobilePreview}
             >
-              <Download size={14} />
-              <span>STL</span>
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={!canExport}
-              title={
-                exportBlockedReason ?? 'Pobierz archiwum ZIP z plikami STL per kolor'
-              }
-              onClick={onExportStlZip}
-            >
-              <FileArchive size={14} />
-              <span>STL ZIP</span>
+              <Eye size={14} />
+              <span>Podgląd 3D</span>
             </button>
             <button
               type="button"
               className="btn-primary"
-              disabled={!canExport}
-              title={
-                exportBlockedReason ?? 'Pobierz wielokolorowy plik 3MF do slicera'
-              }
-              onClick={onExport3mf}
+              aria-expanded={mobileExportOpen}
+              aria-controls="mobile-export-sheet"
+              onClick={() => setMobileExportOpen((prev) => !prev)}
             >
-              <FileBox size={14} />
-              <span>3MF</span>
+              <Download size={14} />
+              <span>Eksport</span>
+              {mobileExportOpen ? (
+                <ChevronDown size={14} />
+              ) : (
+                <ChevronUp size={14} />
+              )}
             </button>
           </div>
         </footer>

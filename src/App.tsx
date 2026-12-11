@@ -13,6 +13,7 @@ import { buildBinaryStlBlob, buildStlColorZipBlob, triggerFileDownload } from '.
 import { build3mfBlob } from './utils/export3mf';
 import { vectorizeTextToPolygons } from './utils/textVectorize';
 import { Sidebar } from './components/Sidebar';
+import type { SectionId } from './components/sections/types';
 import { Viewport3D } from './components/Viewport3D';
 
 function getExportGroupKey(partName: string): string {
@@ -49,6 +50,7 @@ export const App: React.FC = () => {
     typeof window !== 'undefined' ? window.innerWidth <= 900 : false
   );
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<SectionId>('dimensions');
   const [partOffsets, setPartOffsets] = useState<PartOffsetMap>({});
   const partOffsetsRef = useRef<PartOffsetMap>(partOffsets);
   partOffsetsRef.current = partOffsets;
@@ -265,6 +267,8 @@ export const App: React.FC = () => {
           validation={validation}
           canExport={canExport}
           isMobile={isMobile}
+          activeSection={activeSection}
+          onActiveSectionChange={setActiveSection}
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           onOpenMobilePreview={() => setMobilePreviewOpen(true)}
@@ -280,7 +284,7 @@ export const App: React.FC = () => {
           {isMobile && (
             <button
               type="button"
-              className="btn btn-primary mobile-back-btn"
+              className="btn-primary mobile-back-btn"
               onClick={() => setMobilePreviewOpen(false)}
             >
               ← Wróć do kreatora
