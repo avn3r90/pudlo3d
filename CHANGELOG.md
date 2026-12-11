@@ -2,6 +2,15 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.26] - 2026-12-11
+### Zmieniono (Przeprojektowanie UI — Etap 2)
+- Podzielono `Sidebar.tsx` na modularne komponenty sekcji w `src/components/sections/` (`DimensionsSection`, `LidSection`, `DividersSection`, `PatternsSection`, `TextEngraveSection`, `SkadisSection`, `ColorsSection`).
+- Zastąpiono długą listę zwijanych kart wąską **szyną sekcji** po lewej stronie (widoczna jedna sekcja naraz).
+- Dodano **wyszukiwarkę funkcji** u samej góry panelu bocznego (`FeatureSearch.tsx`), która przenosi bezpośrednio do odpowiedniej sekcji (i włącza tryb Zaawansowany, jeśli funkcja tego wymaga).
+- Przeniesiono presety, własne presety i zapis/wczytanie JSON do menu **Projekt** w nagłówku (`ProjectMenu.tsx`).
+- Zastąpiono przycisk trybu dwupozycyjnym przełącznikiem segmentowym **Prosty | Zaawansowany**.
+- Przypięto błędy i ostrzeżenia walidacji na stałe nad stopką (wraz z powodem zablokowania eksportu).
+
 ## [0.0.25] - 2026-12-11
 ### Zmieniono (Przeprojektowanie UI — Etap 1)
 - Dodano lokalny font **IBM Plex Sans** (`@fontsource/ibm-plex-sans`, wagi 400 i 600, `tabular-nums`).

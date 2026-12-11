@@ -1,0 +1,102 @@
+import React, { useMemo, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import type { SectionId } from './types';
+
+interface SearchEntry {
+  id: string;
+  label: string;
+  keywords: string;
+  section: SectionId;
+  sectionLabel: string;
+  requiresAdvanced?: boolean;
+}
+
+const SEARCH_ENTRIES: SearchEntry[] = [
+  { id: 'shape', label: 'Kształt (prostokątne / okrągłe)', keywords: 'ksztalt prostokat okragle walec', section: 'dimensions', sectionLabel: 'Wymiary' },
+  { id: 'dim-mode', label: 'Wymiar zewnętrzny / wewnętrzny', keywords: 'wymiar zewnetrzny wewnetrzny', section: 'dimensions', sectionLabel: 'Wymiary' },
+  { id: 'size', label: 'Szerokość, głębokość, wysokość', keywords: 'szerokosc glebokosc wysokosc srednica', section: 'dimensions', sectionLabel: 'Wymiary' },
+  { id: 'walls', label: 'Grubość ścianek, dna i zaokrąglenie', keywords: 'scianki dno zaokraglenie narozniki', section: 'dimensions', sectionLabel: 'Wymiary', requiresAdvanced: true },
+  { id: 'scoop', label: 'Wycięcie uchwytowe (koszyk) i górna krawędź', keywords: 'wyciecie koszyk krawedz pogrubiona', section: 'dimensions', sectionLabel: 'Wymiary' },
+  { id: 'split5', label: 'Rozdziel na 5 części (T-slot / jaskółczy ogon)', keywords: '5 czesci podziel plasko t-slot jaskolczy', section: 'dimensions', sectionLabel: 'Wymiary' },
+  { id: 'lid-type', label: 'Typ pokrywki (rant, nakładana, wsuwana, gwint, zawias)', keywords: 'pokrywka rant nakladana wsuwana jaskolczy gwint zawias', section: 'lid', sectionLabel: 'Pokrywka' },
+  { id: 'lid-clearance', label: 'Grubość pokrywki i luz pasowania', keywords: 'grubosc luz pasowanie prog kolnierz', section: 'lid', sectionLabel: 'Pokrywka', requiresAdvanced: true },
+  { id: 'lid-detent', label: 'Zapadka zatrzaskowa / przedni zatrzask', keywords: 'zapadka zatrzask blokada', section: 'lid', sectionLabel: 'Pokrywka' },
+  { id: 'lid-handle', label: 'Kreator uchwytu na pokrywce (10 kształtów)', keywords: 'uchwyt galka palak luk stozek wglebienie', section: 'lid', sectionLabel: 'Pokrywka' },
+  { id: 'dividers', label: 'Organizer z przegrodami (kolumny, rzędy, edytor 2D)', keywords: 'przegrody organizer kolumny rzedy komory', section: 'dividers', sectionLabel: 'Przegrody' },
+  { id: 'pattern-type', label: 'Wzory na ścianach (plaster miodu, plecionka, serca...)', keywords: 'wzory plaster miodu plecionka serca gwiazdki trojkaty paski radelkowanie', section: 'patterns', sectionLabel: 'Wzory' },
+  { id: 'pattern-mode', label: 'Tryb wzoru (na wylot, wypukły, wyżłobiony, wkładka 3MF)', keywords: 'wylot wypukly wyzlobiony wkladka grawer', section: 'patterns', sectionLabel: 'Wzory' },
+  { id: 'pattern-count', label: 'Ręczna ilość elementów wzoru i przesuwanie', keywords: 'ilosc reczna przesun wyśrodkuj', section: 'patterns', sectionLabel: 'Wzory' },
+  { id: 'pattern-margins', label: 'Marginesy wzoru (lewy/prawy, góra/dół)', keywords: 'margines marginesy polacz obrotu zeberka', section: 'patterns', sectionLabel: 'Wzory', requiresAdvanced: true },
+  { id: 'text-engrave', label: 'Grawerowanie napisów, 10 czcionek i ikony/emoji', keywords: 'napis napisy tekst czcionka emoji ikony grawer', section: 'text', sectionLabel: 'Napisy' },
+  { id: 'text-align', label: 'Wyrównanie napisu (lewo/prawo/góra/dół/środek)', keywords: 'wyrownanie napisu przesuniecie', section: 'text', sectionLabel: 'Napisy' },
+  { id: 'skadis', label: 'Zaczepy IKEA Skadis (wsuwane / zintegrowane)', keywords: 'skadis ikea zaczepy haczyki tablica raster', section: 'skadis', sectionLabel: 'Skadis' },
+  { id: 'colors', label: 'Kolory części (korpus, dno, pokrywka, przegrody, wzór)', keywords: 'kolor kolory 3mf filament', section: 'colors', sectionLabel: 'Kolory' },
+  { id: 'dual-shell', label: 'Inny kolor wewnątrz (dwukolorowa wkładka)', keywords: 'wewnatrz wkladka dwukolorowa oslonka', section: 'colors', sectionLabel: 'Kolory' },
+  { id: 'stripe', label: 'Pasek koloru na wysokości Z', keywords: 'pasek wysokosc z', section: 'colors', sectionLabel: 'Kolory', requiresAdvanced: true },
+];
+
+interface FeatureSearchProps {
+  onSelectFeature: (section: SectionId, requiresAdvanced?: boolean) => void;
+}
+
+export const FeatureSearch: React.FC<FeatureSearchProps> = ({ onSelectFeature }) => {
+  const [query, setQuery] = useState('');
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return SEARCH_ENTRIES.filter(
+      (e) =>
+        e.label.toLowerCase().includes(q) ||
+        e.keywords.includes(q) ||
+        e.sectionLabel.toLowerCase().includes(q)
+    ).slice(0, 6);
+  }, [query]);
+
+  return (
+    <div className="feature-search">
+      <div className="feature-search-box">
+        <Search size={13} className="feature-search-icon" />
+        <input
+          type="search"
+          className="feature-search-input"
+          placeholder="Szukaj funkcji (np. gwint, skadis, napis)…"
+          aria-label="Szukaj funkcji"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {query && (
+          <button
+            type="button"
+            className="feature-search-clear"
+            aria-label="Wyczyść wyszukiwanie"
+            onClick={() => setQuery('')}
+          >
+            <X size={13} />
+          </button>
+        )}
+      </div>
+
+      {results.length > 0 && (
+        <div className="feature-search-results" role="listbox" aria-label="Wyniki wyszukiwania">
+          {results.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="option"
+              aria-selected={false}
+              className="feature-search-item"
+              onClick={() => {
+                onSelectFeature(item.section, item.requiresAdvanced);
+                setQuery('');
+              }}
+            >
+              <span className="feature-search-item-label">{item.label}</span>
+              <span className="feature-search-item-sec">{item.sectionLabel}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
