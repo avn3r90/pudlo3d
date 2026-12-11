@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.13] - 2026-12-11
+### Dodano
+- Nowy typ pokrywki: **Jaskółczy ogon (`sliding_dovetail`)** — wsuwana pokrywka ze skośnymi krawędziami 45° licująca idealnie na równo z górą pudełka (drukuje się w 100% bez podpór).
+
 ## [0.0.12] - 2026-12-11
 ### Dodano
 - Dwa tryby układu wzorów: **Wypełnij ściankę** (domyślny) oraz **Ręczna ilość** (wybór liczby elementów w poziomie i pionie z automatycznym wyśrodkowaniem i dopasowaniem do ścianki oraz suwakami przesuwania *lewo/prawo* i *góra/dół*).

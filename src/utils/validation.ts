@@ -131,6 +131,11 @@ export function computeDimensions(params: BoxParams): ComputedDimensions {
     lidOuterWidth = round2(Math.max(0, innerWidth + 2 * (grooveDepth - params.lidClearance)));
     lidOuterDepth = round2(Math.max(0, innerDepth + grooveDepth + wall - params.lidClearance));
     lidOuterHeight = round2(params.lidThickness);
+  } else if (params.lidType === 'sliding_dovetail') {
+    const doveDepth = Math.min(params.lidThickness * 0.85, wall * 0.55);
+    lidOuterWidth = round2(Math.max(0, innerWidth + 2 * (doveDepth - params.lidClearance)));
+    lidOuterDepth = round2(Math.max(0, innerDepth + doveDepth * 0.6 + wall - params.lidClearance));
+    lidOuterHeight = round2(params.lidThickness);
   }
 
   return {
@@ -252,7 +257,7 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
     }
   }
 
-  if (params.lidType === 'sliding') {
+  if (params.lidType === 'sliding' || params.lidType === 'sliding_dovetail') {
     if (params.shape === 'round') {
       errors.push('Pokrywka wsuwana jest dostępna tylko dla pudełek prostokątnych.');
     }

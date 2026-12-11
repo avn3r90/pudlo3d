@@ -62,6 +62,7 @@ const LID_OPTIONS: { value: LidType; label: string }[] = [
   { value: 'inset', label: 'Na rancie' },
   { value: 'overfit', label: 'Nakładana' },
   { value: 'sliding', label: 'Wsuwana' },
+  { value: 'sliding_dovetail', label: 'Jaskółczy ogon' },
 ];
 
 const HANDLE_SHAPES: { value: LidHandleShape; label: string }[] = [
@@ -431,7 +432,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onChange({
                   ...params,
                   shape: 'round',
-                  lidType: params.lidType === 'sliding' ? 'inset' : params.lidType,
+                  lidType:
+                    params.lidType === 'sliding' || params.lidType === 'sliding_dovetail'
+                      ? 'inset'
+                      : params.lidType,
                   skadis: { ...params.skadis, enabled: false },
                 })
               }
@@ -526,9 +530,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="section-card">
           <h2 className="section-title">Pokrywka</h2>
 
-          <div className="segmented-4">
+          <div className="segmented-3">
             {LID_OPTIONS.map((opt) => {
-              const disabled = opt.value === 'sliding' && params.shape === 'round';
+              const disabled =
+                (opt.value === 'sliding' || opt.value === 'sliding_dovetail') &&
+                params.shape === 'round';
               return (
                 <button
                   key={opt.value}

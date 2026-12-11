@@ -1,7 +1,7 @@
 export type BoxShape = 'rect' | 'round';
 export type DimensionMode = 'outer' | 'inner';
 export type BedSize = 'none' | '180' | '220' | '256';
-export type LidType = 'none' | 'inset' | 'overfit' | 'sliding';
+export type LidType = 'none' | 'inset' | 'overfit' | 'sliding' | 'sliding_dovetail';
 export type ViewMode = 'assembled' | 'exploded' | 'print';
 
 export type PatternType =

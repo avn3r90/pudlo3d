@@ -1,4 +1,4 @@
-import Module, { type ManifoldToplevel, type CrossSection, type Manifold } from 'manifold-3d';
+import Module, { type ManifoldToplevel, type CrossSection, type Manifold, type Vec2 } from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type {
   BoxParams,
@@ -157,7 +157,20 @@ function positionLidManifold(
     return moved;
   }
 
-  // sliding
+  // sliding / sliding_dovetail
+  if (lidType === 'sliding_dovetail') {
+    const doveDepth = Math.min(lidThickness * 0.85, wallThickness * 0.55);
+    const zLidBottom = dimensions.outerHeight - lidThickness;
+    const lidD = innerDepth + doveDepth * 0.6 + wallThickness - lidClearance;
+    if (viewMode === 'assembled') {
+      return lid.translate([0, (lidD - outerDepth) / 2, zLidBottom]);
+    }
+    if (viewMode === 'exploded') {
+      return lid.translate([0, (lidD - outerDepth) / 2 - outerDepth * 0.65, zLidBottom]);
+    }
+    return lid.translate([outerWidth / 2 + lidOuterWidth / 2 + 15, 0, 0]);
+  }
+
   const topLip = 1.6;
   const grooveDepth = wallThickness * 0.5;
   const zLidBottom = dimensions.outerHeight - topLip - lidThickness;
@@ -198,7 +211,9 @@ function buildGeometry(
   } = params;
 
   const effectiveRadius =
-    lidType === 'sliding' ? Math.min(cornerRadius, wallThickness * 1.5) : cornerRadius;
+    lidType === 'sliding' || lidType === 'sliding_dovetail'
+      ? Math.min(cornerRadius, wallThickness * 1.5)
+      : cornerRadius;
 
   const outerSection = createBaseCrossSection(api, outerWidth, outerDepth, effectiveRadius, shape);
   const innerSection = outerSection.offset(-wallThickness, 'Round', 2, 32).simplify(1e-4);
@@ -289,6 +304,73 @@ function buildGeometry(
     frontCutRaw.delete();
     frontCut.delete();
     cutCombined.delete();
+  } else if (lidType === 'sliding_dovetail') {
+    // Wewnętrzny próg podtrzymujący pokrywkę ze skosem 45° (bez podpór) + skośne prowadnice jaskółczy ogon
+    const doveDepth = Math.min(lidThickness * 0.85, wallThickness * 0.55);
+    const zLidBottom = outerHeight - lidThickness;
+    const lipW = Math.min(1.4, Math.max(0.8, innerWidth * 0.08));
+    const lipShelfH = 1.2;
+    const zShelfBottom = zLidBottom - lipShelfH;
+
+    const wallOverlapSec = innerSection.offset(0.15, 'Round', 2, 16).simplify(1e-4);
+    const lipInnerSec = innerSection.offset(-lipW, 'Round', 2, 32).simplify(1e-4);
+    const lipRingSec = wallOverlapSec.subtract(lipInnerSec);
+
+    const shelfRaw = lipRingSec.extrude(lipShelfH);
+    const shelf = shelfRaw.translate([0, 0, zShelfBottom]);
+    const withShelf = boxManifold.add(shelf);
+    boxManifold.delete();
+    boxManifold = withShelf;
+
+    shelfRaw.delete();
+    shelf.delete();
+    lipRingSec.delete();
+    lipInnerSec.delete();
+
+    const steps = 3;
+    const stepW = lipW / steps;
+    const stepH = lipW / steps;
+    for (let s = 1; s < steps; s++) {
+      const w = lipW - s * stepW;
+      const zStart = zShelfBottom - s * stepH;
+      const stepInner = innerSection.offset(-w, 'Round', 2, 32).simplify(1e-4);
+      const stepRing = wallOverlapSec.subtract(stepInner);
+      const stepRaw = stepRing.extrude(stepH + 0.05);
+      const stepSolid = stepRaw.translate([0, 0, zStart]);
+      const merged = boxManifold.add(stepSolid);
+      boxManifold.delete();
+      boxManifold = merged;
+
+      stepInner.delete();
+      stepRing.delete();
+      stepRaw.delete();
+      stepSolid.delete();
+    }
+    wallOverlapSec.delete();
+
+    // Wycięcie jaskółczego ogona w lewej i prawej ściance oraz otwarcie przedniej ścianki (-Y)
+    const botHW = innerWidth / 2 + doveDepth;
+    const topHW = innerWidth / 2;
+    const dovePts: Vec2[] = [
+      [-botHW, zLidBottom - 0.1],
+      [botHW, zLidBottom - 0.1],
+      [topHW, outerHeight + 0.5],
+      [-topHW, outerHeight + 0.5],
+    ];
+    const doveSec = new CrossSection([dovePts]);
+    const doveLen = innerDepth + doveDepth * 0.6 + wallThickness + 1;
+    const doveRaw = doveSec.extrude(doveLen);
+    doveSec.delete();
+    // Obrót z XY -> XZ (extrude po -Y)
+    const doveRot = doveRaw.rotate([90, 0, 0]);
+    doveRaw.delete();
+    const doveMoved = doveRot.translate([0, -outerDepth / 2 + doveLen - 1, 0]);
+    doveRot.delete();
+
+    const nextBox = boxManifold.subtract(doveMoved);
+    boxManifold.delete();
+    doveMoved.delete();
+    boxManifold = nextBox;
   }
 
   const skadisAnchors = computeSkadisAnchors(params, dimensions);
@@ -328,6 +410,8 @@ function buildGeometry(
       topReserved = lidThickness + Math.min(1.6, Math.max(0.8, lidLipWidth)) + lidLipWidth;
     } else if (lidType === 'sliding') {
       topReserved = 1.6 + lidThickness + lidClearance;
+    } else if (lidType === 'sliding_dovetail') {
+      topReserved = lidThickness + 2.6;
     } else if (lidType === 'overfit') {
       topReserved = lidSkirtHeight;
     }
@@ -585,6 +669,8 @@ function buildGeometry(
       dividerTopZ = outerHeight - lidThickness - Math.min(1.6, Math.max(0.8, lidLipWidth)) - 0.4;
     } else if (lidType === 'sliding') {
       dividerTopZ = outerHeight - 1.6 - lidThickness - lidClearance - 0.4;
+    } else if (lidType === 'sliding_dovetail') {
+      dividerTopZ = outerHeight - lidThickness - 2.8;
     }
 
     const dividerHeight = Math.max(2, dividerTopZ - bottomThickness);
@@ -716,6 +802,23 @@ function buildGeometry(
       const lidD = innerDepth + grooveDepth + wallThickness - lidClearance;
       lidBaseSec = CrossSection.square([lidW, lidD], true);
       lidManifold = lidBaseSec.extrude(lidThickness);
+    } else if (lidType === 'sliding_dovetail') {
+      const doveDepth = Math.min(lidThickness * 0.85, wallThickness * 0.55);
+      const botHW = innerWidth / 2 + doveDepth - lidClearance;
+      const topHW = Math.max(2, innerWidth / 2 - lidClearance);
+      const lidD = innerDepth + doveDepth * 0.6 + wallThickness - lidClearance;
+      const dovePts: Vec2[] = [
+        [-botHW, 0],
+        [botHW, 0],
+        [topHW, lidThickness],
+        [-topHW, lidThickness],
+      ];
+      const lidProf = new CrossSection([dovePts]);
+      const rawLid = lidProf.extrude(lidD).translate([0, 0, -lidD / 2]);
+      lidProf.delete();
+      lidManifold = rawLid.rotate([90, 0, 0]);
+      rawLid.delete();
+      lidBaseSec = CrossSection.square([topHW * 2, lidD], true);
     }
 
     if (lidManifold && lidBaseSec && params.patternType !== 'none' && params.patternFaces.lid) {
