@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import pkg from '../package.json';
-import type { BedSize, BoxParams, MeshPartData, WorkerResponse } from './types/cad';
+import type { BedSize, BoxParams, MeshPartData, ViewMode, WorkerResponse } from './types/cad';
 import { DEFAULT_BOX_PARAMS, validateBoxParams } from './utils/validation';
 import { buildBinaryStlBlob, triggerFileDownload } from './utils/exportStl';
 import { build3mfBlob } from './utils/export3mf';
@@ -9,6 +9,7 @@ import { Viewport3D } from './components/Viewport3D';
 
 export const App: React.FC = () => {
   const [params, setParams] = useState<BoxParams>(DEFAULT_BOX_PARAMS);
+  const [viewMode, setViewMode] = useState<ViewMode>('assembled');
   const [bedSize, setBedSize] = useState<BedSize>('256');
   const [parts, setParts] = useState<MeshPartData[]>([]);
   const [totalVolumeMm3, setTotalVolumeMm3] = useState(0);
@@ -17,7 +18,8 @@ export const App: React.FC = () => {
   const [workerError, setWorkerError] = useState<string | undefined>(undefined);
 
   const workerRef = useRef<Worker | null>(null);
-  const requestIdRef = useRef(0);
+  const previewReqIdRef = useRef(0);
+  const exportReqIdRef = useRef(0);
 
   const validation = useMemo(() => validateBoxParams(params), [params]);
 
@@ -27,10 +29,27 @@ export const App: React.FC = () => {
     });
     workerRef.current = worker;
 
-    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+    worker.onmessage = async (event: MessageEvent<WorkerResponse>) => {
       const msg = event.data;
-      if (msg.requestId !== requestIdRef.current) {
-        return; // Ignoruj nieaktualne wyniki
+
+      if (msg.purpose === 'export-stl' || msg.purpose === 'export-3mf') {
+        if (msg.requestId !== exportReqIdRef.current || msg.error || msg.parts.length === 0) {
+          return;
+        }
+        const d = msg.dimensions;
+        const baseName = `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}`;
+        if (msg.purpose === 'export-stl') {
+          const blob = buildBinaryStlBlob(msg.parts);
+          triggerFileDownload(blob, `${baseName}.stl`);
+        } else {
+          const blob = await build3mfBlob(msg.parts);
+          triggerFileDownload(blob, `${baseName}.3mf`);
+        }
+        return;
+      }
+
+      if (msg.requestId !== previewReqIdRef.current) {
+        return;
       }
       setIsBuilding(false);
       setBuildTimeMs(msg.buildTimeMs);
@@ -69,25 +88,50 @@ export const App: React.FC = () => {
 
     setIsBuilding(true);
     const timer = window.setTimeout(() => {
-      const nextId = ++requestIdRef.current;
-      worker.postMessage({ requestId: nextId, params });
+      const nextId = ++previewReqIdRef.current;
+      worker.postMessage({
+        requestId: nextId,
+        params,
+        viewMode,
+        purpose: 'preview',
+      });
     }, 80);
 
     return () => window.clearTimeout(timer);
-  }, [params, validation.valid]);
+  }, [params, viewMode, validation.valid]);
 
   const handleExportStl = () => {
     if (parts.length === 0) return;
-    const blob = buildBinaryStlBlob(parts);
-    const d = validation.dimensions;
-    triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.stl`);
+    if (viewMode === 'print' || params.lidType === 'none') {
+      const blob = buildBinaryStlBlob(parts);
+      const d = validation.dimensions;
+      triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.stl`);
+      return;
+    }
+    const nextId = ++exportReqIdRef.current;
+    workerRef.current?.postMessage({
+      requestId: nextId,
+      params,
+      viewMode: 'print',
+      purpose: 'export-stl',
+    });
   };
 
   const handleExport3mf = async () => {
     if (parts.length === 0) return;
-    const blob = await build3mfBlob(parts);
-    const d = validation.dimensions;
-    triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.3mf`);
+    if (viewMode === 'print' || params.lidType === 'none') {
+      const blob = await build3mfBlob(parts);
+      const d = validation.dimensions;
+      triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.3mf`);
+      return;
+    }
+    const nextId = ++exportReqIdRef.current;
+    workerRef.current?.postMessage({
+      requestId: nextId,
+      params,
+      viewMode: 'print',
+      purpose: 'export-3mf',
+    });
   };
 
   const canExport = validation.valid && !isBuilding && parts.length > 0 && !workerError;
@@ -106,6 +150,9 @@ export const App: React.FC = () => {
       <Viewport3D
         parts={parts}
         dimensions={validation.dimensions}
+        hasLid={params.lidType !== 'none'}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
         totalVolumeMm3={totalVolumeMm3}
         buildTimeMs={buildTimeMs}
         isBuilding={isBuilding}

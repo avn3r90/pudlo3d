@@ -1,14 +1,36 @@
 import type { BoxParams, ComputedDimensions, ValidationResult } from '../types/cad';
 
+export function makeEvenSplits(count: number): number[] {
+  if (count <= 1) return [];
+  const splits: number[] = [];
+  for (let i = 1; i < count; i++) {
+    splits.push(Math.round((i / count) * 1000) / 1000);
+  }
+  return splits;
+}
+
 export const DEFAULT_BOX_PARAMS: BoxParams = {
   shape: 'rect',
   dimensionMode: 'outer',
-  width: 100,
-  depth: 80,
+  width: 120,
+  depth: 90,
   height: 50,
   wallThickness: 2.0,
   bottomThickness: 2.0,
   cornerRadius: 6.0,
+
+  lidType: 'inset',
+  lidThickness: 2.0,
+  lidClearance: 0.2,
+  lidSkirtHeight: 10.0,
+  lidLipWidth: 1.6,
+
+  dividersEnabled: false,
+  dividerCols: 2,
+  dividerRows: 2,
+  dividerThickness: 1.2,
+  colSplits: makeEvenSplits(2),
+  rowSplits: makeEvenSplits(2),
 };
 
 function round2(value: number): number {
@@ -23,24 +45,42 @@ export function computeDimensions(params: BoxParams): ComputedDimensions {
   const wall = params.wallThickness;
   const bottom = params.bottomThickness;
 
-  if (params.dimensionMode === 'outer') {
-    return {
-      outerWidth: round2(w),
-      outerDepth: round2(d),
-      outerHeight: round2(h),
-      innerWidth: round2(w - 2 * wall),
-      innerDepth: round2(d - 2 * wall),
-      innerHeight: round2(h - bottom),
-    };
+  const outerWidth = round2(params.dimensionMode === 'outer' ? w : w + 2 * wall);
+  const outerDepth = round2(params.dimensionMode === 'outer' ? d : d + 2 * wall);
+  const outerHeight = round2(params.dimensionMode === 'outer' ? h : h + bottom);
+  const innerWidth = round2(params.dimensionMode === 'outer' ? w - 2 * wall : w);
+  const innerDepth = round2(params.dimensionMode === 'outer' ? d - 2 * wall : d);
+  const innerHeight = round2(params.dimensionMode === 'outer' ? h - bottom : h);
+
+  let lidOuterWidth = 0;
+  let lidOuterDepth = 0;
+  let lidOuterHeight = 0;
+
+  if (params.lidType === 'inset') {
+    lidOuterWidth = round2(Math.max(0, innerWidth - 2 * params.lidClearance));
+    lidOuterDepth = round2(Math.max(0, innerDepth - 2 * params.lidClearance));
+    lidOuterHeight = round2(params.lidThickness);
+  } else if (params.lidType === 'overfit') {
+    lidOuterWidth = round2(outerWidth + 2 * params.lidClearance + 2 * wall);
+    lidOuterDepth = round2(outerDepth + 2 * params.lidClearance + 2 * wall);
+    lidOuterHeight = round2(params.lidThickness + params.lidSkirtHeight);
+  } else if (params.lidType === 'sliding') {
+    const grooveDepth = wall * 0.5;
+    lidOuterWidth = round2(Math.max(0, innerWidth + 2 * (grooveDepth - params.lidClearance)));
+    lidOuterDepth = round2(Math.max(0, innerDepth + grooveDepth + wall - params.lidClearance));
+    lidOuterHeight = round2(params.lidThickness);
   }
 
   return {
-    outerWidth: round2(w + 2 * wall),
-    outerDepth: round2(d + 2 * wall),
-    outerHeight: round2(h + bottom),
-    innerWidth: round2(w),
-    innerDepth: round2(d),
-    innerHeight: round2(h),
+    outerWidth,
+    outerDepth,
+    outerHeight,
+    innerWidth,
+    innerDepth,
+    innerHeight,
+    lidOuterWidth,
+    lidOuterDepth,
+    lidOuterHeight,
   };
 }
 
@@ -65,14 +105,14 @@ export function validateBoxParams(params: BoxParams): ValidationResult {
     errors.push('Grubość dna musi wynosić co najmniej 0,4 mm.');
   }
 
-  if (dimensions.innerWidth < 2 || dimensions.innerDepth < 2) {
+  if (dimensions.innerWidth < 4 || dimensions.innerDepth < 4) {
     errors.push(
-      'Ściany są zbyt grube względem rozmiaru pudełka — wnętrze musi mieć co najmniej 2 mm szerokości i głębokości.'
+      'Ściany są zbyt grube względem rozmiaru pudełka — wnętrze musi mieć co najmniej 4 mm szerokości i głębokości.'
     );
   }
 
-  if (dimensions.innerHeight < 1) {
-    errors.push('Dno jest zbyt grube względem wysokości — wnętrze musi mieć co najmniej 1 mm wysokości.');
+  if (dimensions.innerHeight < 2) {
+    errors.push('Dno jest zbyt grube względem wysokości — wnętrze musi mieć co najmniej 2 mm wysokości.');
   }
 
   if (params.shape === 'rect') {
@@ -85,6 +125,82 @@ export function validateBoxParams(params: BoxParams): ValidationResult {
           Math.max(0, maxRadius)
         )} mm dla obecnych wymiarów.`
       );
+    }
+  }
+
+  // Walidacja pokrywek
+  if (params.lidType !== 'none') {
+    if (!Number.isFinite(params.lidThickness) || params.lidThickness < 0.8) {
+      errors.push('Grubość pokrywki musi wynosić co najmniej 0,8 mm.');
+    }
+    if (!Number.isFinite(params.lidClearance) || params.lidClearance < 0 || params.lidClearance > 1.5) {
+      errors.push('Luz pasowania pokrywki powinien mieścić się w zakresie 0–1,5 mm.');
+    }
+  }
+
+  if (params.lidType === 'inset') {
+    if (dimensions.innerHeight < params.lidThickness + params.lidLipWidth + 2) {
+      errors.push(
+        'Pudełko jest za niskie dla pokrywki na rancie (zwiększ wysokość lub zmniejsz grubość pokrywki).'
+      );
+    }
+    if (
+      dimensions.innerWidth < 2 * params.lidLipWidth + 6 ||
+      dimensions.innerDepth < 2 * params.lidLipWidth + 6
+    ) {
+      errors.push('Rant pokrywki jest zbyt szeroki względem wnętrza pudełka.');
+    }
+  }
+
+  if (params.lidType === 'overfit') {
+    if (params.lidSkirtHeight < 3 || params.lidSkirtHeight > dimensions.outerHeight - 1) {
+      errors.push(
+        `Wysokość kołnierza pokrywki musi wynosić od 3 mm do ${round2(
+          Math.max(3, dimensions.outerHeight - 1)
+        )} mm.`
+      );
+    }
+  }
+
+  if (params.lidType === 'sliding') {
+    if (params.shape === 'round') {
+      errors.push('Pokrywka wsuwana jest dostępna tylko dla pudełek prostokątnych.');
+    }
+    if (params.wallThickness < 1.6) {
+      errors.push('Pokrywka wsuwana wymaga grubości ścian co najmniej 1,6 mm (na wycięcie prowadnicy).');
+    }
+    if (dimensions.innerHeight < params.lidThickness + params.lidClearance + 4) {
+      errors.push('Pudełko jest za niskie dla prowadnic pokrywki wsuwanej.');
+    }
+    if (params.cornerRadius > params.wallThickness * 1.5) {
+      warnings.push(
+        'Przy pokrywce wsuwanej duże zaokrąglenie narożników zwiększa ryzyko odsłonięcia prowadnicy.'
+      );
+    }
+  }
+
+  // Walidacja przegród
+  if (params.dividersEnabled) {
+    if (params.dividerThickness < 0.4) {
+      errors.push('Grubość przegród musi wynosić co najmniej 0,4 mm.');
+    }
+
+    const colEdges = [0, ...params.colSplits, 1];
+    for (let i = 0; i < colEdges.length - 1; i++) {
+      const cellW = (colEdges[i + 1] - colEdges[i]) * dimensions.innerWidth - params.dividerThickness;
+      if (cellW < 3) {
+        errors.push('Jedna z kolumn organizera ma szerokość poniżej 3 mm — przesuń przegrody lub zmniejsz ich liczbę.');
+        break;
+      }
+    }
+
+    const rowEdges = [0, ...params.rowSplits, 1];
+    for (let i = 0; i < rowEdges.length - 1; i++) {
+      const cellD = (rowEdges[i + 1] - rowEdges[i]) * dimensions.innerDepth - params.dividerThickness;
+      if (cellD < 3) {
+        errors.push('Jeden z rzędów organizera ma głębokość poniżej 3 mm — przesuń przegrody lub zmniejsz ich liczbę.');
+        break;
+      }
     }
   }
 

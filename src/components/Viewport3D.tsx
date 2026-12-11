@@ -1,11 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { BedSize, ComputedDimensions, MeshPartData } from '../types/cad';
+import type { BedSize, ComputedDimensions, MeshPartData, ViewMode } from '../types/cad';
 
 interface Viewport3DProps {
   parts: MeshPartData[];
   dimensions: ComputedDimensions;
+  hasLid: boolean;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
   totalVolumeMm3: number;
   buildTimeMs: number;
   isBuilding: boolean;
@@ -17,6 +20,9 @@ interface Viewport3DProps {
 export const Viewport3D: React.FC<Viewport3DProps> = ({
   parts,
   dimensions,
+  hasLid,
+  viewMode,
+  onViewModeChange,
   totalVolumeMm3,
   buildTimeMs,
   isBuilding,
@@ -44,7 +50,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       3000
     );
     camera.up.set(0, 0, 1);
-    camera.position.set(160, -170, 130);
+    camera.position.set(170, -180, 140);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -58,7 +64,6 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     controls.target.set(0, 0, 25);
     controls.update();
 
-    // Oświetlenie CAD (wysoka czytelność krawędzi i ścianek)
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
     scene.add(ambientLight);
 
@@ -107,7 +112,6 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     };
   }, []);
 
-  // Aktualizacja siatki stołu drukarki
   useEffect(() => {
     const bedGroup = bedGroupRef.current;
     if (!bedGroup) return;
@@ -132,12 +136,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       bedSize === 'none' ? 0x334155 : 0x3b82f6,
       0x1e293b
     );
-    // GridHelper domyślnie leży na XZ — obracamy na XY (Z=0)
     grid.rotation.x = Math.PI / 2;
     bedGroup.add(grid);
   }, [bedSize]);
 
-  // Aktualizacja geometrii modelu 3D
   useEffect(() => {
     const modelGroup = modelGroupRef.current;
     const scene = sceneRef.current;
@@ -188,8 +190,12 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   }, [parts]);
 
   const bedNum = bedSize === 'none' ? Infinity : Number(bedSize);
-  const fitsBed =
-    dimensions.outerWidth <= bedNum && dimensions.outerDepth <= bedNum;
+  const printFootprintW =
+    hasLid && viewMode === 'print'
+      ? dimensions.outerWidth + dimensions.lidOuterWidth + 15
+      : dimensions.outerWidth;
+  const printFootprintD = Math.max(dimensions.outerDepth, dimensions.lidOuterDepth);
+  const fitsBed = printFootprintW <= bedNum && printFootprintD <= bedNum;
 
   const volumeCm3 = totalVolumeMm3 / 1000;
   const estGramsPla = volumeCm3 * 1.24;
@@ -201,7 +207,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       <div className="hud-top-left">
         <div className="hud-card">
           <div className="hud-dims">
-            <span className="label">Gabaryt zewn.:</span>
+            <span className="label">Gabaryt pudełka:</span>
             <span className="val">
               {dimensions.outerWidth} × {dimensions.outerDepth} × {dimensions.outerHeight} mm
             </span>
@@ -209,6 +215,14 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
             <span className="val">
               {dimensions.innerWidth} × {dimensions.innerDepth} × {dimensions.innerHeight} mm
             </span>
+            {hasLid && (
+              <>
+                <span className="label">Pokrywka:</span>
+                <span className="val">
+                  {dimensions.lidOuterWidth} × {dimensions.lidOuterDepth} × {dimensions.lidOuterHeight} mm
+                </span>
+              </>
+            )}
             <span className="label">Objętość / PLA:</span>
             <span className="val">
               {volumeCm3.toFixed(1)} cm³ (~{estGramsPla.toFixed(0)} g)
@@ -230,6 +244,32 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       </div>
 
       <div className="hud-top-right">
+        {hasLid && (
+          <div className="view-mode-pills">
+            <button
+              type="button"
+              className={viewMode === 'assembled' ? 'active' : ''}
+              onClick={() => onViewModeChange('assembled')}
+            >
+              Złożone
+            </button>
+            <button
+              type="button"
+              className={viewMode === 'exploded' ? 'active' : ''}
+              onClick={() => onViewModeChange('exploded')}
+            >
+              Rozłożone
+            </button>
+            <button
+              type="button"
+              className={viewMode === 'print' ? 'active' : ''}
+              onClick={() => onViewModeChange('print')}
+            >
+              Do druku
+            </button>
+          </div>
+        )}
+
         <div className="hud-card status-pill">
           <span className={`status-dot ${isBuilding ? 'busy' : ''}`} />
           <span>{isBuilding ? 'Liczenie geometrii…' : `Gotowe (${buildTimeMs} ms)`}</span>
@@ -249,7 +289,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       </div>
 
       <div className="hud-bottom-left">
-        Obrót: lewy przycisk myszy • Przesuwanie: prawy przycisk • Przybliżenie: rolka
+        Obrót: lewy przycisk myszy • Przesuwanie: prawy przycisk • Przybliżenie: rolka • Eksport zawsze w pozycji do druku
       </div>
     </div>
   );

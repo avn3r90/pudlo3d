@@ -1,6 +1,8 @@
 import React from 'react';
-import { AlertTriangle, Box, Download, FileBox } from 'lucide-react';
-import type { BoxParams, ValidationResult } from '../types/cad';
+import { AlertTriangle, Box, Download, FileBox, Layers } from 'lucide-react';
+import type { BoxParams, LidType, ValidationResult } from '../types/cad';
+import { makeEvenSplits } from '../utils/validation';
+import { DividerEditor2D } from './DividerEditor2D';
 import { NumberSlider } from './NumberSlider';
 
 interface SidebarProps {
@@ -13,6 +15,13 @@ interface SidebarProps {
   onExport3mf: () => void;
 }
 
+const LID_OPTIONS: { value: LidType; label: string }[] = [
+  { value: 'none', label: 'Brak' },
+  { value: 'inset', label: 'Na rancie' },
+  { value: 'overfit', label: 'Nakładana' },
+  { value: 'sliding', label: 'Wsuwana' },
+];
+
 export const Sidebar: React.FC<SidebarProps> = ({
   version,
   params,
@@ -24,6 +33,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const update = <K extends keyof BoxParams>(key: K, value: BoxParams[K]) => {
     onChange({ ...params, [key]: value });
+  };
+
+  const handleColsChange = (cols: number) => {
+    const clamped = Math.max(1, Math.min(8, Math.round(cols)));
+    onChange({
+      ...params,
+      dividerCols: clamped,
+      colSplits: makeEvenSplits(clamped),
+    });
+  };
+
+  const handleRowsChange = (rows: number) => {
+    const clamped = Math.max(1, Math.min(8, Math.round(rows)));
+    onChange({
+      ...params,
+      dividerRows: clamped,
+      rowSplits: makeEvenSplits(clamped),
+    });
   };
 
   return (
@@ -51,7 +78,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               className={params.shape === 'round' ? 'active' : ''}
-              onClick={() => update('shape', 'round')}
+              onClick={() =>
+                onChange({
+                  ...params,
+                  shape: 'round',
+                  lidType: params.lidType === 'sliding' ? 'inset' : params.lidType,
+                })
+              }
             >
               Okrągłe
             </button>
@@ -142,6 +175,147 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
+        <div className="section-card">
+          <h2 className="section-title">Pokrywka</h2>
+
+          <div className="segmented-4">
+            {LID_OPTIONS.map((opt) => {
+              const disabled = opt.value === 'sliding' && params.shape === 'round';
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  disabled={disabled}
+                  className={params.lidType === opt.value ? 'active' : ''}
+                  onClick={() => update('lidType', opt.value)}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {params.lidType !== 'none' && (
+            <>
+              <NumberSlider
+                label="Grubość pokrywki"
+                value={params.lidThickness}
+                min={1.0}
+                max={6.0}
+                step={0.2}
+                hint={
+                  params.lidType === 'inset'
+                    ? 'Wewnętrzny próg automatycznie dopasuje się, aby góra była na równo.'
+                    : undefined
+                }
+                onChange={(v) => update('lidThickness', v)}
+              />
+
+              <NumberSlider
+                label="Luz pasowania"
+                value={params.lidClearance}
+                min={0.05}
+                max={0.8}
+                step={0.05}
+                hint="0,2 mm – standardowe pasowanie; 0,15 mm – ciasne; 0,3 mm – luźne."
+                onChange={(v) => update('lidClearance', v)}
+              />
+
+              {params.lidType === 'inset' && (
+                <NumberSlider
+                  label="Szerokość wewnętrznego progu"
+                  value={params.lidLipWidth}
+                  min={0.8}
+                  max={5.0}
+                  step={0.2}
+                  hint="Próg ma pod spodem skos 45° — drukuje się bez podpór."
+                  onChange={(v) => update('lidLipWidth', v)}
+                />
+              )}
+
+              {params.lidType === 'overfit' && (
+                <NumberSlider
+                  label="Wysokość kołnierza"
+                  value={params.lidSkirtHeight}
+                  min={4}
+                  max={40}
+                  step={1}
+                  onChange={(v) => update('lidSkirtHeight', v)}
+                />
+              )}
+            </>
+          )}
+        </div>
+
+        <div className="section-card">
+          <div className="section-toggle-row">
+            <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Layers size={14} /> Organizer z przegrodami
+            </h2>
+            <label className="switch-label">
+              <input
+                type="checkbox"
+                checked={params.dividersEnabled}
+                onChange={(e) => update('dividersEnabled', e.target.checked)}
+              />
+              <span>{params.dividersEnabled ? 'Włączone' : 'Wyłączone'}</span>
+            </label>
+          </div>
+
+          {params.dividersEnabled && (
+            <>
+              <NumberSlider
+                label="Liczba kolumn"
+                value={params.dividerCols}
+                min={1}
+                max={8}
+                step={1}
+                unit="szt."
+                onChange={handleColsChange}
+              />
+
+              <NumberSlider
+                label="Liczba rzędów"
+                value={params.dividerRows}
+                min={1}
+                max={8}
+                step={1}
+                unit="szt."
+                onChange={handleRowsChange}
+              />
+
+              <NumberSlider
+                label="Grubość przegród"
+                value={params.dividerThickness}
+                min={0.8}
+                max={5.0}
+                step={0.2}
+                onChange={(v) => update('dividerThickness', v)}
+              />
+
+              {(params.dividerCols > 1 || params.dividerRows > 1) && (
+                <DividerEditor2D
+                  innerWidth={validation.dimensions.innerWidth}
+                  innerDepth={validation.dimensions.innerDepth}
+                  dividerThickness={params.dividerThickness}
+                  colSplits={params.colSplits}
+                  rowSplits={params.rowSplits}
+                  onChangeSplits={(colSplits, rowSplits) =>
+                    onChange({ ...params, colSplits, rowSplits })
+                  }
+                  onResetEven={() =>
+                    onChange({
+                      ...params,
+                      colSplits: makeEvenSplits(params.dividerCols),
+                      rowSplits: makeEvenSplits(params.dividerRows),
+                    })
+                  }
+                />
+              )}
+            </>
+          )}
+        </div>
+
         {validation.errors.map((err, i) => (
           <div key={`err-${i}`} className="alert alert-error">
             <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -163,6 +337,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="btn btn-secondary"
           disabled={!canExport}
           onClick={onExportStl}
+          title="Eksport w pozycji gotowej do druku"
         >
           <Download size={16} />
           Eksport STL
@@ -172,6 +347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="btn btn-primary"
           disabled={!canExport}
           onClick={onExport3mf}
+          title="Eksport w pozycji gotowej do druku"
         >
           <FileBox size={16} />
           Eksport 3MF
