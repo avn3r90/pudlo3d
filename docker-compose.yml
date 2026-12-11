@@ -5,5 +5,5 @@ services:
       dockerfile: Dockerfile
     container_name: pudlo3d
     ports:
-      - "8080:80"
+      - "55334:80"
     restart: unless-stopped
