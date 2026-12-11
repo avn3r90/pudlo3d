@@ -227,6 +227,13 @@ export function buildPattern2D(
     dx = effectiveCellSize + patternRibWidth;
     dy = effectiveCellSize + patternRibWidth;
     staggerX = true;
+  } else if (patternType === 'basket_mesh') {
+    // Drobna plecionka koszykowa (naprzemienne pionowe kapsułki)
+    const slotH = effectiveCellSize * 2.1;
+    baseShape = makeCapsuleSlot(api, effectiveCellSize, slotH);
+    dx = effectiveCellSize + patternRibWidth;
+    dy = slotH + patternRibWidth;
+    staggerX = true;
   } else {
     baseShape = makeHeart(api, effectiveCellSize);
     dx = effectiveCellSize + patternRibWidth;
@@ -255,10 +262,13 @@ export function buildPattern2D(
       }
     }
   } else {
-    const maxCols = singleCol ? 0 : Math.ceil(halfSpan / dx) + 1;
-    const maxRows = singleRow ? 0 : Math.ceil(halfSpan / dy) + 1;
+    const useFastBounds = Math.abs(patternRotation) < 0.01;
+    const spanX = useFastBounds ? regionWidth / 2 + dx : halfSpan;
+    const spanY = useFastBounds ? regionHeight / 2 + dy : halfSpan;
+    const maxCols = singleCol ? 0 : Math.ceil(spanX / dx) + 1;
+    const maxRows = singleRow ? 0 : Math.ceil(spanY / dy) + 1;
 
-    const maxTotalCells = 900;
+    const maxTotalCells = 2800;
     let count = 0;
 
     for (let row = -maxRows; row <= maxRows && count < maxTotalCells; row++) {

@@ -27,6 +27,7 @@ import type {
   PatternFaces,
   PatternMode,
   PatternType,
+  ScoopFaces,
   SkadisSettings,
   ValidationResult,
 } from '../types/cad';
@@ -95,6 +96,7 @@ const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
   { value: 'octagons', label: 'Ośmiokąty' },
   { value: 'hearts', label: 'Serca' },
   { value: 'knurl', label: 'Radełkowanie' },
+  { value: 'basket_mesh', label: 'Drobna plecionka' },
 ];
 
 const PATTERN_MODE_OPTIONS: { value: PatternMode; label: string }[] = [
@@ -530,6 +532,75 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
               )}
             </>
+          )}
+
+          {params.shape === 'rect' && (
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 4, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="section-toggle-row">
+                <span className="param-label">Wycięcie uchwytowe (koszyk)</span>
+                <label className="switch-label">
+                  <input
+                    type="checkbox"
+                    checked={params.scoopEnabled}
+                    onChange={(e) => update('scoopEnabled', e.target.checked)}
+                  />
+                  <span>{params.scoopEnabled ? 'Tak' : 'Nie'}</span>
+                </label>
+              </div>
+
+              {params.scoopEnabled && (
+                <>
+                  <div className="segmented-3">
+                    {(
+                      [
+                        { value: 'front', label: 'Przód' },
+                        { value: 'front_back', label: 'Przód i Tył' },
+                        { value: 'left_right', label: 'Boki' },
+                      ] as { value: ScoopFaces; label: string }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={params.scoopFaces === opt.value ? 'active' : ''}
+                        onClick={() => update('scoopFaces', opt.value)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  <NumberSlider
+                    label="Szerokość wycięcia"
+                    value={params.scoopWidth}
+                    min={16}
+                    max={180}
+                    step={2}
+                    onChange={(v) => update('scoopWidth', v)}
+                  />
+                  <NumberSlider
+                    label="Głębokość wycięcia"
+                    value={params.scoopDepth}
+                    min={6}
+                    max={60}
+                    step={1}
+                    onChange={(v) => update('scoopDepth', v)}
+                  />
+                </>
+              )}
+
+              {params.lidType === 'none' && (
+                <div className="section-toggle-row">
+                  <span className="param-label">Pogrubiona górna krawędź</span>
+                  <label className="switch-label">
+                    <input
+                      type="checkbox"
+                      checked={params.topRimEnabled}
+                      onChange={(e) => update('topRimEnabled', e.target.checked)}
+                    />
+                    <span>{params.topRimEnabled ? 'Tak' : 'Nie'}</span>
+                  </label>
+                </div>
+              )}
+            </div>
           )}
         </div>
         )}

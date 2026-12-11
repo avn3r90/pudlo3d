@@ -19,7 +19,8 @@ export type PatternType =
   | 'plus'
   | 'octagons'
   | 'hearts'
-  | 'knurl';
+  | 'knurl'
+  | 'basket_mesh';
 export type PatternMode = 'through' | 'emboss' | 'deboss';
 export type PatternLayoutMode = 'fill' | 'count';
 
@@ -81,6 +82,8 @@ export interface SkadisSettings {
   disabledSlots: string[];
 }
 
+export type ScoopFaces = 'front' | 'front_back' | 'left_right';
+
 export interface BoxParams {
   shape: BoxShape;
   dimensionMode: DimensionMode;
@@ -134,6 +137,13 @@ export interface BoxParams {
 
   // Etap 5: Zaczepy IKEA Skadis
   skadis: SkadisSettings;
+
+  // Wycięcie uchwytowe i wzmocniona górna krawędź (styl koszykowy)
+  scoopEnabled: boolean;
+  scoopFaces: ScoopFaces;
+  scoopWidth: number;
+  scoopDepth: number;
+  topRimEnabled: boolean;
 }
 
 export interface ComputedDimensions {

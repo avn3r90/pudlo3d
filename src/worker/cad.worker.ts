@@ -376,6 +376,83 @@ function buildGeometry(
 
   const skadisAnchors = computeSkadisAnchors(params, dimensions);
 
+  // Pogrubiona górna krawędź koszyka (rant wzmacniający ze skosem 45° od spodu)
+  if (params.topRimEnabled && lidType === 'none') {
+    const rimOut = 1.0;
+    const rimH = 3.2;
+    const rimOuterSec = outerSection.offset(rimOut, 'Round', 2, 24).simplify(1e-4);
+    const rimInnerSec = innerSection.offset(0.1, 'Round', 2, 24).simplify(1e-4);
+    const rimRing = rimOuterSec.subtract(rimInnerSec);
+    const rimRaw = rimRing.extrude(rimH);
+    const rim = rimRaw.translate([0, 0, outerHeight - rimH]);
+    const withRim = boxManifold.add(rim);
+    boxManifold.delete();
+    boxManifold = withRim;
+    rimOuterSec.delete();
+    rimInnerSec.delete();
+    rimRing.delete();
+    rimRaw.delete();
+    rim.delete();
+
+    // Skos 45° pod pogrubioną krawędzią (druk bez podpór)
+    const bevelSec = outerSection.offset(0.5, 'Round', 2, 24).simplify(1e-4);
+    const bevelRing = bevelSec.subtract(innerSection);
+    const bevelRaw = bevelRing.extrude(0.6);
+    const bevel = bevelRaw.translate([0, 0, outerHeight - rimH - 0.55]);
+    const withBevel = boxManifold.add(bevel);
+    boxManifold.delete();
+    boxManifold = withBevel;
+    bevelSec.delete();
+    bevelRing.delete();
+    bevelRaw.delete();
+    bevel.delete();
+  }
+
+  // Wycięcie uchwytowe w górnej krawędzi ścianek (styl koszykowy)
+  if (params.scoopEnabled && shape === 'rect') {
+    const sw = Math.min(params.scoopWidth, (params.scoopFaces === 'left_right' ? outerDepth : outerWidth) - 16);
+    const sd = Math.max(4, params.scoopDepth);
+    if (sw >= 12) {
+      const r = Math.min(sw * 0.28, sd * 0.55);
+      const rect = CrossSection.square([Math.max(1, sw - 2 * r), Math.max(1, sd * 2 - 2 * r)], true);
+      const roundedScoop = rect.offset(r, 'Round', 2, 24).simplify(1e-4);
+      rect.delete();
+
+      const cutLen = (params.scoopFaces === 'left_right' ? outerWidth : outerDepth) + 6;
+      const scoopRaw = roundedScoop.extrude(cutLen).translate([0, 0, -cutLen / 2]);
+      roundedScoop.delete();
+      const scoopRot = scoopRaw.rotate([90, 0, 0]);
+      scoopRaw.delete();
+
+      let scoopCut: Manifold;
+      if (params.scoopFaces === 'left_right') {
+        const rotLR = scoopRot.rotate([0, 0, 90]);
+        scoopRot.delete();
+        scoopCut = rotLR.translate([0, 0, outerHeight]);
+        rotLR.delete();
+      } else if (params.scoopFaces === 'front') {
+        const clipFront = Manifold.cube([sw + 10, outerDepth / 2 + 4, sd + 10], true).translate([
+          0,
+          -outerDepth / 4 - 2,
+          outerHeight,
+        ]);
+        const moved = scoopRot.translate([0, 0, outerHeight]);
+        scoopCut = moved.intersect(clipFront);
+        scoopRot.delete();
+        clipFront.delete();
+        moved.delete();
+      } else {
+        scoopCut = scoopRot.translate([0, 0, outerHeight]);
+        scoopRot.delete();
+      }
+
+      const nextBox = boxManifold.subtract(scoopCut);
+      boxManifold.delete();
+      scoopCut.delete();
+      boxManifold = nextBox;
+    }
+  }
+
   // Wzory na ścianach korpusu i dnie + opcjonalne rozdzielenie koloru wzoru
   const patternColorParts: Manifold[] = [];
   const separatePatternColor =
@@ -452,6 +529,16 @@ function buildGeometry(
             patternRibWidth,
             vCenter
           );
+        }
+
+        if (params.scoopEnabled && params.scoopFaces !== 'left_right') {
+          const sw = Math.min(params.scoopWidth, outerWidth - 16) + 2 * patternEdgeMargin;
+          const sd = params.scoopDepth + params.patternTopMargin;
+          const scoopMask = CrossSection.square([sw, sd * 2], true).translate([0, outerHeight]);
+          const masked = safeFBBase.subtract(scoopMask);
+          scoopMask.delete();
+          safeFBBase.delete();
+          safeFBBase = masked;
         }
 
         const applyFBPattern = (pat2d: CrossSection, isFront: boolean) => {
@@ -535,6 +622,16 @@ function buildGeometry(
             patternRibWidth,
             vCenter
           );
+        }
+
+        if (params.scoopEnabled && params.scoopFaces === 'left_right') {
+          const sw = Math.min(params.scoopWidth, outerDepth - 16) + 2 * patternEdgeMargin;
+          const sd = params.scoopDepth + params.patternTopMargin;
+          const scoopMask = CrossSection.square([sw, sd * 2], true).translate([0, outerHeight]);
+          const masked = safeLR.subtract(scoopMask);
+          scoopMask.delete();
+          safeLR.delete();
+          safeLR = masked;
         }
 
         const patLR = buildPattern2D(api, safeLR, lrW, safeH, [lrCenterU, vCenter], params);

@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.15] - 2026-12-11
+### Dodano
+- **Wycięcie uchwytowe w górnej krawędzi (styl koszykowy):** zaokrąglone obniżenie krawędzi na przedniej ścianie, przodzie i tyle lub na bokach, z automatycznym zachowaniem pełnej ramki wzoru wokół wycięcia.
+- **Pogrubiona górna krawędź koszyka** (ze skosem 45° od spodu pod druk bez podpór).
+- Nowy wzór **Drobna plecionka (`basket_mesh`)** oraz optymalizacja silnika wzorów (limit zwiększony do 2800 oczek) pozwalająca generować bardzo drobne siatki (`1,5–3 mm`) na całych dużych ściankach i pokrywkach.
+
 ## [0.0.14] - 2026-12-11
 ### Dodano
 - **Zakręcana pokrywka z gwintem (`screw`)** dla pudełek okrągłych ([screwBuilder.ts](src/worker/screwBuilder.ts)): 4-zwojowy gładki gwint śrubowy z szybkim zamykaniem (~1/2 obrotu), regulowanym luzem, ryflowanym chwytem zakrętki oraz szyjką ze skosem 45° bez podpór, licującą na równo z korpusem.

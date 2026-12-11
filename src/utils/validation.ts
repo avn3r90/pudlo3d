@@ -93,6 +93,12 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     rows: 1,
     disabledSlots: [],
   },
+
+  scoopEnabled: false,
+  scoopFaces: 'front_back',
+  scoopWidth: 44,
+  scoopDepth: 16,
+  topRimEnabled: false,
 };
 
 function round2(value: number): number {
@@ -420,6 +426,15 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
       warnings.push(
         'Zintegrowane haki Skadis mają poziome ramię w dół — mogą wymagać podpór pod hakami. Tryb "Wsuwane (bez podpór)" drukuje klipsy płasko na boku.'
       );
+    }
+  }
+
+  if (params.scoopEnabled) {
+    if (params.shape === 'round') {
+      errors.push('Wycięcie uchwytowe w górnej krawędzi jest dostępne dla pudełek prostokątnych.');
+    }
+    if (params.scoopDepth > dimensions.innerHeight - 4) {
+      errors.push('Głębokość wycięcia uchwytowego jest za duża względem wysokości pudełka.');
     }
   }
 
