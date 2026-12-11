@@ -618,7 +618,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         key={opt.value}
                         type="button"
                         className={params.lidHandle.shape === opt.value ? 'active' : ''}
-                        onClick={() => updateHandle('shape', opt.value)}
+                        onClick={() => {
+                          const nextHeight =
+                            opt.value === 'recess'
+                              ? Math.min(
+                                  params.lidHandle.height,
+                                  Math.max(0.6, Math.round((params.lidThickness - 0.8) * 10) / 10)
+                                )
+                              : params.lidHandle.shape === 'recess' && params.lidHandle.height < 4
+                                ? 12
+                                : params.lidHandle.height;
+                          onChange({
+                            ...params,
+                            lidHandle: {
+                              ...params.lidHandle,
+                              shape: opt.value,
+                              height: nextHeight,
+                            },
+                          });
+                        }}
                       >
                         {opt.label}
                       </button>

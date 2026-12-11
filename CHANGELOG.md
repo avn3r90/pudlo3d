@@ -7,6 +7,7 @@ Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 - Dwa tryby układu wzorów: **Wypełnij ściankę** (domyślny) oraz **Ręczna ilość** (wybór liczby elementów w poziomie i pionie z automatycznym wyśrodkowaniem i dopasowaniem do ścianki oraz suwakami przesuwania *lewo/prawo* i *góra/dół*).
 ### Poprawiono
 - Naprawiono kolejność wierzchołków (CCW) w generatorze wzoru **Serca**, dzięki czemu serca generują się poprawnie na ściankach, dnie i pokrywce.
+- Automatyczne dopasowanie głębokości przy wyborze uchwytu **Wgłębienie (płasko)** oraz zachowanie podglądu ostatniego poprawnego modelu przy błędach walidacji (bez znikania bryły).
 
 ## [0.0.11] - 2026-12-11
 ### Dodano

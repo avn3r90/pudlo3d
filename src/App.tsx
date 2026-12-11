@@ -95,8 +95,6 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (!validation.valid) {
-      setParts([]);
-      setTotalVolumeMm3(0);
       setIsBuilding(false);
       return;
     }
