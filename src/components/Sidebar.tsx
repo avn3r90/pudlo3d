@@ -62,8 +62,12 @@ const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
   { value: 'honeycomb', label: 'Plaster miodu' },
   { value: 'squares', label: 'Kwadraty' },
   { value: 'diamonds', label: 'Romby' },
-  { value: 'circles', label: 'Koła' },
+  { value: 'circles', label: 'Koła (plaster)' },
+  { value: 'dots', label: 'Proste oczka' },
   { value: 'slots', label: 'Szczeliny' },
+  { value: 'stripes', label: 'Paski' },
+  { value: 'triangles', label: 'Trójkąty' },
+  { value: 'stars', label: 'Gwiazdki' },
 ];
 
 const PATTERN_MODE_OPTIONS: { value: PatternMode; label: string }[] = [

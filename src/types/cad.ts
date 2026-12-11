@@ -4,7 +4,17 @@ export type BedSize = 'none' | '180' | '220' | '256';
 export type LidType = 'none' | 'inset' | 'overfit' | 'sliding';
 export type ViewMode = 'assembled' | 'exploded' | 'print';
 
-export type PatternType = 'none' | 'honeycomb' | 'squares' | 'diamonds' | 'circles' | 'slots';
+export type PatternType =
+  | 'none'
+  | 'honeycomb'
+  | 'squares'
+  | 'diamonds'
+  | 'circles'
+  | 'dots'
+  | 'slots'
+  | 'stripes'
+  | 'triangles'
+  | 'stars';
 export type PatternMode = 'through' | 'emboss' | 'deboss';
 
 export interface PatternFaces {

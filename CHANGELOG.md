@@ -1,0 +1,48 @@
+# Changelog
+
+Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
+
+## [0.0.8] - 2026-12-11
+### Dodano
+- Utworzono plik `CHANGELOG.md` z historią zmian od początku projektu.
+- Nowe wzory na ścianach, dnie i pokrywce: **Proste oczka**, **Paski** (z możliwością obrotu pod dowolnym kątem), **Trójkąty** oraz **Gwiazdki**.
+
+## [0.0.7] - 2026-12-11
+### Dodano
+- Automatyczne wyliczanie centralnej siatki zaczepów IKEA Skadis (kolumny i rzędy dopasowane do szerokości i wysokości pudełka).
+- Interaktywny rzut 2D tylnej ścianki na płasko ([SkadisEditor2D.tsx](src/components/SkadisEditor2D.tsx)) z możliwością klikalnego usuwania i przywracania pojedynczych haczyków (np. mocowanie „ze skosa”).
+
+## [0.0.6] - 2026-12-11
+### Dodano
+- Własne presety użytkownika zapisywane trwale w `localStorage` przeglądarki (tworzenie z nazwą, wybór z listy *Twoje presety*, usuwanie).
+- Limit wymiarów pudełka do wybranego rozmiaru stołu drukarki (suwaki i walidacja).
+### Poprawiono
+- Czytelność wnętrza bryły w podglądzie 3D: dodano krawędzie CAD (`EdgesGeometry`), wielopunktowe oświetlenie wnętrza (`HemisphereLight`) oraz przełącznik **Prześwit**.
+
+## [0.0.5] - 2026-12-11
+### Dodano
+- Zaczepy IKEA Skadis (tryb wsuwany bez podpór z gniazdami jaskółczy ogon oraz tryb zintegrowany, raster 40 mm, automatyczne maskowanie wzorów na tylnej ściance).
+- Gotowe presety startowe oraz zapis/odczyt konfiguracji w formacie JSON.
+- Przełącznik **Tryb prosty / Zaawansowany** w panelu bocznym.
+
+## [0.0.4] - 2026-12-11
+### Dodano
+- Osobne kolory dla korpusu, dna, pokrywki, przegród, wzoru wypukłego/wklęsłego oraz opcjonalnego paska koloru na wybranej wysokości Z.
+- Rozcinanie brył bez nakładania się w `manifold-3d` (`intersect` / `subtract`).
+- Pełny wielokolorowy eksport 3MF z metadanymi `Metadata/model_settings.config` i `Metadata/project_settings.config` dla OrcaSlicer i ElegooSlicer.
+- Eksport paczki ZIP z osobnymi plikami STL dla każdego koloru we wspólnym układzie współrzędnych.
+
+## [0.0.3] - 2026-12-11
+### Dodano
+- Generator wzorów 2D (`CrossSection` w `manifold-3d`): plaster miodu (wierzchołkiem do góry), kwadraty, romby, koła, pionowe szczeliny.
+- Tryby wzorów: na wylot, wypukły, wklęsły; osobny wybór ścianek, dna i pokrywki; automatyczne strefy ochronne wokół rantu i przegród.
+
+## [0.0.2] - 2026-12-11
+### Dodano
+- 3 typy pokrywek: na wewnętrznym rancie (ze skosem 45° bez podpór), nakładana i wsuwana.
+- Tryby widoku: *Złożone / Rozłożone / Do druku* (eksport zawsze w pozycji gotowej do druku).
+- Organizer z przegrodami oraz interaktywny edytor 2D przegród z góry.
+
+## [0.0.1] - 2026-12-11
+### Dodano
+- Pierwsza wersja aplikacji **pudlo3d**: pudełka prostokątne i okrągłe, tryb wymiaru zewnętrzny/wewnętrzny, walidacja parametrów, Web Worker z `manifold-3d`, podgląd Three.js (domyślny stół 256×256 mm Elegoo Centauri Carbon 2), eksport STL i bazowy 3MF, `Dockerfile` i `docker-compose.yml` (port `55334`).
