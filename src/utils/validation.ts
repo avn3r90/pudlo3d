@@ -14,7 +14,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   dimensionMode: 'outer',
   width: 120,
   depth: 90,
-  height: 50,
+  height: 55,
   wallThickness: 2.0,
   bottomThickness: 2.0,
   cornerRadius: 6.0,
@@ -31,6 +31,24 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   dividerThickness: 1.2,
   colSplits: makeEvenSplits(2),
   rowSplits: makeEvenSplits(2),
+
+  patternType: 'none',
+  patternMode: 'through',
+  patternCellSize: 9.0,
+  patternRibWidth: 2.2,
+  patternRotation: 0,
+  patternDepth: 0.8,
+  patternEdgeMargin: 6.0,
+  patternBottomMargin: 6.0,
+  patternTopMargin: 6.0,
+  patternFaces: {
+    front: true,
+    back: true,
+    left: true,
+    right: true,
+    bottom: false,
+    lid: false,
+  },
 };
 
 function round2(value: number): number {
@@ -189,7 +207,9 @@ export function validateBoxParams(params: BoxParams): ValidationResult {
     for (let i = 0; i < colEdges.length - 1; i++) {
       const cellW = (colEdges[i + 1] - colEdges[i]) * dimensions.innerWidth - params.dividerThickness;
       if (cellW < 3) {
-        errors.push('Jedna z kolumn organizera ma szerokość poniżej 3 mm — przesuń przegrody lub zmniejsz ich liczbę.');
+        errors.push(
+          'Jedna z kolumn organizera ma szerokość poniżej 3 mm — przesuń przegrody lub zmniejsz ich liczbę.'
+        );
         break;
       }
     }
@@ -198,9 +218,73 @@ export function validateBoxParams(params: BoxParams): ValidationResult {
     for (let i = 0; i < rowEdges.length - 1; i++) {
       const cellD = (rowEdges[i + 1] - rowEdges[i]) * dimensions.innerDepth - params.dividerThickness;
       if (cellD < 3) {
-        errors.push('Jeden z rzędów organizera ma głębokość poniżej 3 mm — przesuń przegrody lub zmniejsz ich liczbę.');
+        errors.push(
+          'Jeden z rzędów organizera ma głębokość poniżej 3 mm — przesuń przegrody lub zmniejsz ich liczbę.'
+        );
         break;
       }
+    }
+  }
+
+  // Walidacja wzorów na ścianach
+  if (params.patternType !== 'none') {
+    if (params.patternCellSize < 3) {
+      errors.push('Rozmiar oczka wzoru musi wynosić co najmniej 3 mm.');
+    }
+    if (params.patternRibWidth < 0.8) {
+      errors.push('Grubość żeberek wzoru musi wynosić co najmniej 0,8 mm (min. 2 ścieżki dyszy).');
+    }
+    if (params.patternMode !== 'through') {
+      if (params.patternDepth < 0.2) {
+        errors.push('Głębokość reliefu musi wynosić co najmniej 0,2 mm.');
+      }
+      if (params.patternMode === 'deboss') {
+        const minTargetWall = Math.min(
+          params.patternFaces.front ||
+            params.patternFaces.back ||
+            params.patternFaces.left ||
+            params.patternFaces.right
+            ? params.wallThickness
+            : 99,
+          params.patternFaces.bottom ? params.bottomThickness : 99,
+          params.patternFaces.lid && params.lidType !== 'none' ? params.lidThickness : 99
+        );
+        if (params.patternDepth > minTargetWall - 0.6) {
+          errors.push(
+            `Głębokość wklęsłego wzoru (${params.patternDepth} mm) jest za duża — musi zostać co najmniej 0,6 mm ścianki.`
+          );
+        }
+      }
+    }
+
+    const hasSideFace =
+      params.patternFaces.front ||
+      params.patternFaces.back ||
+      params.patternFaces.left ||
+      params.patternFaces.right;
+
+    if (params.shape === 'round' && hasSideFace) {
+      warnings.push(
+        'Wzory na ścianach bocznych są obsługiwane dla pudełek prostokątnych (dla okrągłych działają na dnie i pokrywce).'
+      );
+    }
+
+    if (
+      params.patternMode === 'through' &&
+      hasSideFace &&
+      (params.patternType === 'squares' || params.patternType === 'circles') &&
+      params.patternCellSize > 10 &&
+      Math.abs(params.patternRotation % 90) < 15
+    ) {
+      warnings.push(
+        'Duże poziome krawędzie (kwadraty/koła > 10 mm) na ściankach mogą wymagać krótkich mostków przy druku bez podpór. Plaster miodu lub romby drukują się najczyściej.'
+      );
+    }
+
+    if (params.patternMode === 'emboss' && params.patternFaces.lid && params.lidType === 'overfit') {
+      warnings.push(
+        'Wypukły wzór na pokrywce nakładanej będzie skierowany do stołu w pozycji do druku — lepiej użyć wzoru wklęsłego lub na wylot.'
+      );
     }
   }
 

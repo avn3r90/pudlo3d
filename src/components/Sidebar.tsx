@@ -1,6 +1,13 @@
 import React from 'react';
-import { AlertTriangle, Box, Download, FileBox, Layers } from 'lucide-react';
-import type { BoxParams, LidType, ValidationResult } from '../types/cad';
+import { AlertTriangle, Box, Download, FileBox, Grid3X3, Layers } from 'lucide-react';
+import type {
+  BoxParams,
+  LidType,
+  PatternFaces,
+  PatternMode,
+  PatternType,
+  ValidationResult,
+} from '../types/cad';
 import { makeEvenSplits } from '../utils/validation';
 import { DividerEditor2D } from './DividerEditor2D';
 import { NumberSlider } from './NumberSlider';
@@ -20,6 +27,30 @@ const LID_OPTIONS: { value: LidType; label: string }[] = [
   { value: 'inset', label: 'Na rancie' },
   { value: 'overfit', label: 'Nakładana' },
   { value: 'sliding', label: 'Wsuwana' },
+];
+
+const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
+  { value: 'none', label: 'Brak' },
+  { value: 'honeycomb', label: 'Plaster miodu' },
+  { value: 'squares', label: 'Kwadraty' },
+  { value: 'diamonds', label: 'Romby' },
+  { value: 'circles', label: 'Koła' },
+  { value: 'slots', label: 'Szczeliny' },
+];
+
+const PATTERN_MODE_OPTIONS: { value: PatternMode; label: string }[] = [
+  { value: 'through', label: 'Na wylot' },
+  { value: 'emboss', label: 'Wypukły' },
+  { value: 'deboss', label: 'Wklęsły' },
+];
+
+const FACE_LABELS: { key: keyof PatternFaces; label: string }[] = [
+  { key: 'front', label: 'Przód' },
+  { key: 'back', label: 'Tył' },
+  { key: 'left', label: 'Lewa' },
+  { key: 'right', label: 'Prawa' },
+  { key: 'bottom', label: 'Dno' },
+  { key: 'lid', label: 'Pokrywka' },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -50,6 +81,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ...params,
       dividerRows: clamped,
       rowSplits: makeEvenSplits(clamped),
+    });
+  };
+
+  const toggleFace = (face: keyof PatternFaces) => {
+    onChange({
+      ...params,
+      patternFaces: {
+        ...params.patternFaces,
+        [face]: !params.patternFaces[face],
+      },
     });
   };
 
@@ -312,6 +353,134 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }
                 />
               )}
+            </>
+          )}
+        </div>
+
+        <div className="section-card">
+          <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Grid3X3 size={14} /> Wzory na ścianach
+          </h2>
+
+          <div className="segmented-3">
+            {PATTERN_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                className={params.patternType === opt.value ? 'active' : ''}
+                onClick={() => update('patternType', opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {params.patternType !== 'none' && (
+            <>
+              <div className="segmented-3">
+                {PATTERN_MODE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={params.patternMode === opt.value ? 'active' : ''}
+                    onClick={() => update('patternMode', opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="face-grid">
+                {FACE_LABELS.map((f) => {
+                  const disabled =
+                    (f.key === 'lid' && params.lidType === 'none') ||
+                    (params.shape === 'round' &&
+                      (f.key === 'front' || f.key === 'back' || f.key === 'left' || f.key === 'right'));
+                  const active = params.patternFaces[f.key] && !disabled;
+                  return (
+                    <button
+                      key={f.key}
+                      type="button"
+                      disabled={disabled}
+                      className={`face-chip ${active ? 'active' : ''}`}
+                      onClick={() => toggleFace(f.key)}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <NumberSlider
+                label="Rozmiar oczka"
+                value={params.patternCellSize}
+                min={3}
+                max={30}
+                step={0.5}
+                hint={
+                  params.patternType === 'honeycomb'
+                    ? 'Domyślnie wierzchołkiem do góry — druk bez podpór.'
+                    : undefined
+                }
+                onChange={(v) => update('patternCellSize', v)}
+              />
+
+              <NumberSlider
+                label="Grubość żeberek"
+                value={params.patternRibWidth}
+                min={0.8}
+                max={10}
+                step={0.2}
+                onChange={(v) => update('patternRibWidth', v)}
+              />
+
+              <NumberSlider
+                label="Kąt obrotu"
+                value={params.patternRotation}
+                min={-90}
+                max={90}
+                step={5}
+                unit="°"
+                onChange={(v) => update('patternRotation', v)}
+              />
+
+              {params.patternMode !== 'through' && (
+                <NumberSlider
+                  label="Głębokość reliefu"
+                  value={params.patternDepth}
+                  min={0.2}
+                  max={4.0}
+                  step={0.2}
+                  onChange={(v) => update('patternDepth', v)}
+                />
+              )}
+
+              <NumberSlider
+                label="Margines od krawędzi"
+                value={params.patternEdgeMargin}
+                min={1}
+                max={30}
+                step={1}
+                onChange={(v) => update('patternEdgeMargin', v)}
+              />
+
+              <NumberSlider
+                label="Margines od dna"
+                value={params.patternBottomMargin}
+                min={1}
+                max={30}
+                step={1}
+                onChange={(v) => update('patternBottomMargin', v)}
+              />
+
+              <NumberSlider
+                label="Margines od góry"
+                value={params.patternTopMargin}
+                min={1}
+                max={30}
+                step={1}
+                onChange={(v) => update('patternTopMargin', v)}
+              />
             </>
           )}
         </div>

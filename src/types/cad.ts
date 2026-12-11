@@ -4,6 +4,18 @@ export type BedSize = 'none' | '180' | '220' | '256';
 export type LidType = 'none' | 'inset' | 'overfit' | 'sliding';
 export type ViewMode = 'assembled' | 'exploded' | 'print';
 
+export type PatternType = 'none' | 'honeycomb' | 'squares' | 'diamonds' | 'circles' | 'slots';
+export type PatternMode = 'through' | 'emboss' | 'deboss';
+
+export interface PatternFaces {
+  front: boolean;
+  back: boolean;
+  left: boolean;
+  right: boolean;
+  bottom: boolean;
+  lid: boolean;
+}
+
 export interface BoxParams {
   shape: BoxShape;
   dimensionMode: DimensionMode;
@@ -28,6 +40,18 @@ export interface BoxParams {
   dividerThickness: number;
   colSplits: number[];
   rowSplits: number[];
+
+  // Etap 3: Wzory na ścianach
+  patternType: PatternType;
+  patternMode: PatternMode;
+  patternCellSize: number;
+  patternRibWidth: number;
+  patternRotation: number;
+  patternDepth: number;
+  patternEdgeMargin: number;
+  patternBottomMargin: number;
+  patternTopMargin: number;
+  patternFaces: PatternFaces;
 }
 
 export interface ComputedDimensions {
