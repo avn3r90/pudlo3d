@@ -62,11 +62,12 @@ function readSceneTokens() {
 
 function getPartGroupKey(partName: string, viewMode: ViewMode): string {
   if (viewMode !== 'print') {
-    if (partName === 'Pokrywka') return 'Pokrywka';
+    if (partName === 'Pokrywka' || partName === 'Wzór pokrywki') return 'Pokrywka';
     if (partName === 'Zaczepy Skadis') return 'Zaczepy Skadis';
     return 'Korpus';
   }
   if (partName === 'Dno' || partName === 'Pasek' || partName === 'Wzór') return 'Korpus';
+  if (partName === 'Wzór pokrywki') return 'Pokrywka';
   if (partName === 'Przegrody') return 'Wkładka wewnętrzna';
   return partName;
 }

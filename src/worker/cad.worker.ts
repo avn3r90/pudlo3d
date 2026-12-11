@@ -1796,10 +1796,6 @@ function buildGeometry(
     }
   }
 
-  if (lidPatternManifold) {
-    patternColorParts.push(lidPatternManifold);
-  }
-
   // Etap F: Wkładka wycięta pod obrys przedmiotu (Shadowfoam / Kaizen Insert)
   let insertTrayManifold: Manifold | null = null;
   if (
@@ -1934,6 +1930,7 @@ function buildGeometry(
   }
 
   pushPart('Pokrywka', colors.lid, lidManifold);
+  pushPart('Wzór pokrywki', colors.pattern, lidPatternManifold);
   pushPart('Zaczepy Skadis', colors.body, skadisParts.clipsPart);
   pushPart('Wkładka pod przedmiot', colors.innerShellColor, insertTrayManifold);
 

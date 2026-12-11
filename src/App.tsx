@@ -25,6 +25,7 @@ import { Viewport3D } from './components/Viewport3D';
 
 function getExportGroupKey(partName: string): string {
   if (partName === 'Dno' || partName === 'Pasek' || partName === 'Wzór') return 'Korpus';
+  if (partName === 'Wzór pokrywki') return 'Pokrywka';
   if (partName === 'Przegrody') return 'Wkładka wewnętrzna';
   return partName;
 }

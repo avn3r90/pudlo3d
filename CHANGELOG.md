@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.41] - 2026-12-11
+### Poprawiono
+- **Eksport 3MF (`export3mf.ts`)**: elementy takie jak **Pudełko**, **Pokrywka**, **Wkładka**, **Obudowa szufladek**, **Zaczepy Skadis** oraz poszczególne ścianki (w trybie 5 części) są teraz eksportowane jako **osobne obiekty** w `<build>`, dzięki czemu w OrcaSlicer / ElegooSlicer od razu da się je niezależnie przesuwać i układać na stole bez ręcznego rozdzielania.
+- Wielokolorowe detale należące do jednego obiektu (np. żółty uchwyt / kod QR na fioletowej pokrywce lub wzór na pudełku) pozostają zgrupowane jako pod-części swojego obiektu.
+
 ## [0.0.40] - 2026-12-11
 ### Zmieniono
 - Domyślny kolor dna w `DEFAULT_BOX_PARAMS` ustawiono tak samo jak korpusu (`#2563EB`), dzięki czemu dno jest domyślnie zintegrowane w jednej bryle z pudełkiem (wkładka wewnętrzna pozostaje cyan `#06B6D4`, a pokrywka osobną częścią `#7C3AED`).

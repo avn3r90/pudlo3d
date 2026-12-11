@@ -59,11 +59,28 @@ function buildPartObjectXml(
   return lines.join('\n');
 }
 
+function get3mfObjectGroup(partName: string): string {
+  if (
+    partName === 'Korpus' ||
+    partName === 'Dno' ||
+    partName === 'Pasek' ||
+    partName === 'Przegrody' ||
+    partName === 'Wzór'
+  ) {
+    return 'Pudełko';
+  }
+  if (partName === 'Pokrywka' || partName === 'Wzór pokrywki') {
+    return 'Pokrywka';
+  }
+  return partName;
+}
+
 /**
  * Buduje wielokolorowe archiwum 3MF zgodne z OrcaSlicer i ElegooSlicer:
- * - Wszystkie części w jednym obiekcie złożonym (wspólny układ współrzędnych)
- * - Unikalne kolory zmapowane na numery filamentów (extruder 1..N)
- * - Metadane Metadata/model_settings.config oraz Metadata/project_settings.config
+ * - Każdy logiczny element (Pudełko, Pokrywka, Wkładka, Szufladki, Zaczepy, ścianki 5-częściowe)
+ *   jest osobnym obiektem w <build>, dzięki czemu nie trzeba ich ręcznie rozdzielać w slicerze.
+ * - Kolorowe części w obrębie jednego obiektu (np. Pudełko + Wzór, Pokrywka + Uchwyt/QR)
+ *   są połączone jako pod-części jednego obiektu z przypisanym numerem filamentu (extruder 1..N).
  */
 export async function build3mfBlob(parts: MeshPartData[]): Promise<Blob> {
   const zip = new JSZip();
@@ -81,7 +98,6 @@ export async function build3mfBlob(parts: MeshPartData[]): Promise<Blob> {
   }
 
   const baseMatGroupId = 1000;
-  const assemblyId = parts.length + 1;
 
   const contentTypesXml = `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -103,53 +119,90 @@ export async function build3mfBlob(parts: MeshPartData[]): Promise<Blob> {
     '    </basematerials>',
   ].join('\n');
 
-  const objectBlocks = parts
-    .map((part, idx) => {
-      const slot = colorToSlot.get(normalizeHex(part.color)) ?? 1;
-      return buildPartObjectXml(idx + 1, part, baseMatGroupId, slot - 1);
-    })
-    .join('\n');
+  const partObjectsXml: string[] = [];
+  const groups = new Map<
+    string,
+    Array<{ id: number; part: MeshPartData; slot: number }>
+  >();
 
-  const componentRefs = parts
-    .map((_, idx) => `        <component objectid="${idx + 1}" />`)
-    .join('\n');
+  let nextId = 1;
+  for (const part of parts) {
+    const objId = nextId++;
+    const slot = colorToSlot.get(normalizeHex(part.color)) ?? 1;
+    partObjectsXml.push(buildPartObjectXml(objId, part, baseMatGroupId, slot - 1));
 
-  const assemblyXml = `    <object id="${assemblyId}" type="model" name="pudlo3d">
+    const groupName = get3mfObjectGroup(part.name);
+    const list = groups.get(groupName) ?? [];
+    list.push({ id: objId, part, slot });
+    groups.set(groupName, list);
+  }
+
+  const assemblyObjectsXml: string[] = [];
+  const buildItemsXml: string[] = [];
+  const modelSettingsObjectsXml: string[] = [];
+
+  for (const [groupName, items] of groups.entries()) {
+    if (items.length === 1) {
+      const only = items[0];
+      buildItemsXml.push(`    <item objectid="${only.id}" />`);
+      modelSettingsObjectsXml.push(
+        `  <object id="${only.id}">
+    <metadata key="name" value="${escapeXml(groupName)}"/>
+    <metadata key="extruder" value="${only.slot}"/>
+    <part id="${only.id}" subtype="normal_part">
+      <metadata key="name" value="${escapeXml(only.part.name)}"/>
+      <metadata key="extruder" value="${only.slot}"/>
+    </part>
+  </object>`
+      );
+    } else {
+      const assemblyId = nextId++;
+      const componentRefs = items
+        .map((it) => `        <component objectid="${it.id}" />`)
+        .join('\n');
+      assemblyObjectsXml.push(
+        `    <object id="${assemblyId}" type="model" name="${escapeXml(groupName)}">
       <components>
 ${componentRefs}
       </components>
-    </object>`;
+    </object>`
+      );
+      buildItemsXml.push(`    <item objectid="${assemblyId}" />`);
+
+      const partsXml = items
+        .map(
+          (it) => `    <part id="${it.id}" subtype="normal_part">
+      <metadata key="name" value="${escapeXml(it.part.name)}"/>
+      <metadata key="extruder" value="${it.slot}"/>
+    </part>`
+        )
+        .join('\n');
+      modelSettingsObjectsXml.push(
+        `  <object id="${assemblyId}">
+    <metadata key="name" value="${escapeXml(groupName)}"/>
+    <metadata key="extruder" value="${items[0].slot}"/>
+${partsXml}
+  </object>`
+      );
+    }
+  }
 
   const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="pl-PL" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
   <metadata name="Application">pudlo3d</metadata>
   <resources>
 ${baseMaterialsXml}
-${objectBlocks}
-${assemblyXml}
+${partObjectsXml.join('\n')}
+${assemblyObjectsXml.join('\n')}
   </resources>
   <build>
-    <item objectid="${assemblyId}" />
+${buildItemsXml.join('\n')}
   </build>
 </model>`;
 
-  const modelSettingsPartsXml = parts
-    .map((part, idx) => {
-      const slot = colorToSlot.get(normalizeHex(part.color)) ?? 1;
-      return `    <part id="${idx + 1}" subtype="normal_part">
-      <metadata key="name" value="${escapeXml(part.name)}"/>
-      <metadata key="extruder" value="${slot}"/>
-    </part>`;
-    })
-    .join('\n');
-
   const modelSettingsXml = `<?xml version="1.0" encoding="UTF-8"?>
 <config>
-  <object id="${assemblyId}">
-    <metadata key="name" value="pudlo3d"/>
-    <metadata key="extruder" value="1"/>
-${modelSettingsPartsXml}
-  </object>
+${modelSettingsObjectsXml.join('\n')}
 </config>`;
 
   const projectSettingsJson = JSON.stringify(
