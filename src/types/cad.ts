@@ -28,6 +28,20 @@ export interface ColorSettings {
   stripeHeight: number;
 }
 
+export type SkadisMountMode = 'slide_in' | 'integrated';
+
+export interface SkadisSettings {
+  enabled: boolean;
+  mountMode: SkadisMountMode;
+  slotWidth: number;
+  slotHeight: number;
+  boardThickness: number;
+  spacingX: number;
+  spacingY: number;
+  clearance: number;
+  rows: number;
+}
+
 export interface BoxParams {
   shape: BoxShape;
   dimensionMode: DimensionMode;
@@ -67,6 +81,9 @@ export interface BoxParams {
 
   // Etap 4: Kolory i pasek wysokości
   colors: ColorSettings;
+
+  // Etap 5: Zaczepy IKEA Skadis
+  skadis: SkadisSettings;
 }
 
 export interface ComputedDimensions {

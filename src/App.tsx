@@ -109,7 +109,7 @@ export const App: React.FC = () => {
 
   const handleExportStl = () => {
     if (parts.length === 0) return;
-    if (viewMode === 'print' || params.lidType === 'none') {
+    if (viewMode === 'print' || !hasSeparateParts) {
       const blob = buildBinaryStlBlob(parts);
       const d = validation.dimensions;
       triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.stl`);
@@ -126,7 +126,7 @@ export const App: React.FC = () => {
 
   const handleExportStlZip = async () => {
     if (parts.length === 0) return;
-    if (viewMode === 'print' || params.lidType === 'none') {
+    if (viewMode === 'print' || !hasSeparateParts) {
       const blob = await buildStlColorZipBlob(parts);
       const d = validation.dimensions;
       triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}_kolory_stl.zip`);
@@ -143,7 +143,7 @@ export const App: React.FC = () => {
 
   const handleExport3mf = async () => {
     if (parts.length === 0) return;
-    if (viewMode === 'print' || params.lidType === 'none') {
+    if (viewMode === 'print' || !hasSeparateParts) {
       const blob = await build3mfBlob(parts);
       const d = validation.dimensions;
       triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.3mf`);
@@ -158,7 +158,16 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleSaveJson = () => {
+    const json = JSON.stringify(params, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const d = validation.dimensions;
+    triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.json`);
+  };
+
   const canExport = validation.valid && !isBuilding && parts.length > 0 && !workerError;
+  const hasSeparateParts =
+    params.lidType !== 'none' || (params.skadis.enabled && params.skadis.mountMode === 'slide_in');
 
   return (
     <div className="app-layout">
@@ -171,11 +180,12 @@ export const App: React.FC = () => {
         onExportStl={handleExportStl}
         onExportStlZip={handleExportStlZip}
         onExport3mf={handleExport3mf}
+        onSaveJson={handleSaveJson}
       />
       <Viewport3D
         parts={parts}
         dimensions={validation.dimensions}
-        hasLid={params.lidType !== 'none'}
+        hasLid={hasSeparateParts}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         totalVolumeMm3={totalVolumeMm3}

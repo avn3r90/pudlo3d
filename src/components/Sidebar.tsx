@@ -1,5 +1,17 @@
-import React from 'react';
-import { AlertTriangle, Box, Download, FileArchive, FileBox, Grid3X3, Layers, Palette } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Anchor,
+  Box,
+  Download,
+  FileArchive,
+  FileBox,
+  FolderOpen,
+  Grid3X3,
+  Layers,
+  Palette,
+  Save,
+} from 'lucide-react';
 import type {
   BoxParams,
   ColorSettings,
@@ -7,8 +19,10 @@ import type {
   PatternFaces,
   PatternMode,
   PatternType,
+  SkadisSettings,
   ValidationResult,
 } from '../types/cad';
+import { PRESETS, mergeWithDefaultParams } from '../utils/presets';
 import { makeEvenSplits } from '../utils/validation';
 import { DividerEditor2D } from './DividerEditor2D';
 import { NumberSlider } from './NumberSlider';
@@ -22,6 +36,7 @@ interface SidebarProps {
   onExportStl: () => void;
   onExportStlZip: () => void;
   onExport3mf: () => void;
+  onSaveJson: () => void;
 }
 
 const LID_OPTIONS: { value: LidType; label: string }[] = [
@@ -64,7 +79,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onExportStl,
   onExportStlZip,
   onExport3mf,
+  onSaveJson,
 }) => {
+  const [simpleMode, setSimpleMode] = useState(false);
+  const [jsonError, setJsonError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const update = <K extends keyof BoxParams>(key: K, value: BoxParams[K]) => {
     onChange({ ...params, [key]: value });
   };
@@ -74,6 +94,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ...params,
       colors: {
         ...params.colors,
+        [key]: value,
+      },
+    });
+  };
+
+  const updateSkadis = <K extends keyof SkadisSettings>(key: K, value: SkadisSettings[K]) => {
+    onChange({
+      ...params,
+      skadis: {
+        ...params.skadis,
         [key]: value,
       },
     });
@@ -107,6 +137,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
     });
   };
 
+  const handleJsonUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const merged = mergeWithDefaultParams(parsed);
+      setJsonError(null);
+      onChange(merged);
+    } catch (err) {
+      setJsonError(err instanceof Error ? err.message : 'Nie udało się wczytać pliku JSON.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -114,12 +160,73 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Box size={20} color="#3b82f6" />
           <h1 className="brand-title">pudlo3d</h1>
         </div>
-        <span className="version-badge">v{version}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            type="button"
+            className={`mini-btn ${simpleMode ? '' : 'active-outline'}`}
+            onClick={() => setSimpleMode(!simpleMode)}
+            title="Przełącz widok prosty / zaawansowany"
+          >
+            {simpleMode ? 'Tryb prosty' : 'Zaawansowany'}
+          </button>
+          <span className="version-badge">v{version}</span>
+        </div>
       </div>
 
       <div className="sidebar-scroll">
         <div className="section-card">
-          <h2 className="section-title">Kształt i tryb wymiarów</h2>
+          <h2 className="section-title">Presety i projekt</h2>
+          <select
+            className="preset-select"
+            defaultValue=""
+            onChange={(e) => {
+              const found = PRESETS.find((p) => p.id === e.target.value);
+              if (found) {
+                setJsonError(null);
+                onChange(found.params);
+              }
+            }}
+          >
+            <option value="" disabled>
+              Wybierz gotowy preset…
+            </option>
+            {PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} — {p.description}
+              </option>
+            ))}
+          </select>
+
+          <div className="segmented">
+            <button type="button" onClick={onSaveJson} className="icon-btn">
+              <Save size={13} /> Zapisz JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="icon-btn"
+            >
+              <FolderOpen size={13} /> Wczytaj JSON
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              style={{ display: 'none' }}
+              onChange={handleJsonUpload}
+            />
+          </div>
+
+          {jsonError && (
+            <div className="alert alert-error">
+              <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+              <span>{jsonError}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="section-card">
+          <h2 className="section-title">Kształt i wymiary</h2>
 
           <div className="segmented">
             <button
@@ -137,6 +244,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   ...params,
                   shape: 'round',
                   lidType: params.lidType === 'sliding' ? 'inset' : params.lidType,
+                  skadis: { ...params.skadis, enabled: false },
                 })
               }
             >
@@ -160,10 +268,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               Wymiar wewnętrzny
             </button>
           </div>
-        </div>
-
-        <div className="section-card">
-          <h2 className="section-title">Wymiary pudełka</h2>
 
           <NumberSlider
             label={params.shape === 'round' ? 'Średnica' : 'Szerokość (X)'}
@@ -193,39 +297,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
             step={1}
             onChange={(v) => update('height', v)}
           />
-        </div>
 
-        <div className="section-card">
-          <h2 className="section-title">Ścianki i narożniki</h2>
+          {!simpleMode && (
+            <>
+              <NumberSlider
+                label="Grubość ścianek"
+                value={params.wallThickness}
+                min={0.8}
+                max={10}
+                step={0.2}
+                hint="Dla dyszy 0,4 mm zalecane 1,6–2,4 mm (4–6 obrysów)."
+                onChange={(v) => update('wallThickness', v)}
+              />
 
-          <NumberSlider
-            label="Grubość ścianek"
-            value={params.wallThickness}
-            min={0.8}
-            max={10}
-            step={0.2}
-            hint="Dla dyszy 0,4 mm zalecane 1,6–2,4 mm (4–6 obrysów)."
-            onChange={(v) => update('wallThickness', v)}
-          />
+              <NumberSlider
+                label="Grubość dna"
+                value={params.bottomThickness}
+                min={0.8}
+                max={10}
+                step={0.2}
+                onChange={(v) => update('bottomThickness', v)}
+              />
 
-          <NumberSlider
-            label="Grubość dna"
-            value={params.bottomThickness}
-            min={0.8}
-            max={10}
-            step={0.2}
-            onChange={(v) => update('bottomThickness', v)}
-          />
-
-          {params.shape === 'rect' && (
-            <NumberSlider
-              label="Zaokrąglenie narożników"
-              value={params.cornerRadius}
-              min={0}
-              max={40}
-              step={0.5}
-              onChange={(v) => update('cornerRadius', v)}
-            />
+              {params.shape === 'rect' && (
+                <NumberSlider
+                  label="Zaokrąglenie narożników"
+                  value={params.cornerRadius}
+                  min={0}
+                  max={40}
+                  step={0.5}
+                  onChange={(v) => update('cornerRadius', v)}
+                />
+              )}
+            </>
           )}
         </div>
 
@@ -249,7 +353,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             })}
           </div>
 
-          {params.lidType !== 'none' && (
+          {params.lidType !== 'none' && !simpleMode && (
             <>
               <NumberSlider
                 label="Grubość pokrywki"
@@ -338,14 +442,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onChange={handleRowsChange}
               />
 
-              <NumberSlider
-                label="Grubość przegród"
-                value={params.dividerThickness}
-                min={0.8}
-                max={5.0}
-                step={0.2}
-                onChange={(v) => update('dividerThickness', v)}
-              />
+              {!simpleMode && (
+                <NumberSlider
+                  label="Grubość przegród"
+                  value={params.dividerThickness}
+                  min={0.8}
+                  max={5.0}
+                  step={0.2}
+                  onChange={(v) => update('dividerThickness', v)}
+                />
+              )}
 
               {(params.dividerCols > 1 || params.dividerRows > 1) && (
                 <DividerEditor2D
@@ -438,62 +544,163 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onChange={(v) => update('patternCellSize', v)}
               />
 
-              <NumberSlider
-                label="Grubość żeberek"
-                value={params.patternRibWidth}
-                min={0.8}
-                max={10}
-                step={0.2}
-                onChange={(v) => update('patternRibWidth', v)}
-              />
+              {!simpleMode && (
+                <>
+                  <NumberSlider
+                    label="Grubość żeberek"
+                    value={params.patternRibWidth}
+                    min={0.8}
+                    max={10}
+                    step={0.2}
+                    onChange={(v) => update('patternRibWidth', v)}
+                  />
 
-              <NumberSlider
-                label="Kąt obrotu"
-                value={params.patternRotation}
-                min={-90}
-                max={90}
-                step={5}
-                unit="°"
-                onChange={(v) => update('patternRotation', v)}
-              />
+                  <NumberSlider
+                    label="Kąt obrotu"
+                    value={params.patternRotation}
+                    min={-90}
+                    max={90}
+                    step={5}
+                    unit="°"
+                    onChange={(v) => update('patternRotation', v)}
+                  />
 
-              {params.patternMode !== 'through' && (
-                <NumberSlider
-                  label="Głębokość reliefu"
-                  value={params.patternDepth}
-                  min={0.2}
-                  max={4.0}
-                  step={0.2}
-                  onChange={(v) => update('patternDepth', v)}
-                />
+                  {params.patternMode !== 'through' && (
+                    <NumberSlider
+                      label="Głębokość reliefu"
+                      value={params.patternDepth}
+                      min={0.2}
+                      max={4.0}
+                      step={0.2}
+                      onChange={(v) => update('patternDepth', v)}
+                    />
+                  )}
+
+                  <NumberSlider
+                    label="Margines od krawędzi"
+                    value={params.patternEdgeMargin}
+                    min={1}
+                    max={30}
+                    step={1}
+                    onChange={(v) => update('patternEdgeMargin', v)}
+                  />
+
+                  <NumberSlider
+                    label="Margines od dna"
+                    value={params.patternBottomMargin}
+                    min={1}
+                    max={30}
+                    step={1}
+                    onChange={(v) => update('patternBottomMargin', v)}
+                  />
+
+                  <NumberSlider
+                    label="Margines od góry"
+                    value={params.patternTopMargin}
+                    min={1}
+                    max={30}
+                    step={1}
+                    onChange={(v) => update('patternTopMargin', v)}
+                  />
+                </>
               )}
+            </>
+          )}
+        </div>
+
+        <div className="section-card">
+          <div className="section-toggle-row">
+            <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Anchor size={14} /> Zaczepy IKEA Skadis
+            </h2>
+            <label className="switch-label">
+              <input
+                type="checkbox"
+                disabled={params.shape === 'round'}
+                checked={params.skadis.enabled}
+                onChange={(e) => updateSkadis('enabled', e.target.checked)}
+              />
+              <span>{params.skadis.enabled ? 'Włączone' : 'Wyłączone'}</span>
+            </label>
+          </div>
+
+          {params.skadis.enabled && (
+            <>
+              <div className="segmented">
+                <button
+                  type="button"
+                  className={params.skadis.mountMode === 'slide_in' ? 'active' : ''}
+                  onClick={() => updateSkadis('mountMode', 'slide_in')}
+                >
+                  Wsuwane (bez podpór)
+                </button>
+                <button
+                  type="button"
+                  className={params.skadis.mountMode === 'integrated' ? 'active' : ''}
+                  onClick={() => updateSkadis('mountMode', 'integrated')}
+                >
+                  Zintegrowane
+                </button>
+              </div>
 
               <NumberSlider
-                label="Margines od krawędzi"
-                value={params.patternEdgeMargin}
+                label="Rzędy zaczepów"
+                value={params.skadis.rows}
                 min={1}
-                max={30}
+                max={3}
                 step={1}
-                onChange={(v) => update('patternEdgeMargin', v)}
+                unit="rz."
+                onChange={(v) => updateSkadis('rows', Math.round(v))}
               />
 
-              <NumberSlider
-                label="Margines od dna"
-                value={params.patternBottomMargin}
-                min={1}
-                max={30}
-                step={1}
-                onChange={(v) => update('patternBottomMargin', v)}
-              />
+              {!simpleMode && (
+                <>
+                  <NumberSlider
+                    label="Luz zaczepów"
+                    value={params.skadis.clearance}
+                    min={0.05}
+                    max={0.6}
+                    step={0.05}
+                    onChange={(v) => updateSkadis('clearance', v)}
+                  />
 
-              <NumberSlider
-                label="Margines od góry"
-                value={params.patternTopMargin}
-                min={1}
-                max={30}
-                step={1}
-                onChange={(v) => update('patternTopMargin', v)}
-              />
+                  <NumberSlider
+                    label="Szerokość otworu tablicy"
+                    value={params.skadis.slotWidth}
+                    min={3}
+                    max={10}
+                    step={0.5}
+                    onChange={(v) => updateSkadis('slotWidth', v)}
+                  />
+
+                  <NumberSlider
+                    label="Wysokość otworu tablicy"
+                    value={params.skadis.slotHeight}
+                    min={8}
+                    max={25}
+                    step={0.5}
+                    onChange={(v) => updateSkadis('slotHeight', v)}
+                  />
+
+                  <NumberSlider
+                    label="Grubość płyty Skadis"
+                    value={params.skadis.boardThickness}
+                    min={2}
+                    max={10}
+                    step={0.5}
+                    onChange={(v) => updateSkadis('boardThickness', v)}
+                  />
+
+                  <NumberSlider
+                    label="Raster poziomy (co 2. kol. +20)"
+                    value={params.skadis.spacingX}
+                    min={20}
+                    max={80}
+                    step={5}
+                    onChange={(v) => updateSkadis('spacingX', v)}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
@@ -556,46 +763,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
 
-          <div className="section-toggle-row" style={{ marginTop: 4 }}>
-            <span className="param-label">Pasek koloru na wysokości</span>
-            <label className="switch-label">
-              <input
-                type="checkbox"
-                checked={params.colors.stripeEnabled}
-                onChange={(e) => updateColor('stripeEnabled', e.target.checked)}
-              />
-              <span>{params.colors.stripeEnabled ? 'Tak' : 'Nie'}</span>
-            </label>
-          </div>
-
-          {params.colors.stripeEnabled && (
+          {!simpleMode && (
             <>
-              <div className="color-grid">
-                <label className="color-item">
-                  <span>Kolor paska</span>
+              <div className="section-toggle-row" style={{ marginTop: 4 }}>
+                <span className="param-label">Pasek koloru na wysokości</span>
+                <label className="switch-label">
                   <input
-                    type="color"
-                    value={params.colors.stripeColor}
-                    onChange={(e) => updateColor('stripeColor', e.target.value)}
+                    type="checkbox"
+                    checked={params.colors.stripeEnabled}
+                    onChange={(e) => updateColor('stripeEnabled', e.target.checked)}
                   />
+                  <span>{params.colors.stripeEnabled ? 'Tak' : 'Nie'}</span>
                 </label>
               </div>
-              <NumberSlider
-                label="Pozycja Z paska"
-                value={params.colors.stripeZ}
-                min={0}
-                max={Math.max(1, validation.dimensions.outerHeight - 1)}
-                step={0.5}
-                onChange={(v) => updateColor('stripeZ', v)}
-              />
-              <NumberSlider
-                label="Wysokość paska"
-                value={params.colors.stripeHeight}
-                min={0.6}
-                max={50}
-                step={0.5}
-                onChange={(v) => updateColor('stripeHeight', v)}
-              />
+
+              {params.colors.stripeEnabled && (
+                <>
+                  <div className="color-grid">
+                    <label className="color-item">
+                      <span>Kolor paska</span>
+                      <input
+                        type="color"
+                        value={params.colors.stripeColor}
+                        onChange={(e) => updateColor('stripeColor', e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <NumberSlider
+                    label="Pozycja Z paska"
+                    value={params.colors.stripeZ}
+                    min={0}
+                    max={Math.max(1, validation.dimensions.outerHeight - 1)}
+                    step={0.5}
+                    onChange={(v) => updateColor('stripeZ', v)}
+                  />
+                  <NumberSlider
+                    label="Wysokość paska"
+                    value={params.colors.stripeHeight}
+                    min={0.6}
+                    max={50}
+                    step={0.5}
+                    onChange={(v) => updateColor('stripeHeight', v)}
+                  />
+                </>
+              )}
             </>
           )}
         </div>

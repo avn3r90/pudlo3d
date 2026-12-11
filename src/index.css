@@ -591,3 +591,26 @@ body,
   gap: 8px;
   background: var(--bg-panel);
 }
+
+.preset-select {
+  width: 100%;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.active-outline {
+  border-color: var(--accent);
+  color: #93c5fd;
+}

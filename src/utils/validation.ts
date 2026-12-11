@@ -61,6 +61,18 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     stripeZ: 22,
     stripeHeight: 6,
   },
+
+  skadis: {
+    enabled: false,
+    mountMode: 'slide_in',
+    slotWidth: 5.0,
+    slotHeight: 15.0,
+    boardThickness: 5.0,
+    spacingX: 40.0,
+    spacingY: 40.0,
+    clearance: 0.2,
+    rows: 1,
+  },
 };
 
 function round2(value: number): number {
@@ -317,6 +329,30 @@ export function validateBoxParams(params: BoxParams): ValidationResult {
     }
     if (params.colors.stripeZ < 0 || params.colors.stripeZ >= dimensions.outerHeight) {
       errors.push('Pozycja Z paska musi mieścić się w wysokości pudełka.');
+    }
+  }
+
+  // Walidacja IKEA Skadis
+  if (params.skadis.enabled) {
+    if (params.shape === 'round') {
+      errors.push('Zaczepy IKEA Skadis są dostępne tylko dla pudełek prostokątnych.');
+    }
+    if (params.skadis.slotWidth < 3 || params.skadis.slotHeight < 8) {
+      errors.push('Wymiary otworu Skadis są zbyt małe (min. 3 × 8 mm).');
+    }
+    if (params.skadis.boardThickness < 2) {
+      errors.push('Grubość płyty Skadis musi wynosić co najmniej 2 mm.');
+    }
+    if (dimensions.outerHeight < 25) {
+      errors.push('Wysokość pudełka dla zaczepów Skadis musi wynosić co najmniej 25 mm.');
+    }
+    if (params.skadis.rows > 1 && dimensions.outerHeight < 25 + (params.skadis.rows - 1) * params.skadis.spacingY) {
+      errors.push('Pudełko jest za niskie dla wybranej liczby rzędów zaczepów Skadis.');
+    }
+    if (params.skadis.mountMode === 'integrated') {
+      warnings.push(
+        'Zintegrowane haki Skadis mają poziome ramię w dół — mogą wymagać podpór pod hakami. Tryb "Wsuwane (bez podpór)" drukuje klipsy płasko na boku.'
+      );
     }
   }
 

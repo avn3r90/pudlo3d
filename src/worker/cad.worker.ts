@@ -10,6 +10,7 @@ import type {
 } from '../types/cad';
 import { validateBoxParams } from '../utils/validation';
 import { buildPattern2D } from './patternBuilder';
+import { buildSkadisParts, computeSkadisAnchors, maskSkadisZones2D } from './skadisBuilder';
 
 let manifoldApiPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -284,6 +285,8 @@ function buildGeometry(
     cutCombined.delete();
   }
 
+  const skadisAnchors = computeSkadisAnchors(params, dimensions);
+
   // Wzory na ścianach korpusu i dnie + opcjonalne rozdzielenie koloru wzoru
   const patternColorParts: Manifold[] = [];
   const separatePatternColor =
@@ -331,11 +334,11 @@ function buildGeometry(
 
       const fbW = outerWidth - 2 * uMargin;
       if (fbW >= 4 && (patternFaces.front || patternFaces.back)) {
-        let safeFB = CrossSection.square([fbW, safeH], true).translate([0, vCenter]);
+        let safeFBBase = CrossSection.square([fbW, safeH], true).translate([0, vCenter]);
         if (params.dividersEnabled && params.colSplits.length > 0) {
-          safeFB = maskDividerStrips2D(
+          safeFBBase = maskDividerStrips2D(
             api,
-            safeFB,
+            safeFBBase,
             innerWidth,
             safeH,
             params.colSplits,
@@ -345,41 +348,61 @@ function buildGeometry(
           );
         }
 
-        const patFB = buildPattern2D(api, safeFB, fbW, safeH, [0, vCenter], params);
-        safeFB.delete();
+        const applyFBPattern = (pat2d: CrossSection, isFront: boolean) => {
+          const raw = pat2d.extrude(extrudeDepth);
+          const rot = raw.rotate([90, 0, 0]);
+          raw.delete();
 
-        if (patFB) {
-          const rawFB = patFB.extrude(extrudeDepth);
-          const rotFB = rawFB.rotate([90, 0, 0]);
-          patFB.delete();
-          rawFB.delete();
-
-          if (patternFaces.front) {
-            const yPos =
-              patternMode === 'through'
-                ? -outerDepth / 2 + wallThickness + 0.5
-                : patternMode === 'deboss'
-                  ? -outerDepth / 2 + patternDepth
-                  : -outerDepth / 2 + 0.3;
-            const moved = rotFB.translate([0, yPos, 0]);
-            if (patternMode === 'emboss') boxAddParts.push(moved);
-            else boxSubParts.push(moved);
-          }
-
-          if (patternFaces.back) {
-            const yPos =
-              patternMode === 'through'
+          const yPos = isFront
+            ? patternMode === 'through'
+              ? -outerDepth / 2 + wallThickness + 0.5
+              : patternMode === 'deboss'
+                ? -outerDepth / 2 + patternDepth
+                : -outerDepth / 2 + 0.3
+            : patternMode === 'through'
+              ? outerDepth / 2 + 0.5
+              : patternMode === 'deboss'
                 ? outerDepth / 2 + 0.5
-                : patternMode === 'deboss'
-                  ? outerDepth / 2 + 0.5
-                  : outerDepth / 2 + patternDepth;
-            const moved = rotFB.translate([0, yPos, 0]);
-            if (patternMode === 'emboss') boxAddParts.push(moved);
-            else boxSubParts.push(moved);
-          }
+                : outerDepth / 2 + patternDepth;
 
-          rotFB.delete();
+          const moved = rot.translate([0, yPos, 0]);
+          rot.delete();
+          if (patternMode === 'emboss') boxAddParts.push(moved);
+          else boxSubParts.push(moved);
+        };
+
+        if (skadisAnchors.length === 0 || !patternFaces.back) {
+          const patFB = buildPattern2D(api, safeFBBase, fbW, safeH, [0, vCenter], params);
+          if (patFB) {
+            if (patternFaces.front) applyFBPattern(patFB, true);
+            if (patternFaces.back) applyFBPattern(patFB, false);
+            patFB.delete();
+          }
+        } else {
+          if (patternFaces.front) {
+            const patFront = buildPattern2D(api, safeFBBase, fbW, safeH, [0, vCenter], params);
+            if (patFront) {
+              applyFBPattern(patFront, true);
+              patFront.delete();
+            }
+          }
+          if (patternFaces.back) {
+            const safeBack = maskSkadisZones2D(
+              api,
+              safeFBBase.translate([0, 0]),
+              skadisAnchors,
+              params
+            );
+            const patBack = buildPattern2D(api, safeBack, fbW, safeH, [0, vCenter], params);
+            safeBack.delete();
+            if (patBack) {
+              applyFBPattern(patBack, false);
+              patBack.delete();
+            }
+          }
         }
+
+        safeFBBase.delete();
       }
 
       const lrW = outerDepth - 2 * uMargin;
@@ -570,6 +593,15 @@ function buildGeometry(
       innerClipRaw.delete();
       innerClip.delete();
     }
+  }
+
+  // Zaczepy IKEA Skadis (gniazda lub zintegrowane haki na tylnej ściance)
+  const skadisParts = buildSkadisParts(api, params, dimensions, skadisAnchors, viewMode);
+  if (skadisParts.boxAdd) {
+    const nextBox = boxManifold.add(skadisParts.boxAdd);
+    boxManifold.delete();
+    skadisParts.boxAdd.delete();
+    boxManifold = nextBox;
   }
 
   // Rozdzielenie dna i korpusu oraz paska wysokości (bez nakładania)
@@ -775,6 +807,7 @@ function buildGeometry(
   }
 
   pushPart('Pokrywka', colors.lid, lidManifold);
+  pushPart('Zaczepy Skadis', colors.body, skadisParts.clipsPart);
 
   return { parts, totalVolumeMm3 };
 }
