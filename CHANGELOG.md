@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.32] - 2026-12-11
+### Dodano (Etap C — „Sprawdź przed drukiem”)
+- Przycisk **„Sprawdź wydruk”** na górnym pasku widoku 3D (`Viewport3D.tsx`): koloruje model bezpośrednio w podglądzie na **zielony** (drukuje się czysto) i **pomarańczowy** (nawis >45°, mogą być potrzebne podpory) z procentowym udziałem nawisów.
+- Wybór średnicy dyszy (`0,2` / `0,4` / `0,6` / `0,8 mm`) i automatyczne ostrzeżenie o ściankach, przegrodach lub żeberkach wzoru cieńszych niż 2 obrysy dyszy.
+
 ## [0.0.31] - 2026-12-11
 ### Dodano (Etap B — Ergonomia druku i składania z przekrojami SVG)
 - **Gładki dół bez rozlania** (`bottomChamferEnabled`): fazka 45° (`0,45 mm`) na dolnej krawędzi stykającej się ze stołem eliminująca „stopę słonia”.

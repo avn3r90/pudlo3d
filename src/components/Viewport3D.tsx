@@ -32,6 +32,9 @@ interface Viewport3DProps {
   isMobile?: boolean;
   canExport?: boolean;
   exportBlockedReason?: string | null;
+  wallThickness?: number;
+  dividerThickness?: number;
+  patternRibWidth?: number;
   onExportStl?: () => void;
   onExportStlZip?: () => void;
   onExport3mf?: () => void;
@@ -52,6 +55,8 @@ function readSceneTokens() {
     dimX: get('--scene-dim-x', '#4FBF95'),
     dimY: get('--scene-dim-y', '#E8EAE6'),
     dimZ: get('--scene-dim-z', '#D97706'),
+    dfmOk: get('--dfm-ok', '#22C55E'),
+    dfmOverhang: get('--dfm-overhang', '#F59E0B'),
   };
 }
 
@@ -86,6 +91,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   isMobile = false,
   canExport = false,
   exportBlockedReason = null,
+  wallThickness = 2,
+  dividerThickness,
+  patternRibWidth,
   onExportStl,
   onExportStlZip,
   onExport3mf,
@@ -112,6 +120,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const [moveMode, setMoveMode] = useState(false);
   const [inspectMode, setInspectMode] = useState(false);
   const [inspectedGroup, setInspectedGroup] = useState<string | null>(null);
+  const [dfmCheckMode, setDfmCheckMode] = useState(false);
+  const [nozzleMm, setNozzleMm] = useState(0.4);
+  const [overhangPercent, setOverhangPercent] = useState(0);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -286,22 +297,64 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const tokens = readSceneTokens();
     const inspectedBox = new THREE.Box3();
+    let totalTriCount = 0;
+    let overhangTriCount = 0;
 
     for (const part of parts) {
       const groupKey = getPartGroupKey(part.name, viewMode);
       const isInspected = inspectedGroup !== null && groupKey === inspectedGroup;
       const isDimmed = inspectedGroup !== null && groupKey !== inspectedGroup;
 
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
-      geometry.setIndex(new THREE.BufferAttribute(part.indices, 1));
-      geometry.computeVertexNormals();
+      const indexedGeo = new THREE.BufferGeometry();
+      indexedGeo.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
+      indexedGeo.setIndex(new THREE.BufferAttribute(part.indices, 1));
+      indexedGeo.computeVertexNormals();
+
+      let geometry: THREE.BufferGeometry = indexedGeo;
+      if (dfmCheckMode) {
+        const nonIndexed = indexedGeo.toNonIndexed();
+        indexedGeo.dispose();
+        nonIndexed.computeVertexNormals();
+        const posAttr = nonIndexed.getAttribute('position') as THREE.BufferAttribute;
+        const count = posAttr.count;
+        const colorsArr = new Float32Array(count * 3);
+        const okCol = new THREE.Color(tokens.dfmOk);
+        const warnCol = new THREE.Color(tokens.dfmOverhang);
+        const vA = new THREE.Vector3();
+        const vB = new THREE.Vector3();
+        const vC = new THREE.Vector3();
+        const e1 = new THREE.Vector3();
+        const e2 = new THREE.Vector3();
+        const nrm = new THREE.Vector3();
+
+        for (let i = 0; i < count; i += 3) {
+          vA.fromBufferAttribute(posAttr, i);
+          vB.fromBufferAttribute(posAttr, i + 1);
+          vC.fromBufferAttribute(posAttr, i + 2);
+          e1.subVectors(vB, vA);
+          e2.subVectors(vC, vA);
+          nrm.crossVectors(e1, e2).normalize();
+          const minZ = Math.min(vA.z, vB.z, vC.z);
+          const isOverhang = nrm.z < -0.707 && minZ > 0.25;
+          totalTriCount += 1;
+          if (isOverhang) overhangTriCount += 1;
+          const col = isOverhang ? warnCol : okCol;
+          for (let k = 0; k < 3; k++) {
+            colorsArr[(i + k) * 3] = col.r;
+            colorsArr[(i + k) * 3 + 1] = col.g;
+            colorsArr[(i + k) * 3 + 2] = col.b;
+          }
+        }
+        nonIndexed.setAttribute('color', new THREE.BufferAttribute(colorsArr, 3));
+        geometry = nonIndexed;
+      }
 
       const offset = partOffsets[groupKey] ?? { x: 0, y: 0 };
       const liftZ = isInspected ? 55 : 0;
 
       const material = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(part.color),
+        color: dfmCheckMode ? new THREE.Color(0xffffff) : new THREE.Color(part.color),
+        vertexColors: dfmCheckMode,
         roughness: 0.52,
         metalness: 0.05,
         transparent: xrayMode || isDimmed,
@@ -347,7 +400,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       scene.add(helper);
       bboxHelperRef.current = helper;
     }
-  }, [parts, xrayMode, partOffsets, viewMode, inspectedGroup, theme]);
+
+    setOverhangPercent(
+      dfmCheckMode && totalTriCount > 0 ? (overhangTriCount / totalTriCount) * 100 : 0
+    );
+  }, [parts, xrayMode, partOffsets, viewMode, inspectedGroup, theme, dfmCheckMode]);
 
   useEffect(() => {
     const dimsGroup = dimsGroupRef.current;
@@ -648,6 +705,17 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const volumeCm3 = totalVolumeMm3 / 1000;
   const estGramsPla = volumeCm3 * 1.24;
   const hasCustomOffsets = Object.values(partOffsets).some((o) => o.x !== 0 || o.y !== 0);
+  const minTwoWalls = nozzleMm * 2;
+  const thinWarnings: string[] = [];
+  if (wallThickness < minTwoWalls) {
+    thinWarnings.push(`Ścianka (${wallThickness} mm) < ${minTwoWalls.toFixed(1)} mm`);
+  }
+  if (dividerThickness !== undefined && dividerThickness < minTwoWalls) {
+    thinWarnings.push(`Przegrody (${dividerThickness} mm) < ${minTwoWalls.toFixed(1)} mm`);
+  }
+  if (patternRibWidth !== undefined && patternRibWidth < minTwoWalls) {
+    thinWarnings.push(`Żeberko wzoru (${patternRibWidth} mm) < ${minTwoWalls.toFixed(1)} mm`);
+  }
 
   return (
     <div className="viewport-container">
@@ -766,6 +834,16 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
           >
             Prześwit
           </button>
+
+          <button
+            type="button"
+            className={`hud-btn${dfmCheckMode ? ' active' : ''}`}
+            aria-pressed={dfmCheckMode}
+            onClick={() => setDfmCheckMode((v) => !v)}
+            title="Sprawdź, czy model ma trudne nawisy (>45°) lub za cienkie ścianki dla wybranej dyszy"
+          >
+            Sprawdź wydruk
+          </button>
         </div>
       </div>
 
@@ -787,6 +865,41 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
             {inspectedGroup
               ? `Oglądasz nad stołem: ${inspectedGroup} (obracaj kamerę także od spodu)`
               : 'Kliknij wybrany element modelu, aby unieść go nad stół i obejrzeć z każdej strony.'}
+          </div>
+        )}
+
+        {dfmCheckMode && (
+          <div className="hud-card dfm-legend-card" role="region" aria-label="Kontrola druku">
+            <div className="dfm-legend-header">
+              <strong>Sprawdź przed drukiem</strong>
+              <select
+                className="dfm-nozzle-select"
+                value={nozzleMm}
+                onChange={(e) => setNozzleMm(Number(e.target.value))}
+                aria-label="Średnica dyszy"
+              >
+                <option value={0.2}>Dysza 0,2 mm</option>
+                <option value={0.4}>Dysza 0,4 mm</option>
+                <option value={0.6}>Dysza 0,6 mm</option>
+                <option value={0.8}>Dysza 0,8 mm</option>
+              </select>
+            </div>
+            <div className="dfm-swatch-row">
+              <span className="dfm-swatch dfm-swatch-ok" aria-hidden="true" />
+              <span>Zielony — drukuje się czysto</span>
+            </div>
+            <div className="dfm-swatch-row">
+              <span className="dfm-swatch dfm-swatch-overhang" aria-hidden="true" />
+              <span>
+                Pomarańczowy — nawis &gt;45° ({overhangPercent.toFixed(1)}%): mogą być
+                potrzebne podpory
+              </span>
+            </div>
+            {thinWarnings.length > 0 && (
+              <div className="dfm-thin-warn">
+                Za cienkie dla 2 obrysów: {thinWarnings.join(', ')}
+              </div>
+            )}
           </div>
         )}
 

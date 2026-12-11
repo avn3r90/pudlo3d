@@ -19,6 +19,8 @@
   --scene-dim-x: #4FBF95;
   --scene-dim-y: #E8EAE6;
   --scene-dim-z: #D99B26;
+  --dfm-ok: #2E9B6E;
+  --dfm-overhang: #D99B26;
 
   --radius-control: 2px;
   --radius-panel: 0px;
@@ -45,6 +47,8 @@
   --scene-dim-x: #0B6E4F;
   --scene-dim-y: #1C2321;
   --scene-dim-z: #9A6700;
+  --dfm-ok: #0B6E4F;
+  --dfm-overhang: #C77700;
 }
 
 * {
@@ -1561,4 +1565,61 @@ select {
 
 .visual-toggle-card.active .visual-toggle-svg {
   color: var(--accent);
+}
+
+.dfm-legend-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.dfm-legend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dfm-nozzle-select {
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dfm-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.dfm-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.dfm-swatch-ok {
+  background: var(--dfm-ok);
+}
+
+.dfm-swatch-overhang {
+  background: var(--dfm-overhang);
+}
+
+.dfm-thin-warn {
+  padding: 5px 7px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-control);
+  color: var(--danger-text);
+  font-size: 11px;
+  font-weight: 600;
 }

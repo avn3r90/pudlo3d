@@ -334,6 +334,9 @@ export const App: React.FC = () => {
             isMobile={isMobile}
             canExport={canExport}
             exportBlockedReason={exportBlockedReason}
+            wallThickness={params.wallThickness}
+            dividerThickness={params.dividersEnabled ? params.dividerThickness : undefined}
+            patternRibWidth={params.patternType !== 'none' ? params.patternRibWidth : undefined}
             onExportStl={handleExportStl}
             onExportStlZip={handleExportStlZip}
             onExport3mf={handleExport3mf}
