@@ -195,18 +195,34 @@ export function buildSplit5Parts(
   maleTabRaw.delete();
   femaleSlotRaw.delete();
 
-  // 4. Wypusty w dno (2 na każdą ściankę) + gniazda w dnie
+  // 4. Wzmocniona dolna stopka od wewnątrz + cofnięte wypusty w dno (min. 2,2 mm litego brzegu dna!)
+  const footDepth = Math.max(wall + 2.8, 4.8);
+  const footH = 3.2;
+  const pinThick = 2.0;
+  const edgeOffset = 2.4 + pinThick / 2; // środek gniazda min. 3,4 mm od zewnętrznej krawędzi dna
   const pinW = Math.min(14, Math.max(6, Math.min(W, D) * 0.16));
-  const addBottomPins = (
+
+  const addBottomFootAndPins = (
     wallPart: Manifold,
-    positions: [number, number][],
+    footCenterX: number,
+    footCenterY: number,
+    footLen: number,
+    pinPositions: [number, number][],
     alongX: boolean
   ): Manifold => {
+    const footSx = alongX ? footLen : footDepth;
+    const footSy = alongX ? footDepth : footLen;
+    const foot = Manifold.cube([footSx, footSy, footH], true).translate([
+      footCenterX,
+      footCenterY,
+      bot + footH / 2,
+    ]);
+
     const pins: Manifold[] = [];
     const slots: Manifold[] = [];
-    for (const [px, py] of positions) {
-      const sx = alongX ? pinW : wall * 0.72;
-      const sy = alongX ? wall * 0.72 : pinW;
+    for (const [px, py] of pinPositions) {
+      const sx = alongX ? pinW : pinThick;
+      const sy = alongX ? pinThick : pinW;
       pins.push(
         Manifold.cube([sx, sy, bot + 0.3], true).translate([px, py, bot / 2 + 0.15])
       );
@@ -220,31 +236,74 @@ export function buildSplit5Parts(
       for (const p of pins) p.delete();
       for (const s of slots) s.delete();
     }
-    const nextWall = wallPart.add(pUnion);
+    const nextWall = Manifold.union([wallPart, foot, pUnion]);
     const nextBot = bottom.subtract(sUnion);
     bottom.delete();
     bottom = nextBot;
+    foot.delete();
     pUnion.delete();
     sUnion.delete();
     return nextWall;
   };
 
-  const fbX = Math.max(10, (W - 2 * cornerW) * 0.28);
-  const lrY = Math.max(10, (D - 2 * cornerW) * 0.28);
+  const fbSpan = Math.max(10, W - 2 * cornerW - 1);
+  const lrSpan = Math.max(10, D - 2 * cornerW - 1);
+  const fbX = Math.max(8, (W - 2 * cornerW) * 0.28);
+  const lrY = Math.max(8, (D - 2 * cornerW) * 0.28);
 
-  const fWithPins = addBottomPins(front, [[-fbX, -D / 2 + wall / 2], [fbX, -D / 2 + wall / 2]], true);
+  const fWithPins = addBottomFootAndPins(
+    front,
+    0,
+    -D / 2 + footDepth / 2,
+    fbSpan,
+    [
+      [-fbX, -D / 2 + edgeOffset],
+      [fbX, -D / 2 + edgeOffset],
+    ],
+    true
+  );
   front.delete();
   front = fWithPins;
 
-  const bWithPins = addBottomPins(back, [[-fbX, D / 2 - wall / 2], [fbX, D / 2 - wall / 2]], true);
+  const bWithPins = addBottomFootAndPins(
+    back,
+    0,
+    D / 2 - footDepth / 2,
+    fbSpan,
+    [
+      [-fbX, D / 2 - edgeOffset],
+      [fbX, D / 2 - edgeOffset],
+    ],
+    true
+  );
   back.delete();
   back = bWithPins;
 
-  const lWithPins = addBottomPins(left, [[-W / 2 + wall / 2, -lrY], [-W / 2 + wall / 2, lrY]], false);
+  const lWithPins = addBottomFootAndPins(
+    left,
+    -W / 2 + footDepth / 2,
+    0,
+    lrSpan,
+    [
+      [-W / 2 + edgeOffset, -lrY],
+      [-W / 2 + edgeOffset, lrY],
+    ],
+    false
+  );
   left.delete();
   left = lWithPins;
 
-  const rWithPins = addBottomPins(right, [[W / 2 - wall / 2, -lrY], [W / 2 - wall / 2, lrY]], false);
+  const rWithPins = addBottomFootAndPins(
+    right,
+    W / 2 - footDepth / 2,
+    0,
+    lrSpan,
+    [
+      [W / 2 - edgeOffset, -lrY],
+      [W / 2 - edgeOffset, lrY],
+    ],
+    false
+  );
   right.delete();
   right = rWithPins;
 

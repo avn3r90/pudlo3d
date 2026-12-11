@@ -5,6 +5,8 @@ Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 ## [0.0.24] - 2026-12-11
 ### Dodano
 - **Złącze w kształcie litery T (`T-slot`)** oraz **pogrubione wewnętrzne słupki narożne** w trybie *Rozdziel na 5 części*, dzięki którym zaczepy w narożnikach są większe, głębsze i znacznie bardziej wytrzymałe (do wyboru *Złącze T* lub *Jaskółczy ogon*).
+### Poprawiono
+- Wzmocniono łączenie z dnem w trybie 5 części: dodano wewnętrzne stopki u dołu ścianek i cofnięto gniazda w dnie o `2,4 mm` od krawędzi (zostaje pełny, mocny brzeg dna zamiast cienkiej ścianki).
 
 ## [0.0.23] - 2026-12-11
 ### Dodano
