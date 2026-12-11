@@ -8,6 +8,7 @@ import type {
 } from '../../types/cad';
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
+import { HandleThumbnail, LidThumbnail } from './VisualThumbnails';
 
 interface LidSectionProps {
   params: BoxParams;
@@ -66,7 +67,7 @@ export const LidSection: React.FC<LidSectionProps> = ({
     <div className="section-body">
       <h2 className="section-heading">Pokrywka</h2>
 
-      <div className="segmented-3">
+      <div className="svg-tile-grid" role="radiogroup" aria-label="Typ pokrywki">
         {LID_OPTIONS.map((opt) => {
           const disabled =
             ((opt.value === 'sliding' ||
@@ -74,15 +75,19 @@ export const LidSection: React.FC<LidSectionProps> = ({
               opt.value === 'hinge') &&
               params.shape === 'round') ||
             (opt.value === 'screw' && params.shape === 'rect');
+          const active = params.lidType === opt.value;
           return (
             <button
               key={opt.value}
               type="button"
+              role="radio"
+              aria-checked={active}
               disabled={disabled}
-              className={params.lidType === opt.value ? 'active' : ''}
+              className={`svg-tile${active ? ' active' : ''}`}
               onClick={() => update('lidType', opt.value)}
             >
-              {opt.label}
+              <LidThumbnail type={opt.value} />
+              <span className="svg-tile-label">{opt.label}</span>
             </button>
           );
         })}
@@ -165,35 +170,49 @@ export const LidSection: React.FC<LidSectionProps> = ({
 
           {params.lidHandle.enabled && (
             <>
-              <div className="segmented-3">
-                {HANDLE_SHAPES.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={params.lidHandle.shape === opt.value ? 'active' : ''}
-                    onClick={() => {
-                      const nextHeight =
-                        opt.value === 'recess'
-                          ? Math.min(
-                              params.lidHandle.height,
-                              Math.max(0.6, Math.round((params.lidThickness - 0.8) * 10) / 10)
-                            )
-                          : params.lidHandle.shape === 'recess' && params.lidHandle.height < 4
-                            ? 12
-                            : params.lidHandle.height;
-                      onChange({
-                        ...params,
-                        lidHandle: {
-                          ...params.lidHandle,
-                          shape: opt.value,
-                          height: nextHeight,
-                        },
-                      });
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div
+                className="svg-tile-grid"
+                role="radiogroup"
+                aria-label="Kształt uchwytu"
+              >
+                {HANDLE_SHAPES.map((opt) => {
+                  const active = params.lidHandle.shape === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`svg-tile${active ? ' active' : ''}`}
+                      onClick={() => {
+                        const nextHeight =
+                          opt.value === 'recess'
+                            ? Math.min(
+                                params.lidHandle.height,
+                                Math.max(
+                                  0.6,
+                                  Math.round((params.lidThickness - 0.8) * 10) / 10
+                                )
+                              )
+                            : params.lidHandle.shape === 'recess' &&
+                                params.lidHandle.height < 4
+                              ? 12
+                              : params.lidHandle.height;
+                        onChange({
+                          ...params,
+                          lidHandle: {
+                            ...params.lidHandle,
+                            shape: opt.value,
+                            height: nextHeight,
+                          },
+                        });
+                      }}
+                    >
+                      <HandleThumbnail shape={opt.value} />
+                      <span className="svg-tile-label">{opt.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <NumberSlider

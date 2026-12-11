@@ -2,6 +2,7 @@ import React from 'react';
 import type { BoxParams, PatternFaces, PatternMode, PatternType } from '../../types/cad';
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
+import { PatternThumbnail } from './VisualThumbnails';
 
 interface PatternsSectionProps {
   params: BoxParams;
@@ -66,17 +67,23 @@ export const PatternsSection: React.FC<PatternsSectionProps> = ({
     <div className="section-body">
       <h2 className="section-heading">Wzory na ścianach</h2>
 
-      <div className="segmented-3">
-        {PATTERN_OPTIONS.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            className={params.patternType === opt.value ? 'active' : ''}
-            onClick={() => update('patternType', opt.value)}
-          >
-            {opt.label}
-          </button>
-        ))}
+      <div className="svg-tile-grid" role="radiogroup" aria-label="Wzór na ścianach">
+        {PATTERN_OPTIONS.map((opt) => {
+          const active = params.patternType === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              className={`svg-tile${active ? ' active' : ''}`}
+              onClick={() => update('patternType', opt.value)}
+            >
+              <PatternThumbnail type={opt.value} />
+              <span className="svg-tile-label">{opt.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {params.patternType !== 'none' && (

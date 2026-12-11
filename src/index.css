@@ -928,6 +928,67 @@ select {
   cursor: not-allowed;
 }
 
+.svg-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.svg-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 6px 6px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-align: center;
+  min-width: 0;
+}
+
+.svg-tile:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+
+.svg-tile.active {
+  border: 2px solid var(--accent);
+  padding: 6px 5px 5px;
+  color: var(--ink);
+}
+
+.svg-tile.active .svg-thumb {
+  color: var(--accent);
+}
+
+.svg-tile:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.svg-thumb {
+  width: 48px;
+  height: 30px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.svg-thumb-pattern {
+  width: 42px;
+  height: 28px;
+}
+
+.svg-tile-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
 .color-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

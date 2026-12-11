@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.27] - 2026-12-11
+### Zmieniono (Przeprojektowanie UI — Etap 3)
+- Zastąpiono listy przycisków w sekcjach **Pokrywka**, **Uchwyt** oraz **Wzory na ścianach** kafelkami z rysunkami SVG (`VisualThumbnails.tsx`, kreska `1.5 px`, `currentColor`, obrys aktywnego kafelka `2 px` w `--accent`).
+- Dodano przekroje SVG dla 7 typów pokrywek, sylwetki z boku dla 10 kształtów uchwytów oraz próbki motywów dla wszystkich 16 wzorów.
+
 ## [0.0.26] - 2026-12-11
 ### Zmieniono (Przeprojektowanie UI — Etap 2)
 - Podzielono `Sidebar.tsx` na modularne komponenty sekcji w `src/components/sections/` (`DimensionsSection`, `LidSection`, `DividersSection`, `PatternsSection`, `TextEngraveSection`, `SkadisSection`, `ColorsSection`).
