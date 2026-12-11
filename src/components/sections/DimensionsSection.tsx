@@ -9,6 +9,7 @@ import type {
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
 import { ToleranceTesterCard } from './ToleranceTesterCard';
+import { VisualToggleCard } from './VisualToggleCard';
 
 interface DimensionsSectionProps {
   params: BoxParams;
@@ -203,6 +204,26 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
               label="Pogrubiona górna krawędź"
               checked={params.topRimEnabled}
               onChange={(v) => update('topRimEnabled', v)}
+            />
+          )}
+
+          {!params.split5Parts && (
+            <VisualToggleCard
+              kind="bottom_chamfer"
+              title="Gładki dół bez rozlania"
+              description="Ścina dolną krawędź pod kątem 45° (0,45 mm), dzięki czemu pierwsza warstwa ze stołu nie haczy."
+              checked={params.bottomChamferEnabled}
+              onChange={(v) => update('bottomChamferEnabled', v)}
+            />
+          )}
+
+          {params.lidType === 'none' && !params.split5Parts && (
+            <VisualToggleCard
+              kind="stacking_lip"
+              title="Pudełko na pudełku (piętrowanie)"
+              description="Profilowane dno wchodzi w górny otwór takiego samego pudełka poniżej — bez podpór."
+              checked={params.stackingLipEnabled}
+              onChange={(v) => update('stackingLipEnabled', v)}
             />
           )}
 

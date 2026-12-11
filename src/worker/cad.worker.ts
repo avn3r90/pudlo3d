@@ -259,10 +259,82 @@ function buildGeometry(
   const outerSection = createBaseCrossSection(api, outerWidth, outerDepth, effectiveRadius, shape);
   const innerSection = outerSection.offset(-wallThickness, 'Round', 2, 32).simplify(1e-4);
 
-  const outerSolid = outerSection.extrude(outerHeight);
-  const cavityHeight = outerHeight - bottomThickness + 1;
+  const buildOuterSolidWithFeatures = (): Manifold => {
+    const useStack =
+      params.stackingLipEnabled &&
+      !params.split5Parts &&
+      lidType === 'none' &&
+      outerHeight > 6;
+    const chamfer = params.bottomChamferEnabled && !params.split5Parts ? 0.45 : 0;
+
+    if (useStack) {
+      const stepH = 1.8;
+      const rampH = Math.min(2.4, wallThickness + 0.35);
+      const stepInset = wallThickness + 0.25;
+      const footSec = outerSection.offset(-stepInset, 'Round', 2, 32).simplify(1e-4);
+      let footSolid: Manifold;
+      if (chamfer > 0) {
+        const footInset = footSec.offset(-chamfer, 'Round', 2, 32).simplify(1e-4);
+        const s0 = footInset.extrude(0.01);
+        const s1 = footSec.extrude(0.01).translate([0, 0, chamfer]);
+        const bevel = Manifold.hull([s0, s1]);
+        const rest = footSec.extrude(stepH - chamfer).translate([0, 0, chamfer]);
+        footSolid = bevel.add(rest);
+        footInset.delete();
+        s0.delete();
+        s1.delete();
+        bevel.delete();
+        rest.delete();
+      } else {
+        footSolid = footSec.extrude(stepH);
+      }
+
+      const r0 = footSec.extrude(0.01).translate([0, 0, stepH]);
+      const r1 = outerSection.extrude(0.01).translate([0, 0, stepH + rampH]);
+      const rampSolid = Manifold.hull([r0, r1]);
+      const upperSolid = outerSection
+        .extrude(Math.max(1, outerHeight - stepH - rampH))
+        .translate([0, 0, stepH + rampH]);
+
+      const combined = footSolid.add(rampSolid).add(upperSolid);
+      footSec.delete();
+      footSolid.delete();
+      r0.delete();
+      r1.delete();
+      rampSolid.delete();
+      upperSolid.delete();
+      return combined;
+    }
+
+    if (chamfer > 0) {
+      const insetSec = outerSection.offset(-chamfer, 'Round', 2, 32).simplify(1e-4);
+      const s0 = insetSec.extrude(0.01);
+      const s1 = outerSection.extrude(0.01).translate([0, 0, chamfer]);
+      const bevel = Manifold.hull([s0, s1]);
+      const upper = outerSection
+        .extrude(Math.max(1, outerHeight - chamfer))
+        .translate([0, 0, chamfer]);
+      const combined = bevel.add(upper);
+      insetSec.delete();
+      s0.delete();
+      s1.delete();
+      bevel.delete();
+      upper.delete();
+      return combined;
+    }
+
+    return outerSection.extrude(outerHeight);
+  };
+
+  const effectiveBottomZ =
+    params.stackingLipEnabled && !params.split5Parts && lidType === 'none' && outerHeight > 6
+      ? Math.max(bottomThickness, 2.0)
+      : bottomThickness;
+
+  const outerSolid = buildOuterSolidWithFeatures();
+  const cavityHeight = outerHeight - effectiveBottomZ + 1;
   const innerRaw = innerSection.extrude(cavityHeight);
-  const innerCavity = innerRaw.translate([0, 0, bottomThickness]);
+  const innerCavity = innerRaw.translate([0, 0, effectiveBottomZ]);
 
   let boxManifold = outerSolid.subtract(innerCavity);
 
@@ -1098,6 +1170,65 @@ function buildGeometry(
       const innerClip = innerClipRaw.translate([0, 0, bottomThickness]);
 
       dividersManifold = divTranslated.intersect(innerClip);
+
+      if (params.dividerFingerScoop && shape === 'rect') {
+        const halfT = params.dividerThickness / 2;
+        const xBounds: [number, number][] = [];
+        const sortedX = [...params.colSplits].sort((a, b) => a - b);
+        let prevX = -innerWidth / 2;
+        for (const f of sortedX) {
+          const cx = -innerWidth / 2 + f * innerWidth;
+          xBounds.push([prevX, cx - halfT]);
+          prevX = cx + halfT;
+        }
+        xBounds.push([prevX, innerWidth / 2]);
+
+        const yBounds: [number, number][] = [];
+        const sortedY = [...params.rowSplits].sort((a, b) => a - b);
+        let prevY = -innerDepth / 2;
+        for (const f of sortedY) {
+          const cy = -innerDepth / 2 + f * innerDepth;
+          yBounds.push([prevY, cy - halfT]);
+          prevY = cy + halfT;
+        }
+        yBounds.push([prevY, innerDepth / 2]);
+
+        const scoopWedges: Manifold[] = [];
+        for (const [x0, x1] of xBounds) {
+          const cellW = x1 - x0;
+          if (cellW < 4) continue;
+          const cx = (x0 + x1) / 2;
+          for (const [y0, y1] of yBounds) {
+            const cellD = y1 - y0;
+            const ramp = Math.min(8.5, cellD * 0.32, dividerHeight * 0.45);
+            if (ramp < 1.5) continue;
+            const botStrip = Manifold.cube([cellW, ramp, 0.2], true).translate([
+              cx,
+              y0 + ramp / 2,
+              bottomThickness + 0.1,
+            ]);
+            const frontStrip = Manifold.cube([cellW, 0.2, ramp], true).translate([
+              cx,
+              y0 + 0.1,
+              bottomThickness + ramp / 2,
+            ]);
+            const wedge = Manifold.hull([botStrip, frontStrip]);
+            botStrip.delete();
+            frontStrip.delete();
+            scoopWedges.push(wedge);
+          }
+        }
+        if (scoopWedges.length > 0) {
+          const allScoops = Manifold.union(scoopWedges);
+          for (const w of scoopWedges) w.delete();
+          const clippedScoops = allScoops.intersect(innerClip);
+          allScoops.delete();
+          const withScoops = dividersManifold.add(clippedScoops);
+          dividersManifold.delete();
+          clippedScoops.delete();
+          dividersManifold = withScoops;
+        }
+      }
 
       combined2d.delete();
       rawDiv.delete();

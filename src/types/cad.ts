@@ -179,6 +179,11 @@ export interface BoxParams {
   split5Parts: boolean;
   split5JointType: Split5JointType;
   split5Clearance: number;
+
+  // Etap B: Ergonomia druku i składania
+  bottomChamferEnabled: boolean;
+  dividerFingerScoop: boolean;
+  stackingLipEnabled: boolean;
 }
 
 export interface ComputedDimensions {

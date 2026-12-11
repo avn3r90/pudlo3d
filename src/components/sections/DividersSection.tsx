@@ -4,6 +4,7 @@ import { makeEvenSplits } from '../../utils/validation';
 import { DividerEditor2D } from '../DividerEditor2D';
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
+import { VisualToggleCard } from './VisualToggleCard';
 
 interface DividersSectionProps {
   params: BoxParams;
@@ -84,23 +85,34 @@ export const DividersSection: React.FC<DividersSectionProps> = ({
           )}
 
           {(params.dividerCols > 1 || params.dividerRows > 1) && (
-            <DividerEditor2D
-              innerWidth={dimensions.innerWidth}
-              innerDepth={dimensions.innerDepth}
-              dividerThickness={params.dividerThickness}
-              colSplits={params.colSplits}
-              rowSplits={params.rowSplits}
-              onChangeSplits={(colSplits, rowSplits) =>
-                onChange({ ...params, colSplits, rowSplits })
-              }
-              onResetEven={() =>
-                onChange({
-                  ...params,
-                  colSplits: makeEvenSplits(params.dividerCols),
-                  rowSplits: makeEvenSplits(params.dividerRows),
-                })
-              }
-            />
+            <>
+              {params.shape === 'rect' && (
+                <VisualToggleCard
+                  kind="finger_scoop"
+                  title="Łatwe wyjmowanie drobiazgów"
+                  description="Dodaje łagodną rampę z przodu na dnie każdej komory, żeby wygodnie wysuwać śrubki palcem."
+                  checked={params.dividerFingerScoop}
+                  onChange={(v) => update('dividerFingerScoop', v)}
+                />
+              )}
+              <DividerEditor2D
+                innerWidth={dimensions.innerWidth}
+                innerDepth={dimensions.innerDepth}
+                dividerThickness={params.dividerThickness}
+                colSplits={params.colSplits}
+                rowSplits={params.rowSplits}
+                onChangeSplits={(colSplits, rowSplits) =>
+                  onChange({ ...params, colSplits, rowSplits })
+                }
+                onResetEven={() =>
+                  onChange({
+                    ...params,
+                    colSplits: makeEvenSplits(params.dividerCols),
+                    rowSplits: makeEvenSplits(params.dividerRows),
+                  })
+                }
+              />
+            </>
           )}
         </>
       )}

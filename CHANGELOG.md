@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.31] - 2026-12-11
+### Dodano (Etap B — Ergonomia druku i składania z przekrojami SVG)
+- **Gładki dół bez rozlania** (`bottomChamferEnabled`): fazka 45° (`0,45 mm`) na dolnej krawędzi stykającej się ze stołem eliminująca „stopę słonia”.
+- **Pudełko na pudełku** (`stackingLipEnabled`): profilowane dno ze skosem 45° bez podpór, pozwalające piętrować otwarte pudełka tego samego rozmiaru.
+- **Łatwe wyjmowanie drobiazgów** (`dividerFingerScoop`): łagodna rampa z przodu na dnie każdej komory w organizerze z przegrodami.
+- Karty wyjaśniające z rysunkami przekrojów SVG (`VisualToggleCard.tsx`) i wpisami w wyszukiwarce funkcji.
+
 ## [0.0.30] - 2026-12-11
 ### Dodano (Etap A — „Test luzu przed drukiem”)
 - Generator **próbnika pasowania (STL)** w Web Workerze (`toleranceTestBuilder.ts`) dla wybranego typu pokrywki (`inset`, `overfit`, `sliding`, `sliding_dovetail`, `hinge`, `screw`) oraz złączy 5-częściowych (`tslot`, `dovetail`).

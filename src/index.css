@@ -1530,3 +1530,35 @@ select {
 .tolerance-btn {
   width: 100%;
 }
+
+.visual-toggle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.visual-toggle-card.active {
+  border-color: var(--accent);
+}
+
+.visual-toggle-body {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.visual-toggle-svg {
+  width: 76px;
+  height: 44px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.visual-toggle-card.active .visual-toggle-svg {
+  color: var(--accent);
+}

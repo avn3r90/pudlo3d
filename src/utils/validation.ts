@@ -123,6 +123,10 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   split5Parts: false,
   split5JointType: 'tslot',
   split5Clearance: 0.15,
+
+  bottomChamferEnabled: false,
+  dividerFingerScoop: false,
+  stackingLipEnabled: false,
 };
 
 function round2(value: number): number {
