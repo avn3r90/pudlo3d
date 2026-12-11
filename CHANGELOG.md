@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.34] - 2026-12-11
+### Dodano (Etap E — Standard Gridfinity 42×42 mm)
+- **Stopka Gridfinity** ([gridfinityBuilder.ts](src/worker/gridfinityBuilder.ts), `gridfinityEnabled`): automatycznie dopasowuje szerokość i głębokość pudełka do wielokrotności siatki `42 × 42 mm` (`1–6` jednostek) i dokleja profilowane stopki ze skosami 45° bez podpór.
+- Opcjonalne **otwory na magnesy `6 × 2 mm`** w narożnikach każdej stopki (`gridfinityMagnets`).
+- Karta z ilustracją SVG w sekcji **Wymiary** oraz wpis w wyszukiwarce funkcji.
+
 ## [0.0.33] - 2026-12-11
 ### Dodano (Etap D — Magnesy, zatrzaski klikające i regał na szufladki)
 - **Magnesy w narożnikach** (`magnetsEnabled`, średnica `3–12 mm`, grubość `1–5 mm`): gniazda na magnesy neodymowe w 4 narożnikach pudełka oraz pokrywki (`inset` / `overfit`).

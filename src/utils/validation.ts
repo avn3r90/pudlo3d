@@ -136,6 +136,11 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   drawerCols: 1,
   drawerRows: 2,
   drawerClearance: 0.4,
+
+  gridfinityEnabled: false,
+  gridfinityUnitsX: 2,
+  gridfinityUnitsY: 2,
+  gridfinityMagnets: true,
 };
 
 function round2(value: number): number {
@@ -150,11 +155,23 @@ export function computeDimensions(params: BoxParams): ComputedDimensions {
   const wall = params.wallThickness;
   const bottom = params.bottomThickness;
 
-  const outerWidth = round2(params.dimensionMode === 'outer' ? w : w + 2 * wall);
-  const outerDepth = round2(params.dimensionMode === 'outer' ? d : d + 2 * wall);
+  const outerWidth = round2(
+    params.gridfinityEnabled && !isRound && !params.split5Parts
+      ? params.gridfinityUnitsX * 42 - 0.5
+      : params.dimensionMode === 'outer'
+        ? w
+        : w + 2 * wall
+  );
+  const outerDepth = round2(
+    params.gridfinityEnabled && !isRound && !params.split5Parts
+      ? params.gridfinityUnitsY * 42 - 0.5
+      : params.dimensionMode === 'outer'
+        ? d
+        : d + 2 * wall
+  );
   const outerHeight = round2(params.dimensionMode === 'outer' ? h : h + bottom);
-  const innerWidth = round2(params.dimensionMode === 'outer' ? w - 2 * wall : w);
-  const innerDepth = round2(params.dimensionMode === 'outer' ? d - 2 * wall : d);
+  const innerWidth = round2(outerWidth - 2 * wall);
+  const innerDepth = round2(outerDepth - 2 * wall);
   const innerHeight = round2(params.dimensionMode === 'outer' ? h - bottom : h);
 
   let lidOuterWidth = 0;

@@ -27,6 +27,7 @@ const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'magnets', label: 'Magnesy w narożnikach pokrywki', keywords: 'magnesy neodymowe gniazda narozniki', section: 'lid', sectionLabel: 'Pokrywka' },
   { id: 'snap-fit', label: 'Zatrzask klikający (Snap-fit)', keywords: 'zatrzask klikajacy snap fit', section: 'lid', sectionLabel: 'Pokrywka' },
   { id: 'drawer-frame', label: 'Regał / obudowa na szufladki', keywords: 'regal obudowa szufladki szuflada polki', section: 'dimensions', sectionLabel: 'Wymiary' },
+  { id: 'gridfinity', label: 'Stopka Gridfinity (siatka 42×42 mm)', keywords: 'gridfinity 42mm kratka stopka warsztat', section: 'dimensions', sectionLabel: 'Wymiary' },
   { id: 'lid-handle', label: 'Kreator uchwytu na pokrywce (10 kształtów)', keywords: 'uchwyt galka palak luk stozek wglebienie', section: 'lid', sectionLabel: 'Pokrywka' },
   { id: 'dividers', label: 'Organizer z przegrodami (kolumny, rzędy, edytor 2D)', keywords: 'przegrody organizer kolumny rzedy komory', section: 'dividers', sectionLabel: 'Przegrody' },
   { id: 'pattern-type', label: 'Wzory na ścianach (plaster miodu, plecionka, serca...)', keywords: 'wzory plaster miodu plecionka serca gwiazdki trojkaty paski radelkowanie', section: 'patterns', sectionLabel: 'Wzory' },

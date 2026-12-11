@@ -7,7 +7,8 @@ export type VisualExplainKind =
   | 'finger_scoop'
   | 'magnets'
   | 'snap_fit'
-  | 'drawer_frame';
+  | 'drawer_frame'
+  | 'gridfinity';
 
 interface VisualToggleCardProps {
   kind: VisualExplainKind;
@@ -102,6 +103,16 @@ const ExplainSvg: React.FC<{ kind: VisualExplainKind }> = ({ kind }) => {
           <line x1="40" y1="39" x2="48" y2="39" />
           {/* Upper drawer inside */}
           <rect x="16" y="10" width="46" height="12" />
+        </>
+      )}
+
+      {kind === 'gridfinity' && (
+        <>
+          {/* Gridfinity 2-unit stepped base */}
+          <path d="M12 10 V24 L17 28 V36 L20 40 H38 L41 36 V28 H47 V36 L50 40 H68 L71 36 V28 L76 24 V10" />
+          {/* Base grid mat */}
+          <line x1="6" y1="44" x2="82" y2="44" />
+          <line x1="44" y1="40" x2="44" y2="47" />
         </>
       )}
     </svg>

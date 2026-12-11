@@ -274,6 +274,41 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
           {params.shape === 'rect' && !params.split5Parts && (
             <>
               <VisualToggleCard
+                kind="gridfinity"
+                title="Stopka Gridfinity (siatka 42 mm)"
+                description="Dopasowuje rozmiar do standardowej kratki warsztatowej 42×42 mm i dodaje profilowane stopki bez podpór."
+                checked={params.gridfinityEnabled}
+                onChange={(v) => update('gridfinityEnabled', v)}
+              />
+              {params.gridfinityEnabled && (
+                <>
+                  <NumberSlider
+                    label="Jednostki szerokości (×42 mm)"
+                    value={params.gridfinityUnitsX}
+                    min={1}
+                    max={6}
+                    step={1}
+                    unit="j."
+                    onChange={(v) => update('gridfinityUnitsX', v)}
+                  />
+                  <NumberSlider
+                    label="Jednostki głębokości (×42 mm)"
+                    value={params.gridfinityUnitsY}
+                    min={1}
+                    max={6}
+                    step={1}
+                    unit="j."
+                    onChange={(v) => update('gridfinityUnitsY', v)}
+                  />
+                  <ToggleSwitch
+                    label="Otwory na magnesy w stopkach (6×2 mm)"
+                    checked={params.gridfinityMagnets}
+                    onChange={(v) => update('gridfinityMagnets', v)}
+                  />
+                </>
+              )}
+
+              <VisualToggleCard
                 kind="drawer_frame"
                 title="Regał na szufladki"
                 description="Generuje obok pudełka gotową obudowę z półkami pod wybraną liczbę takich szufladek."

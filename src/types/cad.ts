@@ -194,6 +194,12 @@ export interface BoxParams {
   drawerCols: number;
   drawerRows: number;
   drawerClearance: number;
+
+  // Etap E: Standard Gridfinity (42 mm)
+  gridfinityEnabled: boolean;
+  gridfinityUnitsX: number;
+  gridfinityUnitsY: number;
+  gridfinityMagnets: boolean;
 }
 
 export interface ComputedDimensions {

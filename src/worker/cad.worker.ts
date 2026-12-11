@@ -17,6 +17,7 @@ import { applyScrewClosure } from './screwBuilder';
 import { buildHingeLidParts } from './hingeBuilder';
 import { buildToleranceTestParts } from './toleranceTestBuilder';
 import { buildDrawerFrameManifold } from './drawerFrameBuilder';
+import { buildGridfinityBase } from './gridfinityBuilder';
 
 let manifoldApiPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -251,16 +252,31 @@ function buildGeometry(
     colors,
   } = params;
 
+  const useGridfinity =
+    params.gridfinityEnabled && shape === 'rect' && !params.split5Parts;
   const effectiveRadius = params.split5Parts
     ? 0
-    : lidType === 'sliding' || lidType === 'sliding_dovetail'
-      ? Math.min(cornerRadius, wallThickness * 1.5)
-      : cornerRadius;
+    : useGridfinity
+      ? 3.75
+      : lidType === 'sliding' || lidType === 'sliding_dovetail'
+        ? Math.min(cornerRadius, wallThickness * 1.5)
+        : cornerRadius;
 
   const outerSection = createBaseCrossSection(api, outerWidth, outerDepth, effectiveRadius, shape);
   const innerSection = outerSection.offset(-wallThickness, 'Round', 2, 32).simplify(1e-4);
 
   const buildOuterSolidWithFeatures = (): Manifold => {
+    if (useGridfinity) {
+      const gfBase = buildGridfinityBase(api, params);
+      const upper = outerSection
+        .extrude(Math.max(2, outerHeight - 4.75))
+        .translate([0, 0, 4.75]);
+      const combined = gfBase.add(upper);
+      gfBase.delete();
+      upper.delete();
+      return combined;
+    }
+
     const useStack =
       params.stackingLipEnabled &&
       !params.split5Parts &&
@@ -327,8 +343,9 @@ function buildGeometry(
     return outerSection.extrude(outerHeight);
   };
 
-  const effectiveBottomZ =
-    params.stackingLipEnabled && !params.split5Parts && lidType === 'none' && outerHeight > 6
+  const effectiveBottomZ = useGridfinity
+    ? Math.max(bottomThickness + 4.75, 6.75)
+    : params.stackingLipEnabled && !params.split5Parts && lidType === 'none' && outerHeight > 6
       ? Math.max(bottomThickness, 2.0)
       : bottomThickness;
 
