@@ -49,6 +49,18 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     bottom: false,
     lid: false,
   },
+
+  colors: {
+    body: '#3b82f6',
+    bottom: '#3b82f6',
+    dividers: '#10b981',
+    lid: '#f59e0b',
+    pattern: '#e11d48',
+    stripeEnabled: false,
+    stripeColor: '#f8fafc',
+    stripeZ: 22,
+    stripeHeight: 6,
+  },
 };
 
 function round2(value: number): number {
@@ -285,6 +297,26 @@ export function validateBoxParams(params: BoxParams): ValidationResult {
       warnings.push(
         'Wypukły wzór na pokrywce nakładanej będzie skierowany do stołu w pozycji do druku — lepiej użyć wzoru wklęsłego lub na wylot.'
       );
+    }
+
+    if (
+      params.patternMode !== 'through' &&
+      hasSideFace &&
+      params.colors.pattern.toLowerCase() !== params.colors.body.toLowerCase()
+    ) {
+      warnings.push(
+        'Osobny kolor wzoru na pionowych ściankach wymusza częste zmiany filamentu na każdej warstwie. Do szybkiego druku lepiej użyć poziomego paska koloru lub kolorowego dna/pokrywki.'
+      );
+    }
+  }
+
+  // Walidacja paska wysokości
+  if (params.colors.stripeEnabled) {
+    if (params.colors.stripeHeight < 0.4) {
+      errors.push('Wysokość paska koloru musi wynosić co najmniej 0,4 mm.');
+    }
+    if (params.colors.stripeZ < 0 || params.colors.stripeZ >= dimensions.outerHeight) {
+      errors.push('Pozycja Z paska musi mieścić się w wysokości pudełka.');
     }
   }
 

@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import type { MeshPartData } from '../types/cad';
 
 /**
@@ -14,7 +15,6 @@ export function buildBinaryStlBlob(parts: MeshPartData[]): Blob {
   const buffer = new ArrayBuffer(bufferLength);
   const view = new DataView(buffer);
 
-  // 80-bajtowy nagłówek ASCII
   const header = 'pudlo3d binary STL (units: mm)';
   for (let i = 0; i < header.length && i < 80; i++) {
     view.setUint8(i, header.charCodeAt(i));
@@ -44,7 +44,6 @@ export function buildBinaryStlBlob(parts: MeshPartData[]): Blob {
       const cy = positions[i2 + 1];
       const cz = positions[i2 + 2];
 
-      // Normalna trójkąta: (B - A) x (C - A)
       const ux = bx - ax;
       const uy = by - ay;
       const uz = bz - az;
@@ -88,6 +87,37 @@ export function buildBinaryStlBlob(parts: MeshPartData[]): Blob {
   }
 
   return new Blob([buffer], { type: 'application/octet-stream' });
+}
+
+/**
+ * Pakuje osobne pliki STL dla każdego koloru do jednego archiwum ZIP,
+ * zachowując wspólny układ współrzędnych.
+ */
+export async function buildStlColorZipBlob(parts: MeshPartData[]): Promise<Blob> {
+  const zip = new JSZip();
+  const byColor = new Map<string, MeshPartData[]>();
+
+  for (const part of parts) {
+    const key = part.color.toLowerCase();
+    const list = byColor.get(key) ?? [];
+    list.push(part);
+    byColor.set(key, list);
+  }
+
+  let idx = 1;
+  for (const [colorHex, group] of byColor.entries()) {
+    const names = group.map((p) => p.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')).join('_');
+    const cleanHex = colorHex.replace('#', '');
+    const stlBlob = buildBinaryStlBlob(group);
+    zip.file(`${idx}_${names}_${cleanHex}.stl`, stlBlob);
+    idx++;
+  }
+
+  return zip.generateAsync({
+    type: 'blob',
+    compression: 'DEFLATE',
+    compressionOptions: { level: 6 },
+  });
 }
 
 export function triggerFileDownload(blob: Blob, filename: string): void {

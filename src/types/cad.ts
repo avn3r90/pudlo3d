@@ -16,6 +16,18 @@ export interface PatternFaces {
   lid: boolean;
 }
 
+export interface ColorSettings {
+  body: string;
+  bottom: string;
+  dividers: string;
+  lid: string;
+  pattern: string;
+  stripeEnabled: boolean;
+  stripeColor: string;
+  stripeZ: number;
+  stripeHeight: number;
+}
+
 export interface BoxParams {
   shape: BoxShape;
   dimensionMode: DimensionMode;
@@ -52,6 +64,9 @@ export interface BoxParams {
   patternBottomMargin: number;
   patternTopMargin: number;
   patternFaces: PatternFaces;
+
+  // Etap 4: Kolory i pasek wysokości
+  colors: ColorSettings;
 }
 
 export interface ComputedDimensions {
@@ -82,16 +97,18 @@ export interface MeshPartData {
   triangleCount: number;
 }
 
+export type WorkerPurpose = 'preview' | 'export-stl' | 'export-stl-zip' | 'export-3mf';
+
 export interface WorkerRequest {
   requestId: number;
   params: BoxParams;
   viewMode: ViewMode;
-  purpose?: 'preview' | 'export-stl' | 'export-3mf';
+  purpose?: WorkerPurpose;
 }
 
 export interface WorkerResponse {
   requestId: number;
-  purpose: 'preview' | 'export-stl' | 'export-3mf';
+  purpose: WorkerPurpose;
   parts: MeshPartData[];
   dimensions: ComputedDimensions;
   totalVolumeMm3: number;

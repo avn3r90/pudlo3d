@@ -1,7 +1,8 @@
 import React from 'react';
-import { AlertTriangle, Box, Download, FileBox, Grid3X3, Layers } from 'lucide-react';
+import { AlertTriangle, Box, Download, FileArchive, FileBox, Grid3X3, Layers, Palette } from 'lucide-react';
 import type {
   BoxParams,
+  ColorSettings,
   LidType,
   PatternFaces,
   PatternMode,
@@ -19,6 +20,7 @@ interface SidebarProps {
   canExport: boolean;
   onChange: (next: BoxParams) => void;
   onExportStl: () => void;
+  onExportStlZip: () => void;
   onExport3mf: () => void;
 }
 
@@ -60,10 +62,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
   canExport,
   onChange,
   onExportStl,
+  onExportStlZip,
   onExport3mf,
 }) => {
   const update = <K extends keyof BoxParams>(key: K, value: BoxParams[K]) => {
     onChange({ ...params, [key]: value });
+  };
+
+  const updateColor = <K extends keyof ColorSettings>(key: K, value: ColorSettings[K]) => {
+    onChange({
+      ...params,
+      colors: {
+        ...params.colors,
+        [key]: value,
+      },
+    });
   };
 
   const handleColsChange = (cols: number) => {
@@ -485,6 +498,108 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
+        <div className="section-card">
+          <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Palette size={14} /> Kolory (3MF / STL ZIP)
+          </h2>
+
+          <div className="color-grid">
+            <label className="color-item">
+              <span>Korpus</span>
+              <input
+                type="color"
+                value={params.colors.body}
+                onChange={(e) => updateColor('body', e.target.value)}
+              />
+            </label>
+
+            <label className="color-item">
+              <span>Dno</span>
+              <input
+                type="color"
+                value={params.colors.bottom}
+                onChange={(e) => updateColor('bottom', e.target.value)}
+              />
+            </label>
+
+            {params.lidType !== 'none' && (
+              <label className="color-item">
+                <span>Pokrywka</span>
+                <input
+                  type="color"
+                  value={params.colors.lid}
+                  onChange={(e) => updateColor('lid', e.target.value)}
+                />
+              </label>
+            )}
+
+            {params.dividersEnabled && (
+              <label className="color-item">
+                <span>Przegrody</span>
+                <input
+                  type="color"
+                  value={params.colors.dividers}
+                  onChange={(e) => updateColor('dividers', e.target.value)}
+                />
+              </label>
+            )}
+
+            {params.patternType !== 'none' && params.patternMode !== 'through' && (
+              <label className="color-item">
+                <span>Wzór</span>
+                <input
+                  type="color"
+                  value={params.colors.pattern}
+                  onChange={(e) => updateColor('pattern', e.target.value)}
+                />
+              </label>
+            )}
+          </div>
+
+          <div className="section-toggle-row" style={{ marginTop: 4 }}>
+            <span className="param-label">Pasek koloru na wysokości</span>
+            <label className="switch-label">
+              <input
+                type="checkbox"
+                checked={params.colors.stripeEnabled}
+                onChange={(e) => updateColor('stripeEnabled', e.target.checked)}
+              />
+              <span>{params.colors.stripeEnabled ? 'Tak' : 'Nie'}</span>
+            </label>
+          </div>
+
+          {params.colors.stripeEnabled && (
+            <>
+              <div className="color-grid">
+                <label className="color-item">
+                  <span>Kolor paska</span>
+                  <input
+                    type="color"
+                    value={params.colors.stripeColor}
+                    onChange={(e) => updateColor('stripeColor', e.target.value)}
+                  />
+                </label>
+              </div>
+              <NumberSlider
+                label="Pozycja Z paska"
+                value={params.colors.stripeZ}
+                min={0}
+                max={Math.max(1, validation.dimensions.outerHeight - 1)}
+                step={0.5}
+                onChange={(v) => updateColor('stripeZ', v)}
+              />
+              <NumberSlider
+                label="Wysokość paska"
+                value={params.colors.stripeHeight}
+                min={0.6}
+                max={50}
+                step={0.5}
+                onChange={(v) => updateColor('stripeHeight', v)}
+              />
+            </>
+          )}
+        </div>
+
         {validation.errors.map((err, i) => (
           <div key={`err-${i}`} className="alert alert-error">
             <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -500,26 +615,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </div>
 
-      <div className="sidebar-footer">
+      <div className="sidebar-footer-3">
         <button
           type="button"
           className="btn btn-secondary"
           disabled={!canExport}
           onClick={onExportStl}
-          title="Eksport w pozycji gotowej do druku"
+          title="Jeden plik STL całości w pozycji do druku"
         >
-          <Download size={16} />
-          Eksport STL
+          <Download size={15} />
+          STL
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          disabled={!canExport}
+          onClick={onExportStlZip}
+          title="Paczka ZIP z osobnymi plikami STL na każdy kolor"
+        >
+          <FileArchive size={15} />
+          STL ZIP
         </button>
         <button
           type="button"
           className="btn btn-primary"
           disabled={!canExport}
           onClick={onExport3mf}
-          title="Eksport w pozycji gotowej do druku"
+          title="Wielokolorowy 3MF dla OrcaSlicer i ElegooSlicer"
         >
-          <FileBox size={16} />
-          Eksport 3MF
+          <FileBox size={15} />
+          3MF (kolor)
         </button>
       </div>
     </aside>

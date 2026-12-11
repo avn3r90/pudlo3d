@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import pkg from '../package.json';
 import type { BedSize, BoxParams, MeshPartData, ViewMode, WorkerResponse } from './types/cad';
 import { DEFAULT_BOX_PARAMS, validateBoxParams } from './utils/validation';
-import { buildBinaryStlBlob, triggerFileDownload } from './utils/exportStl';
+import { buildBinaryStlBlob, buildStlColorZipBlob, triggerFileDownload } from './utils/exportStl';
 import { build3mfBlob } from './utils/export3mf';
 import { Sidebar } from './components/Sidebar';
 import { Viewport3D } from './components/Viewport3D';
@@ -32,7 +32,11 @@ export const App: React.FC = () => {
     worker.onmessage = async (event: MessageEvent<WorkerResponse>) => {
       const msg = event.data;
 
-      if (msg.purpose === 'export-stl' || msg.purpose === 'export-3mf') {
+      if (
+        msg.purpose === 'export-stl' ||
+        msg.purpose === 'export-stl-zip' ||
+        msg.purpose === 'export-3mf'
+      ) {
         if (msg.requestId !== exportReqIdRef.current || msg.error || msg.parts.length === 0) {
           return;
         }
@@ -41,6 +45,9 @@ export const App: React.FC = () => {
         if (msg.purpose === 'export-stl') {
           const blob = buildBinaryStlBlob(msg.parts);
           triggerFileDownload(blob, `${baseName}.stl`);
+        } else if (msg.purpose === 'export-stl-zip') {
+          const blob = await buildStlColorZipBlob(msg.parts);
+          triggerFileDownload(blob, `${baseName}_kolory_stl.zip`);
         } else {
           const blob = await build3mfBlob(msg.parts);
           triggerFileDownload(blob, `${baseName}.3mf`);
@@ -117,6 +124,23 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleExportStlZip = async () => {
+    if (parts.length === 0) return;
+    if (viewMode === 'print' || params.lidType === 'none') {
+      const blob = await buildStlColorZipBlob(parts);
+      const d = validation.dimensions;
+      triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}_kolory_stl.zip`);
+      return;
+    }
+    const nextId = ++exportReqIdRef.current;
+    workerRef.current?.postMessage({
+      requestId: nextId,
+      params,
+      viewMode: 'print',
+      purpose: 'export-stl-zip',
+    });
+  };
+
   const handleExport3mf = async () => {
     if (parts.length === 0) return;
     if (viewMode === 'print' || params.lidType === 'none') {
@@ -145,6 +169,7 @@ export const App: React.FC = () => {
         canExport={canExport}
         onChange={setParams}
         onExportStl={handleExportStl}
+        onExportStlZip={handleExportStlZip}
         onExport3mf={handleExport3mf}
       />
       <Viewport3D

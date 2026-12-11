@@ -1,6 +1,13 @@
 import Module, { type ManifoldToplevel, type CrossSection, type Manifold } from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
-import type { BoxParams, MeshPartData, ViewMode, WorkerRequest, WorkerResponse } from '../types/cad';
+import type {
+  BoxParams,
+  MeshPartData,
+  ViewMode,
+  WorkerPurpose,
+  WorkerRequest,
+  WorkerResponse,
+} from '../types/cad';
 import { validateBoxParams } from '../utils/validation';
 import { buildPattern2D } from './patternBuilder';
 
@@ -99,6 +106,66 @@ function maskDividerStrips2D(
   return result;
 }
 
+function positionLidManifold(
+  lid: Manifold,
+  params: BoxParams,
+  dimensions: ReturnType<typeof validateBoxParams>['dimensions'],
+  viewMode: ViewMode
+): Manifold {
+  const { lidType, lidThickness, lidSkirtHeight, wallThickness, lidClearance } = params;
+  const { outerWidth, outerDepth, innerWidth, innerDepth, lidOuterWidth } = dimensions;
+
+  if (lidType === 'inset') {
+    const z =
+      viewMode === 'assembled'
+        ? dimensions.outerHeight - lidThickness
+        : viewMode === 'exploded'
+          ? dimensions.outerHeight + 35
+          : 0;
+    const x = viewMode === 'print' ? outerWidth / 2 + lidOuterWidth / 2 + 15 : 0;
+    if (x === 0 && z === 0) return lid;
+    return lid.translate([x, 0, z]);
+  }
+
+  if (lidType === 'overfit') {
+    if (viewMode === 'assembled') {
+      return lid.translate([0, 0, dimensions.outerHeight - lidSkirtHeight]);
+    }
+    if (viewMode === 'exploded') {
+      return lid.translate([0, 0, dimensions.outerHeight + 35]);
+    }
+    const flipped = lid.rotate([180, 0, 0]);
+    const extraZ =
+      params.patternType !== 'none' &&
+      params.patternMode === 'emboss' &&
+      params.patternFaces.lid
+        ? params.patternDepth
+        : 0;
+    const moved = flipped.translate([
+      outerWidth / 2 + lidOuterWidth / 2 + 15,
+      0,
+      lidSkirtHeight + lidThickness + extraZ,
+    ]);
+    flipped.delete();
+    return moved;
+  }
+
+  // sliding
+  const topLip = 1.6;
+  const grooveDepth = wallThickness * 0.5;
+  const zLidBottom = dimensions.outerHeight - topLip - lidThickness;
+  const lidW = innerWidth + 2 * (grooveDepth - lidClearance);
+  const lidD = innerDepth + grooveDepth + wallThickness - lidClearance;
+
+  if (viewMode === 'assembled') {
+    return lid.translate([0, (lidD - outerDepth) / 2, zLidBottom]);
+  }
+  if (viewMode === 'exploded') {
+    return lid.translate([0, (lidD - outerDepth) / 2 - outerDepth * 0.65, zLidBottom]);
+  }
+  return lid.translate([outerWidth / 2 + lidW / 2 + 15, 0, 0]);
+}
+
 function buildGeometry(
   api: ManifoldToplevel,
   params: BoxParams,
@@ -109,7 +176,7 @@ function buildGeometry(
 } {
   const { CrossSection, Manifold } = api;
   const { dimensions } = validateBoxParams(params);
-  const { outerWidth, outerDepth, outerHeight, innerWidth, innerDepth, lidOuterWidth } = dimensions;
+  const { outerWidth, outerDepth, outerHeight, innerWidth, innerDepth } = dimensions;
   const {
     wallThickness,
     bottomThickness,
@@ -120,6 +187,7 @@ function buildGeometry(
     lidClearance,
     lidSkirtHeight,
     lidLipWidth,
+    colors,
   } = params;
 
   const effectiveRadius =
@@ -216,7 +284,13 @@ function buildGeometry(
     cutCombined.delete();
   }
 
-  // Wzory na ścianach korpusu i dnie
+  // Wzory na ścianach korpusu i dnie + opcjonalne rozdzielenie koloru wzoru
+  const patternColorParts: Manifold[] = [];
+  const separatePatternColor =
+    params.patternType !== 'none' &&
+    params.patternMode !== 'through' &&
+    colors.pattern.toLowerCase() !== colors.body.toLowerCase();
+
   if (params.patternType !== 'none') {
     const {
       patternMode,
@@ -255,7 +329,6 @@ function buildGeometry(
     if (shape === 'rect' && safeH >= 4) {
       const uMargin = Math.max(wallThickness, effectiveRadius) + patternEdgeMargin;
 
-      // Przód (-Y) i Tył (+Y)
       const fbW = outerWidth - 2 * uMargin;
       if (fbW >= 4 && (patternFaces.front || patternFaces.back)) {
         let safeFB = CrossSection.square([fbW, safeH], true).translate([0, vCenter]);
@@ -309,7 +382,6 @@ function buildGeometry(
         }
       }
 
-      // Lewa (-X) i Prawa (+X)
       const lrW = outerDepth - 2 * uMargin;
       if (lrW >= 4 && (patternFaces.left || patternFaces.right)) {
         let safeLR = CrossSection.square([lrW, safeH], true).translate([0, vCenter]);
@@ -366,7 +438,7 @@ function buildGeometry(
       }
     }
 
-    // Dno (bottom)
+    // Dno
     if (patternFaces.bottom) {
       let safeBot = innerSection.offset(-patternEdgeMargin, 'Round', 2, 24).simplify(1e-4);
       if (params.dividersEnabled) {
@@ -422,6 +494,13 @@ function buildGeometry(
     if (boxSubParts.length > 0) {
       const allSub = Manifold.union(boxSubParts);
       for (const p of boxSubParts) p.delete();
+
+      if (separatePatternColor && patternMode === 'deboss') {
+        const inlay = boxManifold.intersect(allSub);
+        if (!inlay.isEmpty()) patternColorParts.push(inlay);
+        else inlay.delete();
+      }
+
       const nextBox = boxManifold.subtract(allSub);
       boxManifold.delete();
       allSub.delete();
@@ -431,10 +510,18 @@ function buildGeometry(
     if (boxAddParts.length > 0) {
       const allAdd = Manifold.union(boxAddParts);
       for (const p of boxAddParts) p.delete();
-      const nextBox = boxManifold.add(allAdd);
-      boxManifold.delete();
-      allAdd.delete();
-      boxManifold = nextBox;
+
+      if (separatePatternColor && patternMode === 'emboss') {
+        const relief = allAdd.subtract(boxManifold);
+        if (!relief.isEmpty()) patternColorParts.push(relief);
+        else relief.delete();
+        allAdd.delete();
+      } else {
+        const nextBox = boxManifold.add(allAdd);
+        boxManifold.delete();
+        allAdd.delete();
+        boxManifold = nextBox;
+      }
     }
   }
 
@@ -485,8 +572,51 @@ function buildGeometry(
     }
   }
 
+  // Rozdzielenie dna i korpusu oraz paska wysokości (bez nakładania)
+  let bottomManifold: Manifold | null = null;
+  let bodyManifold: Manifold = boxManifold;
+
+  if (colors.bottom.toLowerCase() !== colors.body.toLowerCase()) {
+    const botSlabRaw = Manifold.cube([outerWidth + 4, outerDepth + 4, bottomThickness], true);
+    const botSlab = botSlabRaw.translate([0, 0, bottomThickness / 2]);
+    bottomManifold = bodyManifold.intersect(botSlab);
+    const nextBody = bodyManifold.subtract(botSlab);
+    bodyManifold.delete();
+    bodyManifold = nextBody;
+    botSlabRaw.delete();
+    botSlab.delete();
+  }
+
+  let stripeManifold: Manifold | null = null;
+  if (colors.stripeEnabled && colors.stripeHeight >= 0.4) {
+    const stripeRaw = Manifold.cube([outerWidth + 20, outerDepth + 20, colors.stripeHeight], true);
+    const stripeBox = stripeRaw.translate([0, 0, colors.stripeZ + colors.stripeHeight / 2]);
+    stripeRaw.delete();
+
+    const stripeBody = bodyManifold.intersect(stripeBox);
+    const nextBody = bodyManifold.subtract(stripeBox);
+    bodyManifold.delete();
+    bodyManifold = nextBody;
+
+    if (bottomManifold) {
+      const stripeBot = bottomManifold.intersect(stripeBox);
+      const nextBot = bottomManifold.subtract(stripeBox);
+      bottomManifold.delete();
+      bottomManifold = nextBot;
+      stripeManifold = stripeBody.add(stripeBot);
+      stripeBody.delete();
+      stripeBot.delete();
+    } else {
+      stripeManifold = stripeBody;
+    }
+
+    stripeBox.delete();
+  }
+
   // Budowanie pokrywki
   let lidManifold: Manifold | null = null;
+  let lidPatternManifold: Manifold | null = null;
+
   if (lidType !== 'none') {
     let lidBaseSec: CrossSection | null = null;
     let lidTopZ = lidThickness;
@@ -527,7 +657,6 @@ function buildGeometry(
       lidManifold = lidBaseSec.extrude(lidThickness);
     }
 
-    // Wzór na pokrywce
     if (lidManifold && lidBaseSec && params.patternType !== 'none' && params.patternFaces.lid) {
       const safeLid = lidBaseSec
         .offset(-params.patternEdgeMargin, 'Round', 2, 24)
@@ -544,6 +673,8 @@ function buildGeometry(
 
       if (patLid) {
         const { patternMode, patternDepth } = params;
+        const separateLidPattern =
+          patternMode !== 'through' && colors.pattern.toLowerCase() !== colors.lid.toLowerCase();
         const d =
           patternMode === 'through'
             ? lidThickness + 1.0
@@ -562,16 +693,28 @@ function buildGeometry(
           lidManifold = next;
         } else if (patternMode === 'deboss') {
           const cut = rawPat.translate([0, 0, lidTopZ - patternDepth]);
+          if (separateLidPattern) {
+            const inlay = lidManifold.intersect(cut);
+            if (!inlay.isEmpty()) lidPatternManifold = inlay;
+            else inlay.delete();
+          }
           const next = lidManifold.subtract(cut);
           lidManifold.delete();
           cut.delete();
           lidManifold = next;
         } else {
           const add = rawPat.translate([0, 0, lidTopZ - 0.3]);
-          const next = lidManifold.add(add);
-          lidManifold.delete();
-          add.delete();
-          lidManifold = next;
+          if (separateLidPattern) {
+            const relief = add.subtract(lidManifold);
+            if (!relief.isEmpty()) lidPatternManifold = relief;
+            else relief.delete();
+            add.delete();
+          } else {
+            const next = lidManifold.add(add);
+            lidManifold.delete();
+            add.delete();
+            lidManifold = next;
+          }
         }
         rawPat.delete();
       }
@@ -579,73 +722,24 @@ function buildGeometry(
 
     lidBaseSec?.delete();
 
-    // Pozycjonowanie pokrywki wg viewMode
     if (lidManifold) {
-      if (lidType === 'inset') {
-        const z =
-          viewMode === 'assembled'
-            ? outerHeight - lidThickness
-            : viewMode === 'exploded'
-              ? outerHeight + 35
-              : 0;
-        const x = viewMode === 'print' ? outerWidth / 2 + lidOuterWidth / 2 + 15 : 0;
-        if (x !== 0 || z !== 0) {
-          const moved = lidManifold.translate([x, 0, z]);
-          lidManifold.delete();
-          lidManifold = moved;
-        }
-      } else if (lidType === 'overfit') {
-        if (viewMode === 'assembled') {
-          const moved = lidManifold.translate([0, 0, outerHeight - lidSkirtHeight]);
-          lidManifold.delete();
-          lidManifold = moved;
-        } else if (viewMode === 'exploded') {
-          const moved = lidManifold.translate([0, 0, outerHeight + 35]);
-          lidManifold.delete();
-          lidManifold = moved;
-        } else {
-          const flipped = lidManifold.rotate([180, 0, 0]);
-          const extraZ =
-            params.patternType !== 'none' &&
-            params.patternMode === 'emboss' &&
-            params.patternFaces.lid
-              ? params.patternDepth
-              : 0;
-          const moved = flipped.translate([
-            outerWidth / 2 + lidOuterWidth / 2 + 15,
-            0,
-            lidSkirtHeight + lidThickness + extraZ,
-          ]);
-          lidManifold.delete();
-          flipped.delete();
-          lidManifold = moved;
-        }
-      } else if (lidType === 'sliding') {
-        const topLip = 1.6;
-        const grooveDepth = wallThickness * 0.5;
-        const zLidBottom = outerHeight - topLip - lidThickness;
-        const lidW = innerWidth + 2 * (grooveDepth - lidClearance);
-        const lidD = innerDepth + grooveDepth + wallThickness - lidClearance;
-
-        if (viewMode === 'assembled') {
-          const moved = lidManifold.translate([0, (lidD - outerDepth) / 2, zLidBottom]);
-          lidManifold.delete();
-          lidManifold = moved;
-        } else if (viewMode === 'exploded') {
-          const moved = lidManifold.translate([
-            0,
-            (lidD - outerDepth) / 2 - outerDepth * 0.65,
-            zLidBottom,
-          ]);
-          lidManifold.delete();
-          lidManifold = moved;
-        } else {
-          const moved = lidManifold.translate([outerWidth / 2 + lidW / 2 + 15, 0, 0]);
-          lidManifold.delete();
-          lidManifold = moved;
-        }
+      const movedLid = positionLidManifold(lidManifold, params, dimensions, viewMode);
+      if (movedLid !== lidManifold) {
+        lidManifold.delete();
+        lidManifold = movedLid;
       }
     }
+    if (lidPatternManifold) {
+      const movedPat = positionLidManifold(lidPatternManifold, params, dimensions, viewMode);
+      if (movedPat !== lidPatternManifold) {
+        lidPatternManifold.delete();
+        lidPatternManifold = movedPat;
+      }
+    }
+  }
+
+  if (lidPatternManifold) {
+    patternColorParts.push(lidPatternManifold);
   }
 
   outerSection.delete();
@@ -654,36 +748,33 @@ function buildGeometry(
   const parts: MeshPartData[] = [];
   let totalVolumeMm3 = 0;
 
-  const boxData = extractMeshBuffers(boxManifold);
-  boxManifold.delete();
-  totalVolumeMm3 += boxData.volumeMm3;
-  parts.push({
-    name: 'Korpus',
-    color: '#3b82f6',
-    ...boxData,
-  });
+  const pushPart = (name: string, color: string, m: Manifold | null) => {
+    if (!m) return;
+    if (m.isEmpty() || m.volume() < 0.001) {
+      m.delete();
+      return;
+    }
+    const data = extractMeshBuffers(m);
+    m.delete();
+    totalVolumeMm3 += data.volumeMm3;
+    parts.push({ name, color, ...data });
+  };
 
-  if (dividersManifold) {
-    const divData = extractMeshBuffers(dividersManifold);
-    dividersManifold.delete();
-    totalVolumeMm3 += divData.volumeMm3;
-    parts.push({
-      name: 'Przegrody',
-      color: '#10b981',
-      ...divData,
-    });
+  pushPart('Korpus', colors.body, bodyManifold);
+  pushPart('Dno', colors.bottom, bottomManifold);
+  pushPart('Pasek', colors.stripeColor, stripeManifold);
+  pushPart('Przegrody', colors.dividers, dividersManifold);
+
+  if (patternColorParts.length > 0) {
+    const patCombined =
+      patternColorParts.length === 1 ? patternColorParts[0] : Manifold.union(patternColorParts);
+    if (patternColorParts.length > 1) {
+      for (const p of patternColorParts) p.delete();
+    }
+    pushPart('Wzór', colors.pattern, patCombined);
   }
 
-  if (lidManifold) {
-    const lidData = extractMeshBuffers(lidManifold);
-    lidManifold.delete();
-    totalVolumeMm3 += lidData.volumeMm3;
-    parts.push({
-      name: 'Pokrywka',
-      color: '#f59e0b',
-      ...lidData,
-    });
-  }
+  pushPart('Pokrywka', colors.lid, lidManifold);
 
   return { parts, totalVolumeMm3 };
 }
@@ -696,7 +787,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   if (!validation.valid) {
     const response: WorkerResponse = {
       requestId,
-      purpose,
+      purpose: purpose as WorkerPurpose,
       parts: [],
       dimensions: validation.dimensions,
       totalVolumeMm3: 0,
@@ -719,7 +810,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
     const response: WorkerResponse = {
       requestId,
-      purpose,
+      purpose: purpose as WorkerPurpose,
       parts,
       dimensions: validation.dimensions,
       totalVolumeMm3,
@@ -731,7 +822,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     const message = err instanceof Error ? err.message : 'Nieznany błąd podczas generowania geometrii.';
     const response: WorkerResponse = {
       requestId,
-      purpose,
+      purpose: purpose as WorkerPurpose,
       parts: [],
       dimensions: validation.dimensions,
       totalVolumeMm3: 0,
