@@ -65,6 +65,7 @@ const LID_OPTIONS: { value: LidType; label: string }[] = [
   { value: 'sliding', label: 'Wsuwana' },
   { value: 'sliding_dovetail', label: 'Jaskółczy ogon' },
   { value: 'screw', label: 'Gwint (okrągłe)' },
+  { value: 'hinge', label: 'Zawias (bez śrubek)' },
 ];
 
 const HANDLE_SHAPES: { value: LidHandleShape; label: string }[] = [
@@ -443,7 +444,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   ...params,
                   shape: 'round',
                   lidType:
-                    params.lidType === 'sliding' || params.lidType === 'sliding_dovetail'
+                    params.lidType === 'sliding' ||
+                    params.lidType === 'sliding_dovetail' ||
+                    params.lidType === 'hinge'
                       ? 'screw'
                       : params.lidType,
                   skadis: { ...params.skadis, enabled: false },
@@ -612,7 +615,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="segmented-3">
             {LID_OPTIONS.map((opt) => {
               const disabled =
-                ((opt.value === 'sliding' || opt.value === 'sliding_dovetail') &&
+                ((opt.value === 'sliding' ||
+                  opt.value === 'sliding_dovetail' ||
+                  opt.value === 'hinge') &&
                   params.shape === 'round') ||
                 (opt.value === 'screw' && params.shape === 'rect');
               return (
@@ -667,9 +672,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
               )}
 
-              {(params.lidType === 'sliding' || params.lidType === 'sliding_dovetail') && (
+              {(params.lidType === 'sliding' ||
+                params.lidType === 'sliding_dovetail' ||
+                params.lidType === 'hinge') && (
                 <div className="section-toggle-row">
-                  <span className="param-label">Zapadka zatrzaskowa (blokada)</span>
+                  <span className="param-label">
+                    {params.lidType === 'hinge'
+                      ? 'Przedni zatrzask (bez śrubek)'
+                      : 'Zapadka zatrzaskowa (blokada)'}
+                  </span>
                   <label className="switch-label">
                     <input
                       type="checkbox"

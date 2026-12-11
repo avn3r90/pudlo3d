@@ -151,6 +151,10 @@ export function computeDimensions(params: BoxParams): ComputedDimensions {
     lidOuterWidth = round2(outerWidth);
     lidOuterDepth = round2(outerDepth);
     lidOuterHeight = round2(params.lidThickness + params.lidSkirtHeight);
+  } else if (params.lidType === 'hinge') {
+    lidOuterWidth = round2(outerWidth);
+    lidOuterDepth = round2(outerDepth + 8);
+    lidOuterHeight = round2(params.lidThickness + 7);
   }
 
   return {
@@ -269,6 +273,18 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
           Math.max(5, dimensions.outerHeight - 3)
         )} mm.`
       );
+    }
+  }
+
+  if (params.lidType === 'hinge') {
+    if (params.shape === 'round') {
+      errors.push('Pokrywka na zawiasie jest dostępna dla pudełek prostokątnych.');
+    }
+    if (dimensions.outerHeight < 14) {
+      errors.push('Minimalna wysokość pudełka dla zawiasu bez śrubek to 14 mm.');
+    }
+    if (dimensions.outerWidth < 32) {
+      errors.push('Minimalna szerokość pudełka dla zawiasu bez śrubek to 32 mm.');
     }
   }
 

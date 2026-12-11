@@ -13,6 +13,7 @@ import { buildPattern2D } from './patternBuilder';
 import { buildSkadisParts, computeSkadisAnchors, maskSkadisZones2D } from './skadisBuilder';
 import { buildLidHandleManifold } from './handleBuilder';
 import { applyScrewClosure } from './screwBuilder';
+import { buildHingeLidParts } from './hingeBuilder';
 
 let manifoldApiPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -128,6 +129,41 @@ function positionLidManifold(
     const x = viewMode === 'print' ? outerWidth / 2 + lidOuterWidth / 2 + 15 : 0;
     if (x === 0 && z === 0) return lid;
     return lid.translate([x, 0, z]);
+  }
+
+  if (lidType === 'hinge') {
+    const pivotY = outerDepth / 2 + 3.6;
+    const pivotZ = dimensions.outerHeight - 2.0;
+    if (viewMode === 'assembled') {
+      return lid;
+    }
+    if (viewMode === 'exploded') {
+      const toOrigin = lid.translate([0, -pivotY, -pivotZ]);
+      const rotated = toOrigin.rotate([-105, 0, 0]);
+      const reopened = rotated.translate([0, pivotY, pivotZ]);
+      toOrigin.delete();
+      rotated.delete();
+      return reopened;
+    }
+    const flipped = lid.rotate([180, 0, 0]);
+    const extraPatternZ =
+      params.patternType !== 'none' &&
+      params.patternMode === 'emboss' &&
+      params.patternFaces.lid
+        ? params.patternDepth
+        : 0;
+    const extraHandleZ =
+      params.lidHandle.enabled && params.lidHandle.shape !== 'recess'
+        ? params.lidHandle.height
+        : 0;
+    const extraZ = Math.max(extraPatternZ, extraHandleZ);
+    const moved = flipped.translate([
+      outerWidth / 2 + lidOuterWidth / 2 + 16,
+      0,
+      dimensions.outerHeight + lidThickness + extraZ,
+    ]);
+    flipped.delete();
+    return moved;
   }
 
   if (lidType === 'overfit' || lidType === 'screw') {
@@ -881,12 +917,23 @@ function buildGeometry(
     }
   }
 
-  // Budowanie zakrętki gwintowanej dla pudełek okrągłych lub standardowych pokrywek
+  // Budowanie zakrętki gwintowanej lub pokrywki na zawiasie
   let screwLidManifold: Manifold | null = null;
   if (lidType === 'screw') {
     const screwRes = applyScrewClosure(api, boxManifold, params, dimensions);
     boxManifold = screwRes.box;
     screwLidManifold = screwRes.lid;
+  }
+
+  let hingeRes: ReturnType<typeof buildHingeLidParts> | null = null;
+  if (lidType === 'hinge') {
+    hingeRes = buildHingeLidParts(api, params, dimensions, outerSection, viewMode);
+    if (hingeRes.boxAdd) {
+      const nextBox = boxManifold.add(hingeRes.boxAdd);
+      boxManifold.delete();
+      hingeRes.boxAdd.delete();
+      boxManifold = nextBox;
+    }
   }
 
   // Zaczepy IKEA Skadis (gniazda lub zintegrowane haki na tylnej ściance)
@@ -979,6 +1026,10 @@ function buildGeometry(
       lidManifold = screwLidManifold;
       lidBaseSec = CrossSection.circle(Math.max(4, outerWidth / 2 - wallThickness), 48);
       lidTopZ = lidSkirtHeight + lidThickness;
+    } else if (lidType === 'hinge' && hingeRes) {
+      lidManifold = hingeRes.lid;
+      lidBaseSec = hingeRes.lidBaseSec;
+      lidTopZ = hingeRes.lidTopZ;
     } else if (lidType === 'sliding') {
       const grooveDepth = wallThickness * 0.5;
       const lidW = innerWidth + 2 * (grooveDepth - lidClearance);

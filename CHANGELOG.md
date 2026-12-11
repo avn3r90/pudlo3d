@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.18] - 2026-12-11
+### Dodano
+- **Pokrywka na zawiasie bez śrubek (`hinge`)** ([hingeBuilder.ts](src/worker/hingeBuilder.ts)): zatrzaskowe zawiasy stożkowe (gniazda ze skosem 45° na tylnej ściance + ramiona z czopami na pokrywce), opcjonalny przedni zatrzask, otwieranie o 105° w widoku *Rozłożone* (i po kliknięciu pokrywki!) oraz płaskie ułożenie deklem do stołu w pozycji *Do druku* (zero podpór).
+
 ## [0.0.17] - 2026-12-11
 ### Dodano
 - **Zapadka zatrzaskowa** dla pokrywek wsuwanych (`Wsuwana` oraz `Jaskółczy ogon`): półkuliste wypustki na bokach pokrywki i dopasowane gniazda w prowadnicach pudełka, które blokują pokrywkę przed samoczynnym wysunięciem przy przechyleniu (druk bez podpór).
