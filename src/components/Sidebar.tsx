@@ -855,17 +855,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           }
           defaultOpen={params.dividersEnabled}
-          rightSlot={
-            <label className="switch-label">
-              <input
-                type="checkbox"
-                checked={params.dividersEnabled}
-                onChange={(e) => update('dividersEnabled', e.target.checked)}
-              />
-              <span>{params.dividersEnabled ? 'Włączone' : 'Wyłączone'}</span>
-            </label>
-          }
         >
+          <label className="switch-label switch-row">
+            <input
+              type="checkbox"
+              checked={params.dividersEnabled}
+              onChange={(e) => update('dividersEnabled', e.target.checked)}
+            />
+            <span>Włącz przegrody organizera</span>
+          </label>
 
           {params.dividersEnabled && (
             <>
@@ -1245,17 +1243,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           }
           defaultOpen={params.textEngrave.enabled}
-          rightSlot={
-            <label className="switch-label">
-              <input
-                type="checkbox"
-                checked={params.textEngrave.enabled}
-                onChange={(e) => updateText('enabled', e.target.checked)}
-              />
-              <span>{params.textEngrave.enabled ? 'Tak' : 'Nie'}</span>
-            </label>
-          }
         >
+          <label className="switch-label switch-row">
+            <input
+              type="checkbox"
+              checked={params.textEngrave.enabled}
+              onChange={(e) => updateText('enabled', e.target.checked)}
+            />
+            <span>Włącz grawerowanie napisów i ikon</span>
+          </label>
+
           {params.textEngrave.enabled && (
             <>
               <input
@@ -1433,18 +1430,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           }
           defaultOpen={params.skadis.enabled}
-          rightSlot={
-            <label className="switch-label">
-              <input
-                type="checkbox"
-                disabled={params.shape === 'round'}
-                checked={params.skadis.enabled}
-                onChange={(e) => updateSkadis('enabled', e.target.checked)}
-              />
-              <span>{params.skadis.enabled ? 'Włączone' : 'Wyłączone'}</span>
-            </label>
-          }
         >
+          <label className="switch-label switch-row">
+            <input
+              type="checkbox"
+              disabled={params.shape === 'round'}
+              checked={params.skadis.enabled}
+              onChange={(e) => updateSkadis('enabled', e.target.checked)}
+            />
+            <span>Włącz zaczepy IKEA Skadis</span>
+          </label>
 
           {params.skadis.enabled && (
             <>

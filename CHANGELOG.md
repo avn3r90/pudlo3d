@@ -5,7 +5,7 @@ Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 ## [0.0.21] - 2026-12-11
 ### Dodano
 - **Grawerowanie napisów i ikon na dowolnej płaszczyźnie** ([textVectorize.ts](src/utils/textVectorize.ts), [cad.worker.ts](src/worker/cad.worker.ts)): 10 stylów czcionek, paleta 20 szybkich ikon/emoji (Nerd/Symbole), tryby *Wyżłobiony / Wypukły / Na wylot* oraz wyrównanie do dowolnego boku, środka lub ręczne przesunięcie `X`/`Y`.
-- **Zwijane sekcje w panelu bocznym** ([CollapsibleCard.tsx](src/components/CollapsibleCard.tsx)) — ułatwiają nawigację przy dużej liczbie opcji.
+- **Zwijane sekcje w panelu bocznym** ([CollapsibleCard.tsx](src/components/CollapsibleCard.tsx)) — ułatwiają nawigację przy dużej liczbie opcji, a checkboxy włączające sekcje (*Włącz przegrody organizera*, *Włącz grawerowanie napisów i ikon*, *Włącz zaczepy IKEA Skadis*) znajdują się wewnątrz sekcji.
 
 ## [0.0.20] - 2026-12-11
 ### Dodano

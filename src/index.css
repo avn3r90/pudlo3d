@@ -771,3 +771,12 @@ body,
 .symbol-btn:hover {
   border-color: var(--accent);
 }
+
+.switch-row {
+  padding: 6px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-main);
+  font-weight: 500;
+}
