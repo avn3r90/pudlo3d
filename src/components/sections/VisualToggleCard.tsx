@@ -8,7 +8,10 @@ export type VisualExplainKind =
   | 'magnets'
   | 'snap_fit'
   | 'drawer_frame'
-  | 'gridfinity';
+  | 'gridfinity'
+  | 'insert_cutout'
+  | 'qr_code'
+  | 'nfc_pocket';
 
 interface VisualToggleCardProps {
   kind: VisualExplainKind;
@@ -113,6 +116,37 @@ const ExplainSvg: React.FC<{ kind: VisualExplainKind }> = ({ kind }) => {
           {/* Base grid mat */}
           <line x1="6" y1="44" x2="82" y2="44" />
           <line x1="44" y1="40" x2="44" y2="47" />
+        </>
+      )}
+
+      {kind === 'insert_cutout' && (
+        <>
+          {/* Insert tray with wrench-like cutout */}
+          <rect x="10" y="10" width="68" height="32" />
+          <path d="M22 21 A5 5 0 1 0 22 31 L27 28 H61 L66 31 A5 5 0 1 0 66 21 L61 24 H27 Z" />
+          <circle cx="44" cy="26" r="5" />
+        </>
+      )}
+
+      {kind === 'qr_code' && (
+        <>
+          {/* Lid top with QR modules */}
+          <rect x="26" y="8" width="36" height="36" />
+          <rect x="30" y="12" width="10" height="10" />
+          <rect x="48" y="12" width="10" height="10" />
+          <rect x="30" y="30" width="10" height="10" />
+          <rect x="46" y="28" width="4" height="4" />
+          <rect x="53" y="34" width="5" height="5" />
+        </>
+      )}
+
+      {kind === 'nfc_pocket' && (
+        <>
+          {/* Box bottom with recessed NFC tag pocket underneath */}
+          <path d="M10 12 V38 H28 V34 H60 V38 H78 V12" />
+          <path d="M16 12 V28 H72 V12" />
+          <line x1="34" y1="44" x2="54" y2="44" />
+          <path d="M44 44 V36" />
         </>
       )}
     </svg>

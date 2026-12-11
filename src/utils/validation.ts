@@ -141,6 +141,24 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   gridfinityUnitsX: 2,
   gridfinityUnitsY: 2,
   gridfinityMagnets: true,
+
+  insertCutout: {
+    enabled: false,
+    imageDataUrl: '',
+    targetLengthMm: 65,
+    depthMm: 10,
+    clearanceMm: 0.4,
+    threshold: 175,
+    fingerNotch: true,
+  },
+  qrCode: {
+    enabled: false,
+    text: 'pudlo3d',
+    sizeMm: 28,
+    heightMm: 0.8,
+  },
+  nfcPocketEnabled: false,
+  nfcDiameter: 26,
 };
 
 function round2(value: number): number {

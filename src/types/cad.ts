@@ -200,6 +200,25 @@ export interface BoxParams {
   gridfinityUnitsX: number;
   gridfinityUnitsY: number;
   gridfinityMagnets: boolean;
+
+  // Etap F: Wkładka z obrysu przedmiotu oraz kod QR / tag NFC
+  insertCutout: {
+    enabled: boolean;
+    imageDataUrl: string;
+    targetLengthMm: number;
+    depthMm: number;
+    clearanceMm: number;
+    threshold: number;
+    fingerNotch: boolean;
+  };
+  qrCode: {
+    enabled: boolean;
+    text: string;
+    sizeMm: number;
+    heightMm: number;
+  };
+  nfcPocketEnabled: boolean;
+  nfcDiameter: number;
 }
 
 export interface ComputedDimensions {
@@ -250,6 +269,11 @@ export interface WorkerRequest {
     widthMm: number;
     heightMm: number;
   } | null;
+  insertContour?: {
+    polygons: [number, number][][];
+    aspectRatio: number;
+  } | null;
+  qrMatrix?: boolean[][] | null;
 }
 
 export interface WorkerResponse {

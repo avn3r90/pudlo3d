@@ -347,6 +347,28 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
               )}
             </>
           )}
+
+          {!params.split5Parts && (
+            <>
+              <VisualToggleCard
+                kind="nfc_pocket"
+                title="Kieszonka na tag NFC pod dnem"
+                description="Wycina płytką wnękę od spodu pudełka na naklejkę NFC (np. do szybkiego skanowania telefonem)."
+                checked={params.nfcPocketEnabled}
+                onChange={(v) => update('nfcPocketEnabled', v)}
+              />
+              {params.nfcPocketEnabled && (
+                <NumberSlider
+                  label="Średnica tagu NFC"
+                  value={params.nfcDiameter}
+                  min={14}
+                  max={36}
+                  step={1}
+                  onChange={(v) => update('nfcDiameter', v)}
+                />
+              )}
+            </>
+          )}
         </div>
       )}
     </div>

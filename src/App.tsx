@@ -13,6 +13,12 @@ import { DEFAULT_BOX_PARAMS, validateBoxParams } from './utils/validation';
 import { buildBinaryStlBlob, buildStlColorZipBlob, triggerFileDownload } from './utils/exportStl';
 import { build3mfBlob } from './utils/export3mf';
 import { vectorizeTextToPolygons } from './utils/textVectorize';
+import { generateQrMatrix } from './utils/qrGenerator';
+import {
+  BUILTIN_CONTOUR_PRESETS,
+  vectorizeImageToContour,
+  type VectorizedContour,
+} from './utils/contourVectorize';
 import { Sidebar } from './components/Sidebar';
 import type { SectionId } from './components/sections/types';
 import { Viewport3D } from './components/Viewport3D';
@@ -90,6 +96,36 @@ export const App: React.FC = () => {
     params.textEngrave.text,
     params.textEngrave.fontId,
     params.textEngrave.size,
+  ]);
+
+  const qrMatrix = useMemo(() => {
+    if (!params.qrCode.enabled) return null;
+    return generateQrMatrix(params.qrCode.text);
+  }, [params.qrCode.enabled, params.qrCode.text]);
+
+  const [insertContour, setInsertContour] = useState<VectorizedContour | null>(null);
+  useEffect(() => {
+    if (!params.insertCutout.enabled) {
+      setInsertContour(null);
+      return;
+    }
+    let cancelled = false;
+    const src =
+      params.insertCutout.imageDataUrl || BUILTIN_CONTOUR_PRESETS[0].svgDataUrl;
+    vectorizeImageToContour(src, params.insertCutout.threshold)
+      .then((res) => {
+        if (!cancelled) setInsertContour(res);
+      })
+      .catch(() => {
+        if (!cancelled) setInsertContour(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    params.insertCutout.enabled,
+    params.insertCutout.imageDataUrl,
+    params.insertCutout.threshold,
   ]);
 
   useEffect(() => {
@@ -182,11 +218,13 @@ export const App: React.FC = () => {
         viewMode,
         purpose: 'preview',
         textVector,
+        insertContour,
+        qrMatrix,
       });
     }, 80);
 
     return () => window.clearTimeout(timer);
-  }, [params, viewMode, validation.valid, textVector]);
+  }, [params, viewMode, validation.valid, textVector, insertContour, qrMatrix]);
 
   const handleExportStl = () => {
     if (parts.length === 0) return;
@@ -204,6 +242,8 @@ export const App: React.FC = () => {
       viewMode: 'print',
       purpose: 'export-stl',
       textVector,
+      insertContour,
+      qrMatrix,
     });
   };
 
@@ -223,6 +263,8 @@ export const App: React.FC = () => {
       viewMode: 'print',
       purpose: 'export-stl-zip',
       textVector,
+      insertContour,
+      qrMatrix,
     });
   };
 
@@ -242,6 +284,8 @@ export const App: React.FC = () => {
       viewMode: 'print',
       purpose: 'export-3mf',
       textVector,
+      insertContour,
+      qrMatrix,
     });
   };
 
@@ -274,6 +318,7 @@ export const App: React.FC = () => {
     (params.skadis.enabled && params.skadis.mountMode === 'slide_in') ||
     (params.colors.dualShellEnabled && params.colors.dualShellSeparatePrint) ||
     params.drawerFrameEnabled ||
+    params.insertCutout.enabled ||
     params.split5Parts;
 
   return (

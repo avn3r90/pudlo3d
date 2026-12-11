@@ -208,6 +208,69 @@ export const LidSection: React.FC<LidSectionProps> = ({
           </div>
         )}
 
+      {params.lidType !== 'none' && (
+        <div className="sub-group">
+          <VisualToggleCard
+            kind="qr_code"
+            title="Kod QR na pokrywce"
+            description="Generuje wypukły kod QR (w 3MF jako osobny kolor filamentu) do oznaczenia zawartości lub linku."
+            checked={params.qrCode.enabled}
+            onChange={(enabled) =>
+              onChange({
+                ...params,
+                qrCode: { ...params.qrCode, enabled },
+              })
+            }
+          />
+          {params.qrCode.enabled && (
+            <>
+              <label className="field-label" htmlFor="qr-text-input">
+                Tekst lub link kodu QR
+              </label>
+              <input
+                id="qr-text-input"
+                type="text"
+                className="text-input"
+                placeholder="np. Śruby M3 lub URL..."
+                value={params.qrCode.text}
+                onChange={(e) =>
+                  onChange({
+                    ...params,
+                    qrCode: { ...params.qrCode, text: e.target.value },
+                  })
+                }
+              />
+              <NumberSlider
+                label="Rozmiar kodu QR"
+                value={params.qrCode.sizeMm}
+                min={16}
+                max={60}
+                step={1}
+                onChange={(sizeMm) =>
+                  onChange({
+                    ...params,
+                    qrCode: { ...params.qrCode, sizeMm },
+                  })
+                }
+              />
+              <NumberSlider
+                label="Wysokość reliefu QR"
+                value={params.qrCode.heightMm}
+                min={0.4}
+                max={1.8}
+                step={0.1}
+                onChange={(heightMm) =>
+                  onChange({
+                    ...params,
+                    qrCode: { ...params.qrCode, heightMm },
+                  })
+                }
+              />
+            </>
+          )}
+        </div>
+      )}
+
       {params.lidType !== 'none' && onDownloadToleranceTest && (
         <ToleranceTesterCard
           target="lid"

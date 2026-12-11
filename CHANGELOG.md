@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.35] - 2026-12-11
+### Dodano (Etap F — Wkładka z obrysu przedmiotu oraz kod QR / tag NFC)
+- **Wkładka na kształt przedmiotu** ([contourVectorize.ts](src/utils/contourVectorize.ts), `insertCutout`): wektoryzacja wgranego pliku SVG lub zdjęcia na jasnym tle (plus 3 gotowe kształty przykładowe) i wycięcie dopasowanego gniazda z wycięciem pod palec.
+- **Kod QR na pokrywce** ([qrGenerator.ts](src/utils/qrGenerator.ts), `qrCode`): lokalny generator matrycy QR tworzący wypukły relief gotowy do druku dwukolorowego w 3MF.
+- **Kieszonka na tag NFC pod dnem** (`nfcPocketEnabled`): płytka wnęka od spodu pudełka na naklejkę NFC (`14–36 mm`).
+- Wszystkie trzy funkcje opatrzone ilustracjami SVG w `VisualToggleCard.tsx` oraz wpisami w wyszukiwarce.
+
 ## [0.0.34] - 2026-12-11
 ### Dodano (Etap E — Standard Gridfinity 42×42 mm)
 - **Stopka Gridfinity** ([gridfinityBuilder.ts](src/worker/gridfinityBuilder.ts), `gridfinityEnabled`): automatycznie dopasowuje szerokość i głębokość pudełka do wielokrotności siatki `42 × 42 mm` (`1–6` jednostek) i dokleja profilowane stopki ze skosami 45° bez podpór.

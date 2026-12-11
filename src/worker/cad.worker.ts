@@ -231,7 +231,9 @@ function buildGeometry(
   api: ManifoldToplevel,
   params: BoxParams,
   viewMode: ViewMode,
-  textVector?: WorkerRequest['textVector']
+  textVector?: WorkerRequest['textVector'],
+  insertContour?: WorkerRequest['insertContour'],
+  qrMatrix?: WorkerRequest['qrMatrix']
 ): {
   parts: MeshPartData[];
   totalVolumeMm3: number;
@@ -359,6 +361,15 @@ function buildGeometry(
   outerSolid.delete();
   innerRaw.delete();
   innerCavity.delete();
+
+  if (params.nfcPocketEnabled && !params.split5Parts) {
+    const nfcR = Math.max(6, Math.min(20, params.nfcDiameter / 2 + 0.3));
+    const nfcCut = Manifold.cylinder(0.95, nfcR, nfcR, 36).translate([0, 0, -0.1]);
+    const nextBox = boxManifold.subtract(nfcCut);
+    boxManifold.delete();
+    nfcCut.delete();
+    boxManifold = nextBox;
+  }
 
   // Dwukolorowa ścianka: dzielimy ścianę na zewnętrzną powłokę (boxManifold) i pełną wkładkę wewnętrzną (innerShellManifold)
   let innerShellManifold: Manifold | null = null;
@@ -1724,6 +1735,37 @@ function buildGeometry(
       lidManifold = nextLid;
     }
 
+    // Kod QR na pokrywce (wypukły relief, gotowy pod 2 kolory w 3MF)
+    if (lidManifold && params.qrCode.enabled && qrMatrix && qrMatrix.length > 0) {
+      const n = qrMatrix.length;
+      const qrSize = Math.max(
+        14,
+        Math.min(
+          Math.min(dimensions.lidOuterWidth, dimensions.lidOuterDepth) - 6,
+          params.qrCode.sizeMm
+        )
+      );
+      const modSize = qrSize / n;
+      const qrH = Math.max(0.3, Math.min(2.0, params.qrCode.heightMm));
+      const squares: CrossSection[] = [];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (!qrMatrix[r][c]) continue;
+          const x = (c + 0.5 - n / 2) * modSize;
+          const y = (n / 2 - r - 0.5) * modSize;
+          squares.push(CrossSection.square([modSize + 0.02, modSize + 0.02], true).translate([x, y]));
+        }
+      }
+      if (squares.length > 0) {
+        const qr2d = CrossSection.union(squares);
+        for (const s of squares) s.delete();
+        const qr3d = qr2d.extrude(qrH + 0.15).translate([0, 0, lidTopZ - 0.15]);
+        qr2d.delete();
+        lidPatternManifold = lidPatternManifold ? lidPatternManifold.add(qr3d) : qr3d;
+        if (lidPatternManifold !== qr3d) qr3d.delete();
+      }
+    }
+
     if (lidManifold) {
       const movedLid = positionLidManifold(lidManifold, params, dimensions, viewMode);
       if (movedLid !== lidManifold) {
@@ -1742,6 +1784,63 @@ function buildGeometry(
 
   if (lidPatternManifold) {
     patternColorParts.push(lidPatternManifold);
+  }
+
+  // Etap F: Wkładka wycięta pod obrys przedmiotu (Shadowfoam / Kaizen Insert)
+  let insertTrayManifold: Manifold | null = null;
+  if (
+    params.insertCutout.enabled &&
+    !params.split5Parts &&
+    insertContour &&
+    insertContour.polygons.length > 0
+  ) {
+    const ic = params.insertCutout;
+    const traySec = innerSection.offset(-0.25, 'Round', 2, 32).simplify(1e-4);
+    const maxAvailH = Math.max(4, outerHeight - effectiveBottomZ - 1);
+    const cutoutDepth = Math.min(maxAvailH - 1.6, Math.max(2, ic.depthMm));
+    const trayH = Math.min(maxAvailH, cutoutDepth + 2.0);
+    let tray = traySec.extrude(trayH);
+
+    const maxTargetLen = Math.max(12, Math.min(innerWidth - 6, ic.targetLengthMm));
+    const scaledPolys = insertContour.polygons.map((loop) =>
+      loop.map(([x, y]) => [x * maxTargetLen, y * maxTargetLen] as Vec2)
+    );
+    const rawItem2d = new CrossSection(scaledPolys, 'EvenOdd');
+    const item2d =
+      ic.clearanceMm > 0.01
+        ? rawItem2d.offset(ic.clearanceMm, 'Round', 2, 16).simplify(1e-4)
+        : rawItem2d;
+    if (item2d !== rawItem2d) rawItem2d.delete();
+
+    let itemCut = item2d.extrude(cutoutDepth + 0.6).translate([0, 0, trayH - cutoutDepth]);
+    item2d.delete();
+
+    if (ic.fingerNotch) {
+      const notchR = Math.min(11, Math.max(6, maxTargetLen * 0.16));
+      const notchCyl = Manifold.cylinder(cutoutDepth + 0.6, notchR, notchR, 24).translate([
+        0,
+        0,
+        trayH - cutoutDepth,
+      ]);
+      const withNotch = itemCut.add(notchCyl);
+      itemCut.delete();
+      notchCyl.delete();
+      itemCut = withNotch;
+    }
+
+    const carved = tray.subtract(itemCut);
+    tray.delete();
+    itemCut.delete();
+    traySec.delete();
+
+    if (viewMode === 'print') {
+      insertTrayManifold = carved.translate([0, -(outerDepth + 16), 0]);
+    } else if (viewMode === 'exploded') {
+      insertTrayManifold = carved.translate([0, 0, effectiveBottomZ + 22]);
+    } else {
+      insertTrayManifold = carved.translate([0, 0, effectiveBottomZ]);
+    }
+    carved.delete();
   }
 
   outerSection.delete();
@@ -1822,6 +1921,7 @@ function buildGeometry(
 
   pushPart('Pokrywka', colors.lid, lidManifold);
   pushPart('Zaczepy Skadis', colors.body, skadisParts.clipsPart);
+  pushPart('Wkładka pod przedmiot', colors.innerShellColor, insertTrayManifold);
 
   const drawerFrame = buildDrawerFrameManifold(api, params, dimensions);
   pushPart('Obudowa szufladek', colors.dividers, drawerFrame);
@@ -1837,6 +1937,8 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     purpose = 'preview',
     toleranceTarget = 'lid',
     textVector,
+    insertContour,
+    qrMatrix,
   } = event.data;
   const startedAt = performance.now();
   const validation = validateBoxParams(params);
@@ -1898,7 +2000,14 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
   try {
     const api = await getManifoldApi();
-    const { parts, totalVolumeMm3 } = buildGeometry(api, params, viewMode, textVector);
+    const { parts, totalVolumeMm3 } = buildGeometry(
+      api,
+      params,
+      viewMode,
+      textVector,
+      insertContour,
+      qrMatrix
+    );
     const buildTimeMs = Math.round(performance.now() - startedAt);
 
     const transferables: Transferable[] = [];
