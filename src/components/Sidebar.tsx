@@ -10,7 +10,9 @@ import {
   Grid3X3,
   Layers,
   Palette,
+  Plus,
   Save,
+  Trash2,
 } from 'lucide-react';
 import type {
   BoxParams,
@@ -22,7 +24,13 @@ import type {
   SkadisSettings,
   ValidationResult,
 } from '../types/cad';
-import { PRESETS, mergeWithDefaultParams } from '../utils/presets';
+import {
+  PRESETS,
+  type PresetItem,
+  loadCustomPresets,
+  mergeWithDefaultParams,
+  saveCustomPresets,
+} from '../utils/presets';
 import { makeEvenSplits } from '../utils/validation';
 import { DividerEditor2D } from './DividerEditor2D';
 import { NumberSlider } from './NumberSlider';
@@ -83,6 +91,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [simpleMode, setSimpleMode] = useState(false);
   const [jsonError, setJsonError] = useState<string | null>(null);
+  const [customPresets, setCustomPresets] = useState<PresetItem[]>(() => loadCustomPresets());
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('');
+  const [isAddingPreset, setIsAddingPreset] = useState(false);
+  const [newPresetName, setNewPresetName] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const update = <K extends keyof BoxParams>(key: K, value: BoxParams[K]) => {
@@ -137,6 +149,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
     });
   };
 
+  const handleSaveCustomPreset = () => {
+    const trimmed = newPresetName.trim();
+    if (!trimmed) return;
+    const id = `custom_${Date.now()}`;
+    const newItem: PresetItem = {
+      id,
+      name: trimmed,
+      description: `${validation.dimensions.outerWidth}×${validation.dimensions.outerDepth}×${validation.dimensions.outerHeight} mm`,
+      params: JSON.parse(JSON.stringify(params)) as BoxParams,
+    };
+    const nextList = [...customPresets, newItem];
+    setCustomPresets(nextList);
+    saveCustomPresets(nextList);
+    setSelectedPresetId(id);
+    setNewPresetName('');
+    setIsAddingPreset(false);
+  };
+
+  const handleDeleteSelectedPreset = () => {
+    if (!selectedPresetId.startsWith('custom_')) return;
+    const nextList = customPresets.filter((p) => p.id !== selectedPresetId);
+    setCustomPresets(nextList);
+    saveCustomPresets(nextList);
+    setSelectedPresetId('');
+  };
+
   const handleJsonUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -176,26 +214,94 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="sidebar-scroll">
         <div className="section-card">
           <h2 className="section-title">Presety i projekt</h2>
-          <select
-            className="preset-select"
-            defaultValue=""
-            onChange={(e) => {
-              const found = PRESETS.find((p) => p.id === e.target.value);
-              if (found) {
-                setJsonError(null);
-                onChange(found.params);
-              }
-            }}
-          >
-            <option value="" disabled>
-              Wybierz gotowy preset…
-            </option>
-            {PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} — {p.description}
+          <div style={{ display: 'flex', gap: 6 }}>
+            <select
+              className="preset-select"
+              value={selectedPresetId}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSelectedPresetId(val);
+                const found =
+                  PRESETS.find((p) => p.id === val) ?? customPresets.find((p) => p.id === val);
+                if (found) {
+                  setJsonError(null);
+                  onChange(found.params);
+                }
+              }}
+            >
+              <option value="" disabled>
+                Wybierz preset…
               </option>
-            ))}
-          </select>
+              {customPresets.length > 0 && (
+                <optgroup label="Twoje presety">
+                  {customPresets.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      ★ {p.name} ({p.description})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label="Wbudowane presety">
+                {PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — {p.description}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+
+            {selectedPresetId.startsWith('custom_') && (
+              <button
+                type="button"
+                className="mini-btn"
+                onClick={handleDeleteSelectedPreset}
+                title="Usuń wybrany własny preset"
+                style={{ color: '#fca5a5', borderColor: '#ef4444' }}
+              >
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
+
+          {!isAddingPreset ? (
+            <button
+              type="button"
+              className="mini-btn icon-btn"
+              style={{ width: '100%', padding: '6px 10px' }}
+              onClick={() => setIsAddingPreset(true)}
+            >
+              <Plus size={13} /> Zapisz obecne ustawienia jako preset
+            </button>
+          ) : (
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input
+                type="text"
+                className="preset-input"
+                placeholder="Nazwa presetu (np. Na bity 1/4)"
+                value={newPresetName}
+                onChange={(e) => setNewPresetName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSaveCustomPreset();
+                  if (e.key === 'Escape') setIsAddingPreset(false);
+                }}
+                autoFocus
+              />
+              <button
+                type="button"
+                className="mini-btn active-outline"
+                onClick={handleSaveCustomPreset}
+              >
+                Zapisz
+              </button>
+              <button
+                type="button"
+                className="mini-btn"
+                onClick={() => setIsAddingPreset(false)}
+              >
+                Anuluj
+              </button>
+            </div>
+          )}
 
           <div className="segmented">
             <button type="button" onClick={onSaveJson} className="icon-btn">

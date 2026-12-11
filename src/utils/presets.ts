@@ -126,3 +126,36 @@ export function mergeWithDefaultParams(raw: unknown): BoxParams {
     },
   };
 }
+
+const CUSTOM_PRESETS_KEY = 'pudlo3d_custom_presets_v1';
+
+export function loadCustomPresets(): PresetItem[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const valid: PresetItem[] = [];
+    for (const item of parsed) {
+      if (item && typeof item.id === 'string' && typeof item.name === 'string' && item.params) {
+        valid.push({
+          id: item.id,
+          name: item.name,
+          description: typeof item.description === 'string' ? item.description : 'Własny preset',
+          params: mergeWithDefaultParams(item.params),
+        });
+      }
+    }
+    return valid;
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomPresets(presets: PresetItem[]): void {
+  try {
+    localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(presets));
+  } catch {
+    // Ignoruj błąd przepełnienia localStorage
+  }
+}
