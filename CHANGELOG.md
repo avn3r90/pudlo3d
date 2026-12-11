@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.25] - 2026-12-11
+### Zmieniono (Przeprojektowanie UI — Etap 1)
+- Dodano lokalny font **IBM Plex Sans** (`@fontsource/ibm-plex-sans`, wagi 400 i 600, `tabular-nums`).
+- Wprowadzono nową paletę warsztatową na tokenach CSS (`--panel`, `--field`, `--ink`, `--ink-soft`, `--line`, `--accent`, `--on-accent`), bez gradientów, rozmyć i cieni, z promieniem `2 px` dla kontrolek i `0 px` dla paneli.
+- Usunięto klasy Tailwinda z `index.html`.
+- Ostylowano suwaki jako podziałkę suwmiarki (`NumberSlider.tsx`) i dodano wspólny przełącznik `ToggleSwitch.tsx` z obsługą `:focus-visible`.
+
 ## [0.0.24] - 2026-12-11
 ### Dodano
 - **Złącze w kształcie litery T (`T-slot`)** oraz **pogrubione wewnętrzne słupki narożne** w trybie *Rozdziel na 5 części*, dzięki którym zaczepy w narożnikach są większe, głębsze i znacznie bardziej wytrzymałe (do wyboru *Złącze T* lub *Jaskółczy ogon*).

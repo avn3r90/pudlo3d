@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface NumberSliderProps {
   label: string;
@@ -21,6 +21,8 @@ export const NumberSlider: React.FC<NumberSliderProps> = ({
   hint,
   onChange,
 }) => {
+  const inputId = useId();
+
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const parsed = parseFloat(e.target.value);
     if (!Number.isNaN(parsed)) {
@@ -31,9 +33,12 @@ export const NumberSlider: React.FC<NumberSliderProps> = ({
   return (
     <div className="param-row">
       <div className="param-header">
-        <span className="param-label">{label}</span>
+        <label htmlFor={inputId} className="param-label">
+          {label}
+        </label>
         <div className="param-input-wrap">
           <input
+            id={inputId}
             type="number"
             className="param-number"
             value={value}
@@ -45,15 +50,18 @@ export const NumberSlider: React.FC<NumberSliderProps> = ({
           <span className="param-unit">{unit}</span>
         </div>
       </div>
-      <input
-        type="range"
-        className="param-slider"
-        value={Math.min(max, Math.max(min, value))}
-        min={min}
-        max={max}
-        step={step}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-      />
+      <div className="caliper-wrap">
+        <input
+          type="range"
+          aria-label={label}
+          className="param-slider"
+          value={Math.min(max, Math.max(min, value))}
+          min={min}
+          max={max}
+          step={step}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+        />
+      </div>
       {hint && <span className="param-hint">{hint}</span>}
     </div>
   );
