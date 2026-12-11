@@ -21,7 +21,7 @@ export const App: React.FC = () => {
   const previewReqIdRef = useRef(0);
   const exportReqIdRef = useRef(0);
 
-  const validation = useMemo(() => validateBoxParams(params), [params]);
+  const validation = useMemo(() => validateBoxParams(params, bedSize), [params, bedSize]);
 
   useEffect(() => {
     const worker = new Worker(new URL('./worker/cad.worker.ts', import.meta.url), {
@@ -174,6 +174,7 @@ export const App: React.FC = () => {
       <Sidebar
         version={pkg.version}
         params={params}
+        bedSize={bedSize}
         validation={validation}
         canExport={canExport}
         onChange={setParams}

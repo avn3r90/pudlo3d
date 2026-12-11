@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type {
+  BedSize,
   BoxParams,
   ColorSettings,
   LidType,
@@ -38,6 +39,7 @@ import { NumberSlider } from './NumberSlider';
 interface SidebarProps {
   version: string;
   params: BoxParams;
+  bedSize: BedSize;
   validation: ValidationResult;
   canExport: boolean;
   onChange: (next: BoxParams) => void;
@@ -81,6 +83,7 @@ const FACE_LABELS: { key: keyof PatternFaces; label: string }[] = [
 export const Sidebar: React.FC<SidebarProps> = ({
   version,
   params,
+  bedSize,
   validation,
   canExport,
   onChange,
@@ -379,7 +382,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             label={params.shape === 'round' ? 'Średnica' : 'Szerokość (X)'}
             value={params.width}
             min={20}
-            max={300}
+            max={bedSize === 'none' ? 400 : Number(bedSize)}
             step={1}
             onChange={(v) => update('width', v)}
           />
@@ -389,7 +392,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               label="Głębokość (Y)"
               value={params.depth}
               min={20}
-              max={300}
+              max={bedSize === 'none' ? 400 : Number(bedSize)}
               step={1}
               onChange={(v) => update('depth', v)}
             />
@@ -399,7 +402,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             label="Wysokość (Z)"
             value={params.height}
             min={10}
-            max={250}
+            max={bedSize === 'none' ? 300 : Number(bedSize)}
             step={1}
             onChange={(v) => update('height', v)}
           />

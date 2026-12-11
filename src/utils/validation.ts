@@ -1,4 +1,4 @@
-import type { BoxParams, ComputedDimensions, ValidationResult } from '../types/cad';
+import type { BedSize, BoxParams, ComputedDimensions, ValidationResult } from '../types/cad';
 
 export function makeEvenSplits(count: number): number[] {
   if (count <= 1) return [];
@@ -126,7 +126,7 @@ export function computeDimensions(params: BoxParams): ComputedDimensions {
   };
 }
 
-export function validateBoxParams(params: BoxParams): ValidationResult {
+export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
   const dimensions = computeDimensions(params);
@@ -155,6 +155,20 @@ export function validateBoxParams(params: BoxParams): ValidationResult {
 
   if (dimensions.innerHeight < 2) {
     errors.push('Dno jest zbyt grube względem wysokości — wnętrze musi mieć co najmniej 2 mm wysokości.');
+  }
+
+  if (bedSize !== 'none') {
+    const bedLimit = Number(bedSize);
+    if (dimensions.outerWidth > bedLimit || dimensions.outerDepth > bedLimit) {
+      errors.push(
+        `Wymiary zewnętrzne (${dimensions.outerWidth} × ${dimensions.outerDepth} mm) przekraczają stół drukarki (${bedLimit} × ${bedLimit} mm).`
+      );
+    }
+    if (dimensions.outerHeight > bedLimit) {
+      errors.push(
+        `Wysokość pudełka (${dimensions.outerHeight} mm) przekracza wysokość roboczą (${bedLimit} mm).`
+      );
+    }
   }
 
   if (params.shape === 'rect') {

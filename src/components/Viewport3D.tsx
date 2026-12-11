@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { BedSize, ComputedDimensions, MeshPartData, ViewMode } from '../types/cad';
@@ -36,6 +36,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const bedGroupRef = useRef<THREE.Group | null>(null);
   const bboxHelperRef = useRef<THREE.Box3Helper | null>(null);
 
+  const [xrayMode, setXrayMode] = useState(false);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -50,12 +52,14 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       3000
     );
     camera.up.set(0, 0, 1);
-    camera.position.set(170, -180, 140);
+    camera.position.set(170, -180, 145);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = false;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -64,16 +68,22 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     controls.target.set(0, 0, 25);
     controls.update();
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambientLight);
+    // Wielopunktowe oświetlenie CAD — dobrze doświetla wnętrze pudełka i dno
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.85);
+    hemiLight.position.set(0, 0, 200);
+    scene.add(hemiLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
-    dirLight1.position.set(150, -200, 280);
-    scene.add(dirLight1);
+    const topLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    topLight.position.set(40, -60, 320);
+    scene.add(topLight);
 
-    const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
-    dirLight2.position.set(-180, 180, 120);
-    scene.add(dirLight2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.75);
+    keyLight.position.set(180, -220, 200);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xbfdbfe, 0.5);
+    fillLight.position.set(-200, 200, 150);
+    scene.add(fillLight);
 
     const modelGroup = new THREE.Group();
     scene.add(modelGroup);
@@ -147,7 +157,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     while (modelGroup.children.length > 0) {
       const child = modelGroup.children.pop()!;
-      if (child instanceof THREE.Mesh) {
+      if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
         child.geometry.dispose();
         if (Array.isArray(child.material)) {
           child.material.forEach((m) => m.dispose());
@@ -173,12 +183,25 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
       const material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(part.color),
-        roughness: 0.45,
-        metalness: 0.08,
+        roughness: 0.52,
+        metalness: 0.05,
+        transparent: xrayMode,
+        opacity: xrayMode ? 0.58 : 1.0,
+        depthWrite: !xrayMode,
       });
 
       const mesh = new THREE.Mesh(geometry, material);
       modelGroup.add(mesh);
+
+      // Wyraźne krawędzie CAD (zwiększają czytelność wnętrza, progu, przegród i wzorów)
+      const edgesGeo = new THREE.EdgesGeometry(geometry, 26);
+      const edgesMat = new THREE.LineBasicMaterial({
+        color: 0x0f172a,
+        transparent: true,
+        opacity: xrayMode ? 0.65 : 0.42,
+      });
+      const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+      modelGroup.add(edges);
     }
 
     const box = new THREE.Box3().setFromObject(modelGroup);
@@ -187,15 +210,18 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       scene.add(helper);
       bboxHelperRef.current = helper;
     }
-  }, [parts]);
+  }, [parts, xrayMode]);
 
   const bedNum = bedSize === 'none' ? Infinity : Number(bedSize);
+  const fitsBox =
+    dimensions.outerWidth <= bedNum &&
+    dimensions.outerDepth <= bedNum &&
+    dimensions.outerHeight <= bedNum;
   const printFootprintW =
     hasLid && viewMode === 'print'
       ? dimensions.outerWidth + dimensions.lidOuterWidth + 15
       : dimensions.outerWidth;
-  const printFootprintD = Math.max(dimensions.outerDepth, dimensions.lidOuterDepth);
-  const fitsBed = printFootprintW <= bedNum && printFootprintD <= bedNum;
+  const fitsPrintAll = fitsBox && printFootprintW <= bedNum;
 
   const volumeCm3 = totalVolumeMm3 / 1000;
   const estGramsPla = volumeCm3 * 1.24;
@@ -230,9 +256,15 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
           </div>
         </div>
 
-        {bedSize !== 'none' && !fitsBed && (
+        {bedSize !== 'none' && !fitsBox && (
           <div className="hud-card" style={{ borderColor: '#ef4444', color: '#fca5a5' }}>
             Model przekracza stół {bedSize}×{bedSize} mm!
+          </div>
+        )}
+
+        {bedSize !== 'none' && fitsBox && !fitsPrintAll && (
+          <div className="hud-card" style={{ borderColor: '#f59e0b', color: '#fcd34d' }}>
+            Pudełko z pokrywką obok siebie przekracza {bedSize} mm — wydrukuj części osobno.
           </div>
         )}
 
@@ -244,6 +276,21 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       </div>
 
       <div className="hud-top-right">
+        <button
+          type="button"
+          className={`mini-btn ${xrayMode ? 'active-outline' : ''}`}
+          style={{
+            background: xrayMode ? 'rgba(59, 130, 246, 0.25)' : 'rgba(15, 23, 42, 0.88)',
+            padding: '7px 10px',
+            borderRadius: 8,
+            fontWeight: 600,
+          }}
+          onClick={() => setXrayMode(!xrayMode)}
+          title="Półprzezroczysty widok ułatwiający podgląd wnętrza"
+        >
+          {xrayMode ? 'Prześwit: WŁ' : 'Prześwit'}
+        </button>
+
         {hasLid && (
           <div className="view-mode-pills">
             <button
