@@ -7,6 +7,7 @@ import type {
   LidHandleSettings,
   LidType,
   MeshPartData,
+  PartOffsetMap,
   ViewMode,
 } from '../types/cad';
 
@@ -20,12 +21,25 @@ interface Viewport3DProps {
   viewMode: ViewMode;
   theme: 'dark' | 'light';
   onViewModeChange: (mode: ViewMode) => void;
+  partOffsets: PartOffsetMap;
+  onPartOffsetsChange: (next: PartOffsetMap) => void;
   totalVolumeMm3: number;
   buildTimeMs: number;
   isBuilding: boolean;
   bedSize: BedSize;
   onBedSizeChange: (size: BedSize) => void;
   error?: string;
+}
+
+function getPartGroupKey(partName: string, viewMode: ViewMode): string {
+  if (viewMode !== 'print') {
+    if (partName === 'Pokrywka') return 'Pokrywka';
+    if (partName === 'Zaczepy Skadis') return 'Zaczepy Skadis';
+    return 'Korpus';
+  }
+  if (partName === 'Dno' || partName === 'Pasek' || partName === 'Wzór') return 'Korpus';
+  if (partName === 'Przegrody') return 'Wkładka wewnętrzna';
+  return partName;
 }
 
 export const Viewport3D: React.FC<Viewport3DProps> = ({
@@ -38,6 +52,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   viewMode,
   theme,
   onViewModeChange,
+  partOffsets,
+  onPartOffsetsChange,
   totalVolumeMm3,
   buildTimeMs,
   isBuilding,
@@ -56,10 +72,16 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const controlsRef = useRef<OrbitControls | null>(null);
   const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
   const draggingHandleRef = useRef(false);
+  const draggingPartGroupRef = useRef<string | null>(null);
+  const dragStartHitRef = useRef<THREE.Vector3 | null>(null);
+  const dragStartOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const handlePlaneZRef = useRef(0);
 
   const [xrayMode, setXrayMode] = useState(false);
   const [showDims3D, setShowDims3D] = useState(false);
+  const [moveMode, setMoveMode] = useState(false);
+  const [inspectMode, setInspectMode] = useState(false);
+  const [inspectedGroup, setInspectedGroup] = useState<string | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -93,7 +115,6 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     controls.update();
     controlsRef.current = controls;
 
-    // Wielopunktowe oświetlenie CAD — dobrze doświetla wnętrze pudełka i dno
     const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.85);
     hemiLight.position.set(0, 0, 200);
     scene.add(hemiLight);
@@ -109,6 +130,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const fillLight = new THREE.DirectionalLight(0xbfdbfe, 0.5);
     fillLight.position.set(-200, 200, 150);
     scene.add(fillLight);
+
+    const bottomLight = new THREE.DirectionalLight(0xe2e8f0, 0.45);
+    bottomLight.position.set(0, 0, -250);
+    scene.add(bottomLight);
 
     const modelGroup = new THREE.Group();
     scene.add(modelGroup);
@@ -209,34 +234,60 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     if (parts.length === 0) return;
 
+    const inspectedBox = new THREE.Box3();
+
     for (const part of parts) {
+      const groupKey = getPartGroupKey(part.name, viewMode);
+      const isInspected = inspectedGroup !== null && groupKey === inspectedGroup;
+      const isDimmed = inspectedGroup !== null && groupKey !== inspectedGroup;
+
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
       geometry.setIndex(new THREE.BufferAttribute(part.indices, 1));
       geometry.computeVertexNormals();
 
+      const offset = partOffsets[groupKey] ?? { x: 0, y: 0 };
+      const liftZ = isInspected ? 55 : 0;
+
       const material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(part.color),
         roughness: 0.52,
         metalness: 0.05,
-        transparent: xrayMode,
-        opacity: xrayMode ? 0.58 : 1.0,
-        depthWrite: !xrayMode,
+        transparent: xrayMode || isDimmed,
+        opacity: isDimmed ? 0.14 : xrayMode ? 0.58 : 1.0,
+        depthWrite: !xrayMode && !isDimmed,
       });
 
       const mesh = new THREE.Mesh(geometry, material);
-      mesh.userData = { partName: part.name };
+      mesh.position.set(offset.x, offset.y, liftZ);
+      mesh.userData = { partName: part.name, groupKey };
       modelGroup.add(mesh);
 
-      // Wyraźne krawędzie CAD (zwiększają czytelność wnętrza, progu, przegród i wzorów)
-      const edgesGeo = new THREE.EdgesGeometry(geometry, 26);
-      const edgesMat = new THREE.LineBasicMaterial({
-        color: 0x0f172a,
-        transparent: true,
-        opacity: xrayMode ? 0.65 : 0.42,
-      });
-      const edges = new THREE.LineSegments(edgesGeo, edgesMat);
-      modelGroup.add(edges);
+      if (isInspected) {
+        inspectedBox.expandByObject(mesh);
+      }
+
+      if (!isDimmed) {
+        const edgesGeo = new THREE.EdgesGeometry(geometry, 26);
+        const edgesMat = new THREE.LineBasicMaterial({
+          color: 0x0f172a,
+          transparent: true,
+          opacity: xrayMode ? 0.65 : 0.42,
+        });
+        const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+        edges.position.set(offset.x, offset.y, liftZ);
+        modelGroup.add(edges);
+      }
+    }
+
+    if (inspectedGroup && !inspectedBox.isEmpty() && controlsRef.current) {
+      const center = new THREE.Vector3();
+      inspectedBox.getCenter(center);
+      controlsRef.current.target.copy(center);
+      controlsRef.current.update();
+    } else if (!inspectedGroup && controlsRef.current) {
+      controlsRef.current.target.set(0, 0, 25);
+      controlsRef.current.update();
     }
 
     const box = new THREE.Box3().setFromObject(modelGroup);
@@ -245,9 +296,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       scene.add(helper);
       bboxHelperRef.current = helper;
     }
-  }, [parts, xrayMode]);
+  }, [parts, xrayMode, partOffsets, viewMode, inspectedGroup]);
 
-  // Opcjonalne linie i etykiety wymiarów bezpośrednio na modelu 3D
   useEffect(() => {
     const dimsGroup = dimsGroupRef.current;
     if (!dimsGroup) return;
@@ -270,6 +320,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const d = dimensions.outerDepth;
     const h = dimensions.outerHeight;
     const pad = 10;
+    const boxOff = partOffsets['Korpus'] ?? { x: 0, y: 0 };
 
     const addDimensionLine = (
       p1: [number, number, number],
@@ -277,7 +328,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       labelText: string,
       colorHex: number
     ) => {
-      const pts = [new THREE.Vector3(...p1), new THREE.Vector3(...p2)];
+      const pts = [
+        new THREE.Vector3(p1[0] + boxOff.x, p1[1] + boxOff.y, p1[2]),
+        new THREE.Vector3(p2[0] + boxOff.x, p2[1] + boxOff.y, p2[2]),
+      ];
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({ color: colorHex });
       dimsGroup.add(new THREE.Line(geo, mat));
@@ -305,32 +359,19 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       const texture = new THREE.CanvasTexture(canvas);
       const spriteMat = new THREE.SpriteMaterial({ map: texture, depthTest: false });
       const sprite = new THREE.Sprite(spriteMat);
-      sprite.position.set((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2 + 4);
+      sprite.position.set(
+        (p1[0] + p2[0]) / 2 + boxOff.x,
+        (p1[1] + p2[1]) / 2 + boxOff.y,
+        (p1[2] + p2[2]) / 2 + 4
+      );
       sprite.scale.set(28, 7, 1);
       dimsGroup.add(sprite);
     };
 
-    // Szerokość (X) z przodu
     addDimensionLine([-w / 2, -d / 2 - pad, 0.5], [w / 2, -d / 2 - pad, 0.5], `X: ${w} mm`, 0x60a5fa);
-    // Głębokość (Y) z boku
     addDimensionLine([w / 2 + pad, -d / 2, 0.5], [w / 2 + pad, d / 2, 0.5], `Y: ${d} mm`, 0x34d399);
-    // Wysokość (Z) na narożniku
     addDimensionLine([-w / 2 - pad, -d / 2 - pad, 0], [-w / 2 - pad, -d / 2 - pad, h], `Z: ${h} mm`, 0xfbbf24);
-  }, [showDims3D, parts, dimensions]);
-
-  const bedNum = bedSize === 'none' ? Infinity : Number(bedSize);
-  const fitsBox =
-    dimensions.outerWidth <= bedNum &&
-    dimensions.outerDepth <= bedNum &&
-    dimensions.outerHeight <= bedNum;
-  const printFootprintW =
-    hasLid && viewMode === 'print'
-      ? dimensions.outerWidth + dimensions.lidOuterWidth + 15
-      : dimensions.outerWidth;
-  const fitsPrintAll = fitsBox && printFootprintW <= bedNum;
-
-  const volumeCm3 = totalVolumeMm3 / 1000;
-  const estGramsPla = volumeCm3 * 1.24;
+  }, [showDims3D, parts, dimensions, partOffsets]);
 
   const clearSnapGuides = () => {
     const snapGroup = snapGroupRef.current;
@@ -349,19 +390,20 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     clearSnapGuides();
     const snapGroup = snapGroupRef.current;
     if (!snapGroup) return;
+    const off = partOffsets['Pokrywka'] ?? { x: 0, y: 0 };
     const hw = dimensions.lidOuterWidth / 2;
     const hd = dimensions.lidOuterDepth / 2;
     if (snapX) {
       const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, -hd, z + 0.3),
-        new THREE.Vector3(0, hd, z + 0.3),
+        new THREE.Vector3(off.x, -hd + off.y, z + 0.3),
+        new THREE.Vector3(off.x, hd + off.y, z + 0.3),
       ]);
       snapGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x22c55e })));
     }
     if (snapY) {
       const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-hw, 0, z + 0.3),
-        new THREE.Vector3(hw, 0, z + 0.3),
+        new THREE.Vector3(-hw + off.x, off.y, z + 0.3),
+        new THREE.Vector3(hw + off.x, off.y, z + 0.3),
       ]);
       snapGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x22c55e })));
     }
@@ -377,17 +419,66 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     return dimensions.outerHeight;
   };
 
+  const raycastMeshes = (clientX: number, clientY: number) => {
+    if (!cameraRef.current || !modelGroupRef.current || !containerRef.current) return [];
+    const rect = containerRef.current.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(ndc, cameraRef.current);
+    const meshes = modelGroupRef.current.children.filter((c) => c instanceof THREE.Mesh);
+    return { hits: raycaster.intersectObjects(meshes, false), raycaster };
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
 
+    const res = raycastMeshes(e.clientX, e.clientY);
+    if (Array.isArray(res) || res.hits.length === 0) return;
+
+    const hit = res.hits[0];
+    const partName = hit.object.userData?.partName as string | undefined;
+    const groupKey = hit.object.userData?.groupKey as string | undefined;
+
+    if (moveMode && groupKey && !inspectMode) {
+      const planeHit = new THREE.Vector3();
+      const bedPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+      if (res.raycaster.ray.intersectPlane(bedPlane, planeHit)) {
+        draggingPartGroupRef.current = groupKey;
+        dragStartHitRef.current = planeHit;
+        dragStartOffsetRef.current = partOffsets[groupKey] ?? { x: 0, y: 0 };
+        if (controlsRef.current) controlsRef.current.enabled = false;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
+      return;
+    }
+
     if (
+      !inspectMode &&
       lidType !== 'none' &&
       lidHandle.enabled &&
       viewMode === 'assembled' &&
-      cameraRef.current &&
-      modelGroupRef.current &&
-      containerRef.current
+      partName === 'Pokrywka'
     ) {
+      const off = partOffsets['Pokrywka'] ?? { x: 0, y: 0 };
+      const pt = hit.point;
+      const hitNearHandle =
+        Math.abs(pt.x - off.x - lidHandle.offsetX) <= Math.max(10, lidHandle.width / 2 + 4) &&
+        Math.abs(pt.y - off.y - lidHandle.offsetY) <= Math.max(10, lidHandle.depth / 2 + 4);
+
+      if (hitNearHandle) {
+        draggingHandleRef.current = true;
+        handlePlaneZRef.current = getLidTopZ();
+        if (controlsRef.current) controlsRef.current.enabled = false;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (draggingPartGroupRef.current && dragStartHitRef.current && cameraRef.current && containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
       const ndc = new THREE.Vector2(
         ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -395,26 +486,23 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       );
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(ndc, cameraRef.current);
-      const meshes = modelGroupRef.current.children.filter((c) => c instanceof THREE.Mesh);
-      const hits = raycaster.intersectObjects(meshes, false);
+      const bedPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+      const curHit = new THREE.Vector3();
+      if (!raycaster.ray.intersectPlane(bedPlane, curHit)) return;
 
-      if (hits.length > 0 && hits[0].object.userData?.partName === 'Pokrywka') {
-        const pt = hits[0].point;
-        const hitNearHandle =
-          Math.abs(pt.x - lidHandle.offsetX) <= Math.max(10, lidHandle.width / 2 + 4) &&
-          Math.abs(pt.y - lidHandle.offsetY) <= Math.max(10, lidHandle.depth / 2 + 4);
+      const dx = curHit.x - dragStartHitRef.current.x;
+      const dy = curHit.y - dragStartHitRef.current.y;
+      const newX = Math.round(dragStartOffsetRef.current.x + dx);
+      const newY = Math.round(dragStartOffsetRef.current.y + dy);
+      const key = draggingPartGroupRef.current;
 
-        if (hitNearHandle) {
-          draggingHandleRef.current = true;
-          handlePlaneZRef.current = getLidTopZ();
-          if (controlsRef.current) controlsRef.current.enabled = false;
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }
-      }
+      onPartOffsetsChange({
+        ...partOffsets,
+        [key]: { x: newX, y: newY },
+      });
+      return;
     }
-  };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingHandleRef.current || !cameraRef.current || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const ndc = new THREE.Vector2(
@@ -427,11 +515,12 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const target = new THREE.Vector3();
     if (!raycaster.ray.intersectPlane(plane, target)) return;
 
+    const lidOff = partOffsets['Pokrywka'] ?? { x: 0, y: 0 };
     const maxX = Math.max(4, dimensions.lidOuterWidth / 2 - lidHandle.width / 2 - 3);
     const maxY = Math.max(4, dimensions.lidOuterDepth / 2 - lidHandle.depth / 2 - 3);
 
-    let nx = Math.max(-maxX, Math.min(maxX, target.x));
-    let ny = Math.max(-maxY, Math.min(maxY, target.y));
+    let nx = Math.max(-maxX, Math.min(maxX, target.x - lidOff.x));
+    let ny = Math.max(-maxY, Math.min(maxY, target.y - lidOff.y));
 
     const snapX = Math.abs(nx) < 4;
     const snapY = Math.abs(ny) < 4;
@@ -443,6 +532,19 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (draggingPartGroupRef.current) {
+      draggingPartGroupRef.current = null;
+      dragStartHitRef.current = null;
+      if (controlsRef.current) controlsRef.current.enabled = true;
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+      pointerDownPosRef.current = null;
+      return;
+    }
+
     if (draggingHandleRef.current) {
       draggingHandleRef.current = false;
       clearSnapGuides();
@@ -456,33 +558,61 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       return;
     }
 
-    if (!hasLid || !pointerDownPosRef.current || !cameraRef.current || !modelGroupRef.current || !containerRef.current) {
-      return;
-    }
+    if (!pointerDownPosRef.current) return;
     const dx = e.clientX - pointerDownPosRef.current.x;
     const dy = e.clientY - pointerDownPosRef.current.y;
     pointerDownPosRef.current = null;
-    if (Math.hypot(dx, dy) > 5) return; // To był obrót kamery, nie kliknięcie
+    if (Math.hypot(dx, dy) > 5) return;
 
-    const rect = containerRef.current.getBoundingClientRect();
-    const ndc = new THREE.Vector2(
-      ((e.clientX - rect.left) / rect.width) * 2 - 1,
-      -((e.clientY - rect.top) / rect.height) * 2 + 1
-    );
-    const raycaster = new THREE.Raycaster();
-    raycaster.setFromCamera(ndc, cameraRef.current);
-    const meshes = modelGroupRef.current.children.filter((c) => c instanceof THREE.Mesh);
-    const hits = raycaster.intersectObjects(meshes, false);
-    if (hits.length > 0 && hits[0].object.userData?.partName === 'Pokrywka') {
+    const res = raycastMeshes(e.clientX, e.clientY);
+    if (Array.isArray(res) || res.hits.length === 0) return;
+
+    const hit = res.hits[0];
+    const partName = hit.object.userData?.partName as string | undefined;
+    const groupKey = hit.object.userData?.groupKey as string | undefined;
+
+    if (inspectMode && groupKey) {
+      setInspectedGroup((prev) => (prev === groupKey ? null : groupKey));
+      return;
+    }
+
+    if (hasLid && !moveMode && partName === 'Pokrywka') {
       onViewModeChange(viewMode === 'assembled' ? 'exploded' : 'assembled');
     }
   };
+
+  const bedNum = bedSize === 'none' ? Infinity : Number(bedSize);
+  const fitsBox =
+    dimensions.outerWidth <= bedNum &&
+    dimensions.outerDepth <= bedNum &&
+    dimensions.outerHeight <= bedNum;
+  const printFootprintW =
+    hasLid && viewMode === 'print'
+      ? dimensions.outerWidth + dimensions.lidOuterWidth + 15
+      : dimensions.outerWidth;
+  const fitsPrintAll = fitsBox && printFootprintW <= bedNum;
+
+  const volumeCm3 = totalVolumeMm3 / 1000;
+  const estGramsPla = volumeCm3 * 1.24;
+  const hasCustomOffsets = Object.values(partOffsets).some((o) => o.x !== 0 || o.y !== 0);
+
+  const hudBtnStyle = (active: boolean): React.CSSProperties => ({
+    background: active
+      ? 'rgba(59, 130, 246, 0.28)'
+      : theme === 'light'
+        ? 'rgba(255, 255, 255, 0.88)'
+        : 'rgba(15, 23, 42, 0.88)',
+    padding: '7px 10px',
+    borderRadius: 8,
+    fontWeight: 600,
+  });
 
   return (
     <div className="viewport-container">
       <div
         ref={containerRef}
         className="viewport-canvas"
+        style={{ cursor: moveMode ? 'grab' : inspectMode ? 'zoom-in' : 'default' }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -526,6 +656,14 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
           </div>
         )}
 
+        {inspectMode && (
+          <div className="hud-card" style={{ borderColor: '#3b82f6' }}>
+            {inspectedGroup
+              ? `Oglądasz nad stołem: ${inspectedGroup} (obracaj kamerę także od spodu)`
+              : 'Kliknij wybrany element modelu, aby unieść go nad stół i obejrzeć z każdej strony.'}
+          </div>
+        )}
+
         {error && (
           <div className="hud-card" style={{ borderColor: '#ef4444', color: '#fca5a5' }}>
             {error}
@@ -536,17 +674,49 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       <div className="hud-top-right">
         <button
           type="button"
-          className={`mini-btn ${showDims3D ? 'active-outline' : ''}`}
-          style={{
-            background: showDims3D
-              ? 'rgba(59, 130, 246, 0.25)'
-              : theme === 'light'
-                ? 'rgba(255, 255, 255, 0.88)'
-                : 'rgba(15, 23, 42, 0.88)',
-            padding: '7px 10px',
-            borderRadius: 8,
-            fontWeight: 600,
+          className={`mini-btn ${moveMode ? 'active-outline' : ''}`}
+          style={hudBtnStyle(moveMode)}
+          onClick={() => {
+            setMoveMode((m) => !m);
+            setInspectMode(false);
+            setInspectedGroup(null);
           }}
+          title="Przeciągaj pudełko lub rozłożone części po stole drukarki"
+        >
+          {moveMode ? 'Przesuwaj: WŁ' : 'Przesuwaj'}
+        </button>
+
+        {hasCustomOffsets && (
+          <button
+            type="button"
+            className="mini-btn"
+            style={hudBtnStyle(false)}
+            onClick={() => onPartOffsetsChange({})}
+            title="Przywróć domyślny układ na środku stołu"
+          >
+            Resetuj układ
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={`mini-btn ${inspectMode ? 'active-outline' : ''}`}
+          style={hudBtnStyle(inspectMode)}
+          onClick={() => {
+            const next = !inspectMode;
+            setInspectMode(next);
+            setMoveMode(false);
+            if (!next) setInspectedGroup(null);
+          }}
+          title="Wybierz obiekt, aby unieść go nad stół i obejrzeć z każdej strony (także od spodu)"
+        >
+          {inspectMode ? 'Obejrzyj obiekt: WŁ' : 'Obejrzyj obiekt'}
+        </button>
+
+        <button
+          type="button"
+          className={`mini-btn ${showDims3D ? 'active-outline' : ''}`}
+          style={hudBtnStyle(showDims3D)}
           onClick={() => setShowDims3D(!showDims3D)}
           title="Pokaż linie wymiarowe bezpośrednio na modelu 3D"
         >
@@ -556,16 +726,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         <button
           type="button"
           className={`mini-btn ${xrayMode ? 'active-outline' : ''}`}
-          style={{
-            background: xrayMode
-              ? 'rgba(59, 130, 246, 0.25)'
-              : theme === 'light'
-                ? 'rgba(255, 255, 255, 0.88)'
-                : 'rgba(15, 23, 42, 0.88)',
-            padding: '7px 10px',
-            borderRadius: 8,
-            fontWeight: 600,
-          }}
+          style={hudBtnStyle(xrayMode)}
           onClick={() => setXrayMode(!xrayMode)}
           title="Półprzezroczysty widok ułatwiający podgląd wnętrza"
         >
@@ -617,10 +778,14 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       </div>
 
       <div className="hud-bottom-left">
-        Obrót: LPM • Przesuwanie: PPM • Zoom: rolka{hasLid ? ' • Kliknij pokrywkę, aby ją zdjąć' : ''}
-        {lidHandle.enabled && lidType !== 'none' && viewMode === 'assembled'
-          ? ' • Przeciągnij uchwyt po pokrywce (przyciąga do środka)'
-          : ''}
+        Obrót: LPM • Przesuwanie: PPM • Zoom: rolka
+        {moveMode
+          ? ' • Tryb Przesuwaj: złap element i przesuń po stole'
+          : inspectMode
+            ? ' • Tryb Obejrzyj: kliknij element, aby unieść nad stół'
+            : hasLid
+              ? ' • Kliknij pokrywkę, aby ją zdjąć'
+              : ''}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ export type DimensionMode = 'outer' | 'inner';
 export type BedSize = 'none' | '180' | '220' | '256';
 export type LidType = 'none' | 'inset' | 'overfit' | 'sliding' | 'sliding_dovetail' | 'screw' | 'hinge';
 export type ViewMode = 'assembled' | 'exploded' | 'print';
+export type PartOffsetMap = Record<string, { x: number; y: number }>;
 
 export type PatternType =
   | 'none'

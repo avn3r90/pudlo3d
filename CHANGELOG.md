@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.22] - 2026-12-11
+### Dodano
+- **Przesuwanie pudełka i rozłożonych części po stole (`Przesuwaj` + `Resetuj układ`):** dowolny element można przesuwać w płaszczyźnie stołu (`X`, `Y`) zarówno w widoku *Złożone*, jak i w rozłożeniu *Do druku* — układ zachowuje się w eksporcie STL / STL ZIP / 3MF.
+- **Tryb inspekcji obiektu (`Obejrzyj obiekt`):** kliknięcie wybranego elementu unosi go nad stół (`+55 mm`) i centruje kamerę, pozwalając obejrzeć go z każdej strony, w tym od spodu.
+
 ## [0.0.21] - 2026-12-11
 ### Dodano
 - **Grawerowanie napisów i ikon na dowolnej płaszczyźnie** ([textVectorize.ts](src/utils/textVectorize.ts), [cad.worker.ts](src/worker/cad.worker.ts)): 10 stylów czcionek, paleta 20 szybkich ikon/emoji (Nerd/Symbole), tryby *Wyżłobiony / Wypukły / Na wylot* oraz wyrównanie do dowolnego boku, środka lub ręczne przesunięcie `X`/`Y`.

@@ -1,12 +1,39 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import pkg from '../package.json';
-import type { BedSize, BoxParams, MeshPartData, ViewMode, WorkerResponse } from './types/cad';
+import type {
+  BedSize,
+  BoxParams,
+  MeshPartData,
+  PartOffsetMap,
+  ViewMode,
+  WorkerResponse,
+} from './types/cad';
 import { DEFAULT_BOX_PARAMS, validateBoxParams } from './utils/validation';
 import { buildBinaryStlBlob, buildStlColorZipBlob, triggerFileDownload } from './utils/exportStl';
 import { build3mfBlob } from './utils/export3mf';
 import { vectorizeTextToPolygons } from './utils/textVectorize';
 import { Sidebar } from './components/Sidebar';
 import { Viewport3D } from './components/Viewport3D';
+
+function getExportGroupKey(partName: string): string {
+  if (partName === 'Dno' || partName === 'Pasek' || partName === 'Wzór') return 'Korpus';
+  if (partName === 'Przegrody') return 'Wkładka wewnętrzna';
+  return partName;
+}
+
+function applyPartOffsetsForExport(parts: MeshPartData[], offsets: PartOffsetMap): MeshPartData[] {
+  return parts.map((part) => {
+    const off = offsets[getExportGroupKey(part.name)] ?? offsets[part.name];
+    if (!off || (off.x === 0 && off.y === 0)) return part;
+    const shifted = new Float32Array(part.positions.length);
+    for (let i = 0; i < part.positions.length; i += 3) {
+      shifted[i] = part.positions[i] + off.x;
+      shifted[i + 1] = part.positions[i + 1] + off.y;
+      shifted[i + 2] = part.positions[i + 2];
+    }
+    return { ...part, positions: shifted };
+  });
+}
 
 export const App: React.FC = () => {
   const [params, setParams] = useState<BoxParams>(DEFAULT_BOX_PARAMS);
@@ -22,6 +49,9 @@ export const App: React.FC = () => {
     typeof window !== 'undefined' ? window.innerWidth <= 900 : false
   );
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  const [partOffsets, setPartOffsets] = useState<PartOffsetMap>({});
+  const partOffsetsRef = useRef<PartOffsetMap>(partOffsets);
+  partOffsetsRef.current = partOffsets;
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
       return localStorage.getItem('pudlo3d_theme') === 'light' ? 'light' : 'dark';
@@ -84,14 +114,15 @@ export const App: React.FC = () => {
         }
         const d = msg.dimensions;
         const baseName = `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}`;
+        const exportParts = applyPartOffsetsForExport(msg.parts, partOffsetsRef.current);
         if (msg.purpose === 'export-stl') {
-          const blob = buildBinaryStlBlob(msg.parts);
+          const blob = buildBinaryStlBlob(exportParts);
           triggerFileDownload(blob, `${baseName}.stl`);
         } else if (msg.purpose === 'export-stl-zip') {
-          const blob = await buildStlColorZipBlob(msg.parts);
+          const blob = await buildStlColorZipBlob(exportParts);
           triggerFileDownload(blob, `${baseName}_kolory_stl.zip`);
         } else {
-          const blob = await build3mfBlob(msg.parts);
+          const blob = await build3mfBlob(exportParts);
           triggerFileDownload(blob, `${baseName}.3mf`);
         }
         return;
@@ -151,7 +182,8 @@ export const App: React.FC = () => {
   const handleExportStl = () => {
     if (parts.length === 0) return;
     if (viewMode === 'print' || !hasSeparateParts) {
-      const blob = buildBinaryStlBlob(parts);
+      const exportParts = applyPartOffsetsForExport(parts, partOffsets);
+      const blob = buildBinaryStlBlob(exportParts);
       const d = validation.dimensions;
       triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.stl`);
       return;
@@ -169,7 +201,8 @@ export const App: React.FC = () => {
   const handleExportStlZip = async () => {
     if (parts.length === 0) return;
     if (viewMode === 'print' || !hasSeparateParts) {
-      const blob = await buildStlColorZipBlob(parts);
+      const exportParts = applyPartOffsetsForExport(parts, partOffsets);
+      const blob = await buildStlColorZipBlob(exportParts);
       const d = validation.dimensions;
       triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}_kolory_stl.zip`);
       return;
@@ -187,7 +220,8 @@ export const App: React.FC = () => {
   const handleExport3mf = async () => {
     if (parts.length === 0) return;
     if (viewMode === 'print' || !hasSeparateParts) {
-      const blob = await build3mfBlob(parts);
+      const exportParts = applyPartOffsetsForExport(parts, partOffsets);
+      const blob = await build3mfBlob(exportParts);
       const d = validation.dimensions;
       triggerFileDownload(blob, `pudlo3d_${d.outerWidth}x${d.outerDepth}x${d.outerHeight}.3mf`);
       return;
@@ -261,6 +295,8 @@ export const App: React.FC = () => {
             viewMode={viewMode}
             theme={theme}
             onViewModeChange={setViewMode}
+            partOffsets={partOffsets}
+            onPartOffsetsChange={setPartOffsets}
             totalVolumeMm3={totalVolumeMm3}
             buildTimeMs={buildTimeMs}
             isBuilding={isBuilding}
