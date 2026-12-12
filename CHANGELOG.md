@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.54] - 2026-12-12
+### Poprawiono
+- Naprawiono wzór **Fale (`waves`)** w `patternBuilder.ts`: poprawiono kierunek wierzchołków wielokąta na przeciwny do wskazówek zegara (CCW) wymagany przez `Manifold.CrossSection` oraz odstęp pionowy `dy` między falami.
+
 ## [0.0.53] - 2026-12-12
 ### Zmieniono
 - Wyłączono i ukryto zakładkę **Wkładka** z szyny sekcji oraz wyszukiwarki funkcji (zachowano pełną kompatybilność wsteczną parametrów JSON).

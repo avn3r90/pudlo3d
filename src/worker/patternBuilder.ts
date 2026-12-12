@@ -125,7 +125,7 @@ function makeWaveStrip(
     topPts.push([x, yMid + thickness / 2]);
     botPts.push([x, yMid - thickness / 2]);
   }
-  const pts: Vec2[] = [...topPts, ...botPts.reverse()];
+  const pts: Vec2[] = [...botPts, ...topPts.reverse()];
   return new CrossSection([pts]);
 }
 
@@ -280,7 +280,7 @@ export function buildPattern2D(
     const amp = Math.max(1.2, effectiveCellSize * 0.35);
     baseShape = makeWaveStrip(api, waveW, thick, effectiveCellSize * 2.4, amp);
     dx = patternLayoutMode === 'count' ? waveW + patternRibWidth : diag * 2;
-    dy = thick + amp * 1.1 + patternRibWidth;
+    dy = thick + amp * 2 + patternRibWidth;
     singleCol = patternLayoutMode !== 'count';
   } else if (patternType === 'louvers') {
     const slatW = Math.max(1.0, effectiveCellSize * 0.36);
