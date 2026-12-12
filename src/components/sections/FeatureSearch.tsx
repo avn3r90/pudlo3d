@@ -30,7 +30,6 @@ const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'gridfinity', label: 'Stopka Gridfinity (siatka 42×42 mm)', keywords: 'gridfinity 42mm kratka stopka warsztat', section: 'dimensions', sectionLabel: 'Wymiary' },
   { id: 'nfc-pocket', label: 'Kieszonka na tag NFC pod dnem', keywords: 'nfc tag naklejka kieszonka dno dodatki', section: 'addons', sectionLabel: 'Dodatki' },
   { id: 'qr-code', label: 'Kod QR na pokrywce (3MF)', keywords: 'qr kod etykieta link pokrywka', section: 'lid', sectionLabel: 'Pokrywka' },
-  { id: 'insert-cutout', label: 'Wkładka na kształt przedmiotu (SVG / zdjęcie)', keywords: 'wkladka obrys ksztalt zdjecie svg shadowfoam klucz', section: 'insert', sectionLabel: 'Wkładka' },
   { id: 'lid-handle', label: 'Kreator uchwytu na pokrywce (11 kształtów)', keywords: 'uchwyt uchwyty walec galka palak luk stozek wglebienie', section: 'handles', sectionLabel: 'Uchwyty' },
   { id: 'dividers', label: 'Organizer z przegrodami (kolumny, rzędy, wysokość, edytor 2D)', keywords: 'przegrody organizer kolumny rzedy komory wysokosc przegrod', section: 'dividers', sectionLabel: 'Przegrody' },
   { id: 'pattern-type', label: 'Wzory na ścianach (plaster miodu, warkocz, fale, lamelki...)', keywords: 'wzory plaster miodu plecionka warkocz fale lamelki cegielki babelki gradient serca gwiazdki trojkaty paski radelkowanie', section: 'patterns', sectionLabel: 'Wzory' },

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.53] - 2026-12-12
+### Zmieniono
+- Wyłączono i ukryto zakładkę **Wkładka** z szyny sekcji oraz wyszukiwarki funkcji (zachowano pełną kompatybilność wsteczną parametrów JSON).
+
 ## [0.0.52] - 2026-12-12
 ### Dodano
 - Dodano 11. kształt uchwytu pokrywki: **Walec pionowy** (`cylinder`) w `handleBuilder.ts` wraz z miniaturą SVG i wpisem w wyszukiwarce.
