@@ -369,10 +369,15 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     let totalTriCount = 0;
     let overhangTriCount = 0;
 
+    if (bedGroupRef.current) {
+      bedGroupRef.current.visible = inspectedGroup === null;
+    }
+
     for (const part of parts) {
       const groupKey = getPartGroupKey(part.name, viewMode);
       const isInspected = inspectedGroup !== null && groupKey === inspectedGroup;
       const isDimmed = inspectedGroup !== null && groupKey !== inspectedGroup;
+      if (isDimmed) continue;
 
       const indexedGeo = new THREE.BufferGeometry();
       indexedGeo.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
@@ -464,7 +469,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     }
 
     const box = new THREE.Box3().setFromObject(modelGroup);
-    if (!box.isEmpty()) {
+    if (!box.isEmpty() && !inspectedGroup) {
       const helper = new THREE.Box3Helper(box, new THREE.Color(tokens.line));
       scene.add(helper);
       bboxHelperRef.current = helper;
