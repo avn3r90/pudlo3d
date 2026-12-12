@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.52] - 2026-12-12
+### Dodano
+- Dodano 11. kształt uchwytu pokrywki: **Walec pionowy** (`cylinder`) w `handleBuilder.ts` wraz z miniaturą SVG i wpisem w wyszukiwarce.
+
 ## [0.0.51] - 2026-12-12
 ### Dodano
 - **Regulacja wysokości przegródek** (`dividerHeightPercent`, `10–100%`, domyślnie `100%`) w sekcji **Przegrody**, pozwalająca zrobić niższe przegródki (z podglądem przybliżonej wysokości w `mm`).

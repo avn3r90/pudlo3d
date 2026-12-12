@@ -20,6 +20,7 @@ const HANDLE_SHAPES: { value: LidHandleShape; label: string }[] = [
   { value: 'arch', label: 'Łuk / Mostek' },
   { value: 'bar', label: 'Pałąk prosty' },
   { value: 'knob', label: 'Gałka okrągła' },
+  { value: 'cylinder', label: 'Walec pionowy' },
   { value: 'hex_knob', label: 'Gałka 6-kąt' },
   { value: 'cone', label: 'Stożek (bez podpór)' },
   { value: 'chamfer_bar', label: 'Listwa 45°' },
@@ -67,7 +68,7 @@ export const HandlesSection: React.FC<HandlesSectionProps> = ({
         </p>
       ) : !params.lidHandle.enabled ? (
         <p className="hint-text">
-          Włącz uchwyt na pokrywce, aby wybrać jeden z 10 kształtów oraz dopasować
+          Włącz uchwyt na pokrywce, aby wybrać jeden z 11 kształtów oraz dopasować
           jego wymiary i położenie.
         </p>
       ) : (

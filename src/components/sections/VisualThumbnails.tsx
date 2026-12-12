@@ -123,6 +123,13 @@ export const HandleThumbnail: React.FC<{ shape: LidHandleShape }> = ({
         </>
       )}
 
+      {shape === 'cylinder' && (
+        <>
+          <path d="M17 24 V9 A7 2.5 0 0 1 31 9 V24" />
+          <ellipse cx="24" cy="9" rx="7" ry="2.5" />
+        </>
+      )}
+
       {shape === 'hex_knob' && (
         <>
           <polygon points="24,5 31,9 31,15 24,19 17,15 17,9" />

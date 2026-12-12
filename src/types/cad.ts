@@ -61,6 +61,7 @@ export type LidHandleShape =
   | 'bar'
   | 'arch'
   | 'knob'
+  | 'cylinder'
   | 'hex_knob'
   | 'tab'
   | 'ring'

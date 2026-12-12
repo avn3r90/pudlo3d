@@ -53,6 +53,13 @@ export function buildLidHandleManifold(
       break;
     }
 
+    case 'cylinder': {
+      // Zwykły walec pionowy
+      const r = Math.max(2, w / 2);
+      m = Manifold.cylinder(h + overlap, r, r, 48).translate([ox, oy, -overlap]);
+      break;
+    }
+
     case 'hex_knob': {
       // Sześciokątna gałka
       const stemR = Math.max(2, (w * 0.38) / 2);
