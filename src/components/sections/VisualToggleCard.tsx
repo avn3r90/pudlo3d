@@ -11,7 +11,8 @@ export type VisualExplainKind =
   | 'gridfinity'
   | 'insert_cutout'
   | 'qr_code'
-  | 'nfc_pocket';
+  | 'nfc_pocket'
+  | 'split5';
 
 interface VisualToggleCardProps {
   kind: VisualExplainKind;
@@ -147,6 +148,20 @@ const ExplainSvg: React.FC<{ kind: VisualExplainKind }> = ({ kind }) => {
           <path d="M16 12 V28 H72 V12" />
           <line x1="34" y1="44" x2="54" y2="44" />
           <path d="M44 44 V36" />
+        </>
+      )}
+
+      {kind === 'split5' && (
+        <>
+          {/* Center bottom plate + 4 flat walls around it */}
+          <rect x="30" y="16" width="28" height="20" />
+          <rect x="30" y="5" width="28" height="8" />
+          <rect x="30" y="39" width="28" height="8" />
+          <rect x="13" y="16" width="14" height="20" />
+          <rect x="61" y="16" width="14" height="20" />
+          {/* Tiny joint notches */}
+          <line x1="27" y1="22" x2="30" y2="22" />
+          <line x1="58" y1="30" x2="61" y2="30" />
         </>
       )}
     </svg>

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.55] - 2026-12-12
+### Zmieniono
+- Przełącznik **Rozdziel na 5 części (druk na płasko)** w `DimensionsSection.tsx` zamieniono na kartę `VisualToggleCard` z ilustracją SVG (dno + 4 płaskie ścianki ze złączami) i krótkim opisem.
+
 ## [0.0.54] - 2026-12-12
 ### Poprawiono
 - Naprawiono wzór **Fale (`waves`)** w `patternBuilder.ts`: poprawiono kierunek wierzchołków wielokąta na przeciwny do wskazówek zegara (CCW) wymagany przez `Manifold.CrossSection` oraz odstęp pionowy `dy` między falami.

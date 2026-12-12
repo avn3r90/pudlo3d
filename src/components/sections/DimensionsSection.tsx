@@ -227,8 +227,10 @@ export const DimensionsSection: React.FC<DimensionsSectionProps> = ({
             />
           )}
 
-          <ToggleSwitch
-            label="Rozdziel na 5 części (druk na płasko)"
+          <VisualToggleCard
+            kind="split5"
+            title="Rozdziel na 5 części (druk na płasko)"
+            description="Dzieli pudełko na dno i 4 ścianki ze złączami T lub jaskółczym ogonem — każda ściana drukuje się na płasko bez podpór."
             checked={params.split5Parts}
             onChange={(v) => update('split5Parts', v)}
           />
