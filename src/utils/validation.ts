@@ -163,6 +163,18 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   },
   nfcPocketEnabled: false,
   nfcDiameter: 26,
+
+  clips: {
+    enabled: false,
+    mode: 'both',
+    useBoxDims: true,
+    targetWallThickness: 2.0,
+    targetCornerRadius: 6.0,
+    height: 12,
+    armLength: 18,
+    clipThickness: 1.8,
+    clearance: 0.2,
+  },
 };
 
 function round2(value: number): number {

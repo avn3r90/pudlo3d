@@ -28,6 +28,7 @@ import { PatternsSection } from './sections/PatternsSection';
 import { TextEngraveSection } from './sections/TextEngraveSection';
 import { SkadisSection } from './sections/SkadisSection';
 import { AddonsSection } from './sections/AddonsSection';
+import { ClipsSection } from './sections/ClipsSection';
 import { ColorsSection } from './sections/ColorsSection';
 import { SectionId } from './sections/types';
 
@@ -60,6 +61,7 @@ const RAIL_SECTIONS: Array<{ id: SectionId; label: string }> = [
   { id: 'text', label: 'Napisy' },
   { id: 'skadis', label: 'Skadis' },
   { id: 'addons', label: 'Dodatki' },
+  { id: 'clips', label: 'Łączniki' },
   { id: 'colors', label: 'Kolory' },
 ];
 
@@ -140,6 +142,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         return params.skadis.enabled;
       case 'addons':
         return params.magnetsEnabled || params.nfcPocketEnabled;
+      case 'clips':
+        return params.clips.enabled;
       case 'colors':
         return params.colors.stripeEnabled || params.colors.dualShellEnabled;
       default:
@@ -312,6 +316,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
           {activeSection === 'addons' && (
             <AddonsSection params={params} onChange={onChange} />
+          )}
+          {activeSection === 'clips' && (
+            <ClipsSection
+              params={params}
+              simpleMode={simpleMode}
+              onChange={onChange}
+            />
           )}
           {activeSection === 'colors' && (
             <ColorsSection

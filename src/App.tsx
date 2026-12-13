@@ -328,6 +328,7 @@ export const App: React.FC = () => {
     (params.colors.dualShellEnabled && params.colors.dualShellSeparatePrint) ||
     params.drawerFrameEnabled ||
     params.insertCutout.enabled ||
+    params.clips.enabled ||
     params.split5Parts;
 
   return (

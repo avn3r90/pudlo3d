@@ -117,6 +117,19 @@ export interface TextEngraveSettings {
 }
 
 export type Split5JointType = 'dovetail' | 'tslot';
+export type CornerClipMode = '4_corners' | '2_walls' | 'both';
+
+export interface CornerClipSettings {
+  enabled: boolean;
+  mode: CornerClipMode;
+  useBoxDims: boolean;
+  targetWallThickness: number;
+  targetCornerRadius: number;
+  height: number;
+  armLength: number;
+  clipThickness: number;
+  clearance: number;
+}
 
 export interface BoxParams {
   shape: BoxShape;
@@ -231,6 +244,9 @@ export interface BoxParams {
   };
   nfcPocketEnabled: boolean;
   nfcDiameter: number;
+
+  // Łączniki narożne i ścienne (2 lub 4 pudełka)
+  clips: CornerClipSettings;
 }
 
 export interface ComputedDimensions {

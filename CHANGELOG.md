@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.58] - 2026-12-13
+### Dodano
+- Nowa osobna sekcja **Łączniki** (`ClipsSection.tsx`, `clipsBuilder.ts`):
+  - **Łącznik 4 rogów (`2×2`)** nakładany od góry na styk 4 narożników pudełek,
+  - **Łącznik 2 ścianek (`1×2`)** nakładany od góry na środek sąsiednich ścianek,
+  - Opcja wyboru `4 rogi`, `2 ścianki` lub `Oba naraz`, niezależna regulacja grubości ścianki i promienia zaokrąglenia (lub automatyczne pobranie z pudełka), wysokości zahaczenia, długości ramienia, grubości łącznika i luzu pasowania (druk na płasko bez podpór).
+
 ## [0.0.57] - 2026-12-12
 ### Poprawiono
 - Karta **Test luzu pasowania** (`ToleranceTesterCard.tsx`) wskazuje teraz wprost nazwę pola (**„Luz pasowania”** w sekcji *Pokrywka* oraz **„Luz złączy”** w trybie 5 części), a w `LidSection.tsx` została przeniesiona bezpośrednio pod suwak „Luz pasowania”.

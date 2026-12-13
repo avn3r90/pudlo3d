@@ -12,7 +12,8 @@ export type VisualExplainKind =
   | 'insert_cutout'
   | 'qr_code'
   | 'nfc_pocket'
-  | 'split5';
+  | 'split5'
+  | 'clips';
 
 interface VisualToggleCardProps {
   kind: VisualExplainKind;
@@ -162,6 +163,21 @@ const ExplainSvg: React.FC<{ kind: VisualExplainKind }> = ({ kind }) => {
           {/* Tiny joint notches */}
           <line x1="27" y1="22" x2="30" y2="22" />
           <line x1="58" y1="30" x2="61" y2="30" />
+        </>
+      )}
+
+      {kind === 'clips' && (
+        <>
+          {/* Left: 4 corners cap (+) */}
+          <rect x="8" y="8" width="14" height="14" rx="3" />
+          <rect x="26" y="8" width="14" height="14" rx="3" />
+          <rect x="8" y="26" width="14" height="14" rx="3" />
+          <rect x="26" y="26" width="14" height="14" rx="3" />
+          <path d="M18 24 H30 M24 18 V30" strokeWidth={2.2} />
+          {/* Right: 2 walls center clip */}
+          <rect x="52" y="10" width="12" height="28" rx="2" />
+          <rect x="66" y="10" width="12" height="28" rx="2" />
+          <rect x="60" y="19" width="10" height="10" />
         </>
       )}
     </svg>

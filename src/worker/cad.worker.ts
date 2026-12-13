@@ -18,6 +18,7 @@ import { buildHingeLidParts } from './hingeBuilder';
 import { buildToleranceTestParts } from './toleranceTestBuilder';
 import { buildDrawerFrameManifold } from './drawerFrameBuilder';
 import { buildGridfinityBase } from './gridfinityBuilder';
+import { buildCornerClipParts } from './clipsBuilder';
 
 let manifoldApiPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -1938,6 +1939,10 @@ function buildGeometry(
 
   const drawerFrame = buildDrawerFrameManifold(api, params, dimensions);
   pushPart('Obudowa szufladek', colors.dividers, drawerFrame);
+
+  const clipParts = buildCornerClipParts(api, params, dimensions, viewMode);
+  pushPart('Łącznik 4 rogów', colors.dividers, clipParts.clip4);
+  pushPart('Łącznik 2 ścianek', colors.dividers, clipParts.clip2);
 
   return { parts, totalVolumeMm3 };
 }
