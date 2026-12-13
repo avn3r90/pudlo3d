@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.73] - 2026-12-13
+### Usunięto
+- Usunięto z zakładki **Skadis — gotowce** pozycje **Szufladka uchylna**, **Pudełko z klapką** oraz **Składane na płasko** (oraz nieużywany plik `skadisTiltDrawerBuilder.ts`), pozostawiając: **Szufladkę wysuwaną**, **Pojemnik modułowy**, **Pojemnik kompaktowy** oraz **Mini-szufladkę 40 mm**.
+
 ## [0.0.72] - 2026-12-13
 ### Dodano
 - W **Szufladce uchylnej SKÅDIS** (`skadisTiltDrawerBuilder.ts`) dodano po obu bokach obudowy **łukowe wycięcie-prowadnicę**, a na bokach szufladki dopasowane **wypustki prowadzące** oraz przednią listewkę uchwytową — dokładnie jak w oryginalnym projekcie *Tilt Drawer* (prowadzenie i ogranicznik wychyłu w jednym).

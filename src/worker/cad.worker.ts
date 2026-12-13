@@ -17,7 +17,6 @@ import { applyScrewClosure } from './screwBuilder';
 import { buildHingeLidParts } from './hingeBuilder';
 import { buildToleranceTestParts } from './toleranceTestBuilder';
 import { buildDrawerFrameManifold } from './drawerFrameBuilder';
-import { buildSkadisTiltDrawerParts } from './skadisTiltDrawerBuilder';
 import { buildSkadisReadyParts } from './skadisReadyModelsBuilder';
 import { buildGridfinityBase } from './gridfinityBuilder';
 import { buildCornerClipParts } from './clipsBuilder';
@@ -258,7 +257,6 @@ function buildGeometry(
   } = params;
 
   const hasSkadisReadyModel =
-    Boolean(params.skadisTiltDrawer?.enabled) ||
     Boolean(params.skadisReady && params.skadisReady.activeModel !== 'none');
 
   if (hasSkadisReadyModel) {
@@ -275,11 +273,6 @@ function buildGeometry(
       totalVolumeMm3 += data.volumeMm3;
       parts.push({ name, color, ...data });
     };
-
-    const tiltDrawerParts = buildSkadisTiltDrawerParts(api, params, dimensions, viewMode);
-    pushSkadisPart('Obudowa Skadis (Tilt)', colors.body, tiltDrawerParts.housing);
-    pushSkadisPart('Szufladka uchylna Skadis', colors.lid, tiltDrawerParts.drawer);
-    pushSkadisPart('Klin blokujący Skadis', colors.dividers, tiltDrawerParts.lockPin);
 
     const readySkadis = buildSkadisReadyParts(api, params, dimensions, viewMode);
     pushSkadisPart('Skadis gotowiec (korpus)', colors.body, readySkadis.primary);

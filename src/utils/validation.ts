@@ -176,17 +176,6 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     clearance: 0.2,
   },
 
-  skadisTiltDrawer: {
-    enabled: false,
-    width: 104.6,
-    depth: 58,
-    height: 86,
-    wallThickness: 2.0,
-    clearance: 0.4,
-    tiltAngleDeg: 38,
-    includeLockPin: true,
-  },
-
   skadisReady: {
     activeModel: 'none',
     disabledHooks: [],
@@ -214,26 +203,12 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
       wallThickness: 2.2,
       frontScoop: true,
     },
-    singlebox: {
-      width: 119.5,
-      depth: 40,
-      height: 96,
-      wallThickness: 2.2,
-      clearance: 0.3,
-    },
     miniDrawer: {
       width: 39,
       depth: 60,
       height: 39,
       wallThickness: 1.8,
       clearance: 0.3,
-    },
-    flatPack: {
-      width: 45,
-      depth: 60,
-      height: 60,
-      wallThickness: 2.4,
-      clearance: 0.25,
     },
   },
 };

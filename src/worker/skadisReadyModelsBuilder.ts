@@ -298,87 +298,6 @@ function buildCompactBox(
   return { primary: placed, secondary: null, lockPin: null };
 }
 
-function buildSinglebox(
-  api: ManifoldToplevel,
-  params: BoxParams,
-  _dimensions: ComputedDimensions,
-  viewMode: ViewMode
-): SkadisReadyParts {
-  const { Manifold } = api;
-  const cfg = params.skadisReady?.singlebox ?? {
-    width: 119.5,
-    depth: 40,
-    height: 96,
-    wallThickness: 2.2,
-    clearance: 0.3,
-  };
-  const W = Math.max(60, cfg.width);
-  const D = Math.max(28, cfg.depth);
-  const H = Math.max(50, cfg.height);
-  const wall = Math.max(1.4, Math.min(4.0, cfg.wallThickness));
-  const clr = Math.max(0.15, Math.min(0.8, cfg.clearance));
-
-  // Dolny korpus pudełka (ok. 84% wysokości) + haczyki SKÅDIS z tyłu
-  const bodyH = H * 0.84;
-  const outer = Manifold.cube([W, D, bodyH], true).translate([0, 0, bodyH / 2]);
-  const inner = Manifold.cube([W - 2 * wall, D - 2 * wall, bodyH - wall + 2], true).translate([
-    0,
-    0,
-    wall + (bodyH - wall + 2) / 2,
-  ]);
-  let bottomBox = outer.subtract(inner);
-  outer.delete();
-  inner.delete();
-  bottomBox = attachBackSkadisHooks(api, bottomBox, params, W, bodyH, wall, D / 2);
-
-  // Górna nakładana pokrywka z luzem na zewnątrz korpusu + uchwyt 45 mm na górze
-  const skirtH = 12;
-  const lidOuterW = W + 2 * (wall + clr);
-  const lidOuterD = D + 2 * (wall + clr);
-  const lidH = skirtH + wall;
-  const lidOuter = Manifold.cube([lidOuterW, lidOuterD, lidH], true).translate([
-    0,
-    0,
-    lidH / 2,
-  ]);
-  const lidInner = Manifold.cube([W + 2 * clr, D + 2 * clr, skirtH + 1], true).translate([
-    0,
-    0,
-    (skirtH + 1) / 2 - 0.5,
-  ]);
-  const lidShell = lidOuter.subtract(lidInner);
-  lidOuter.delete();
-  lidInner.delete();
-
-  const tabW = Math.min(45, W * 0.5);
-  const tab = Manifold.cube([tabW, 8, 8], true).translate([0, 0, lidH + 4]);
-  let topLid = Manifold.union([lidShell, tab]);
-  lidShell.delete();
-  tab.delete();
-
-  const baseOffsetX = 0;
-
-  if (viewMode === 'assembled') {
-    const b = bottomBox.translate([baseOffsetX, 0, 0]);
-    bottomBox.delete();
-    const l = topLid.translate([baseOffsetX, 0, bodyH - skirtH]);
-    topLid.delete();
-    return { primary: b, secondary: l, lockPin: null };
-  }
-  if (viewMode === 'exploded') {
-    const b = bottomBox.translate([baseOffsetX, 0, 0]);
-    bottomBox.delete();
-    const l = topLid.translate([baseOffsetX, 0, bodyH + 18]);
-    topLid.delete();
-    return { primary: b, secondary: l, lockPin: null };
-  }
-  const b = bottomBox.translate([baseOffsetX - (W / 2 + 10), 0, 0]);
-  bottomBox.delete();
-  const l = topLid.translate([baseOffsetX + lidOuterW / 2 + 10, 0, 0]);
-  topLid.delete();
-  return { primary: b, secondary: l, lockPin: null };
-}
-
 function buildMiniDrawer(
   api: ManifoldToplevel,
   params: BoxParams,
@@ -461,84 +380,8 @@ function buildMiniDrawer(
   return { primary: h, secondary: d, lockPin: null };
 }
 
-function buildFlatPackBox(
-  api: ManifoldToplevel,
-  params: BoxParams,
-  _dimensions: ComputedDimensions,
-  viewMode: ViewMode
-): SkadisReadyParts {
-  const { Manifold } = api;
-  const cfg = params.skadisReady?.flatPack ?? {
-    width: 45,
-    depth: 60,
-    height: 60,
-    wallThickness: 2.4,
-    clearance: 0.25,
-  };
-  const W = Math.max(35, cfg.width);
-  const D = Math.max(35, cfg.depth);
-  const H = Math.max(35, cfg.height);
-  const t = Math.max(1.8, Math.min(4.0, cfg.wallThickness));
-
-  const offsetX = 0;
-
-  if (viewMode === 'print') {
-    // Rozłożone płaskie ścianki na stole (druk bez podpór)
-    const bottom = Manifold.cube([W, D, t], true).translate([offsetX, 0, t / 2]);
-    let backUpright = Manifold.cube([W, t, H], true).translate([0, 0, H / 2]);
-    backUpright = attachBackSkadisHooks(api, backUpright, params, W, H, t, t / 2);
-    const back = backUpright
-      .rotate([-90, 0, 0])
-      .translate([offsetX, D / 2 + H / 2 + 6, t / 2]);
-    backUpright.delete();
-    const front = Manifold.cube([W, H * 0.65, t], true).translate([
-      offsetX,
-      -(D / 2 + H * 0.35 + 6),
-      t / 2,
-    ]);
-    const sideL = Manifold.cube([D, H, t], true).translate([offsetX - (W / 2 + D / 2 + 6), 0, t / 2]);
-    const sideR = Manifold.cube([D, H, t], true).translate([offsetX + (W / 2 + D / 2 + 6), 0, t / 2]);
-    const all = Manifold.union([bottom, back, front, sideL, sideR]);
-    bottom.delete();
-    back.delete();
-    front.delete();
-    sideL.delete();
-    sideR.delete();
-    return { primary: all, secondary: null, lockPin: null };
-  }
-
-  // Złożone lub rozstrzelone pudełko 5-ścienne z niższym frontem
-  const gap = viewMode === 'exploded' ? 8 : 0;
-  const bottom = Manifold.cube([W, D, t], true).translate([offsetX, 0, t / 2]);
-  let back = Manifold.cube([W, t, H], true).translate([offsetX, D / 2 - t / 2 + gap, H / 2]);
-  back = attachBackSkadisHooks(api, back, params, W, H, t, D / 2 + gap);
-  const frontH = H * 0.65;
-  const front = Manifold.cube([W, t, frontH], true).translate([
-    offsetX,
-    -D / 2 + t / 2 - gap,
-    frontH / 2,
-  ]);
-  const sideL = Manifold.cube([t, D - 2 * t, H], true).translate([
-    offsetX - W / 2 + t / 2 - gap,
-    0,
-    H / 2,
-  ]);
-  const sideR = Manifold.cube([t, D - 2 * t, H], true).translate([
-    offsetX + W / 2 - t / 2 + gap,
-    0,
-    H / 2,
-  ]);
-  const all = Manifold.union([bottom, back, front, sideL, sideR]);
-  bottom.delete();
-  back.delete();
-  front.delete();
-  sideL.delete();
-  sideR.delete();
-  return { primary: all, secondary: null, lockPin: null };
-}
-
 /**
- * Buduje wybrany gotowy model z zakładki Skadis (poza szufladką uchylną, którą obsługuje `skadisTiltDrawerBuilder`).
+ * Buduje wybrany gotowy model z zakładki Skadis.
  */
 export function buildSkadisReadyParts(
   api: ManifoldToplevel,
@@ -556,14 +399,8 @@ export function buildSkadisReadyParts(
   if (active === 'compact_box') {
     return buildCompactBox(api, params, _dimensions);
   }
-  if (active === 'singlebox') {
-    return buildSinglebox(api, params, _dimensions, viewMode);
-  }
   if (active === 'mini_drawer') {
     return buildMiniDrawer(api, params, _dimensions, viewMode);
-  }
-  if (active === 'flat_pack') {
-    return buildFlatPackBox(api, params, _dimensions, viewMode);
   }
   return { primary: null, secondary: null, lockPin: null };
 }

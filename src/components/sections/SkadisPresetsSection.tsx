@@ -13,24 +13,10 @@ interface SkadisPresetsSectionProps {
 
 type ReadyModelId =
   | 'none'
-  | 'tilt_drawer'
   | 'pull_drawer'
   | 'modular_bin'
   | 'compact_box'
-  | 'singlebox'
-  | 'mini_drawer'
-  | 'flat_pack';
-
-const DEFAULT_TILT = {
-  enabled: false,
-  width: 104.6,
-  depth: 58,
-  height: 86,
-  wallThickness: 2.0,
-  clearance: 0.4,
-  tiltAngleDeg: 38,
-  includeLockPin: true,
-};
+  | 'mini_drawer';
 
 const DEFAULT_READY = {
   activeModel: 'none' as ReadyModelId,
@@ -59,13 +45,6 @@ const DEFAULT_READY = {
     wallThickness: 2.2,
     frontScoop: true,
   },
-  singlebox: {
-    width: 119.5,
-    depth: 40,
-    height: 96,
-    wallThickness: 2.2,
-    clearance: 0.3,
-  },
   miniDrawer: {
     width: 39,
     depth: 60,
@@ -73,24 +52,14 @@ const DEFAULT_READY = {
     wallThickness: 1.8,
     clearance: 0.3,
   },
-  flatPack: {
-    width: 45,
-    depth: 60,
-    height: 60,
-    wallThickness: 2.4,
-    clearance: 0.25,
-  },
 };
 
 const READY_ITEMS: Array<{ id: ReadyModelId; label: string }> = [
   { id: 'none', label: 'Brak' },
-  { id: 'tilt_drawer', label: 'Szufladka uchylna' },
   { id: 'pull_drawer', label: 'Szufladka wysuwana' },
   { id: 'modular_bin', label: 'Pojemnik modułowy' },
   { id: 'compact_box', label: 'Pojemnik kompaktowy' },
-  { id: 'singlebox', label: 'Pudełko z klapką' },
   { id: 'mini_drawer', label: 'Mini-szufladka 40 mm' },
-  { id: 'flat_pack', label: 'Składane na płasko' },
 ];
 
 export function SkadisPresetsSection({
@@ -98,20 +67,13 @@ export function SkadisPresetsSection({
   simpleMode,
   onChange,
 }: SkadisPresetsSectionProps) {
-  const tilt = params.skadisTiltDrawer ?? DEFAULT_TILT;
   const ready = params.skadisReady ?? DEFAULT_READY;
-
-  const activeModel: ReadyModelId = tilt.enabled
-    ? 'tilt_drawer'
-    : ready.activeModel;
+  const activeModel: ReadyModelId = ready.activeModel;
+  const disabledHooks = ready.disabledHooks ?? [];
 
   const selectModel = (model: ReadyModelId) => {
     onChange({
       ...params,
-      skadisTiltDrawer: {
-        ...tilt,
-        enabled: model === 'tilt_drawer',
-      },
       skadisReady: {
         ...ready,
         activeModel: model,
@@ -119,8 +81,6 @@ export function SkadisPresetsSection({
       },
     });
   };
-
-  const disabledHooks = ready.disabledHooks ?? [];
 
   const toggleReadyHook = (slotId: string) => {
     const exists = disabledHooks.includes(slotId);
@@ -145,13 +105,6 @@ export function SkadisPresetsSection({
         activeModel,
         disabledHooks: [],
       },
-    });
-  };
-
-  const updateTilt = (patch: Partial<typeof DEFAULT_TILT>) => {
-    onChange({
-      ...params,
-      skadisTiltDrawer: { ...tilt, ...patch },
     });
   };
 
@@ -188,21 +141,7 @@ export function SkadisPresetsSection({
     });
   };
 
-  const singleboxCfg = ready.singlebox ?? DEFAULT_READY.singlebox;
   const miniDrawerCfg = ready.miniDrawer ?? DEFAULT_READY.miniDrawer;
-  const flatPackCfg = ready.flatPack ?? DEFAULT_READY.flatPack;
-
-  const updateSinglebox = (patch: Partial<typeof DEFAULT_READY.singlebox>) => {
-    onChange({
-      ...params,
-      skadisReady: {
-        ...ready,
-        activeModel: 'singlebox',
-        singlebox: { ...singleboxCfg, ...patch },
-      },
-    });
-  };
-
   const updateMiniDrawer = (patch: Partial<typeof DEFAULT_READY.miniDrawer>) => {
     onChange({
       ...params,
@@ -210,17 +149,6 @@ export function SkadisPresetsSection({
         ...ready,
         activeModel: 'mini_drawer',
         miniDrawer: { ...miniDrawerCfg, ...patch },
-      },
-    });
-  };
-
-  const updateFlatPack = (patch: Partial<typeof DEFAULT_READY.flatPack>) => {
-    onChange({
-      ...params,
-      skadisReady: {
-        ...ready,
-        activeModel: 'flat_pack',
-        flatPack: { ...flatPackCfg, ...patch },
       },
     });
   };
@@ -254,69 +182,10 @@ export function SkadisPresetsSection({
 
       {activeModel === 'none' && (
         <p className="hint-text">
-          Wybierz jeden z gotowych modeli powyżej, aby wygenerować go obok
-          pudełka z pełną parametryzacją wymiarów.
+          Wybierz jeden z gotowych modeli powyżej, aby wygenerować go na stole
+          z pełną parametryzacją wymiarów.
         </p>
       )}
-
-      {activeModel === 'tilt_drawer' && (
-        <div className="sub-group">
-          <NumberSlider
-            label="Szerokość obudowy"
-            value={tilt.width}
-            min={50}
-            max={240}
-            step={0.2}
-            onChange={(width) => updateTilt({ width })}
-            hint="Domyślnie 104,6 mm (pasuje do siatki SKÅDIS co 20 mm)."
-          />
-          <NumberSlider
-            label="Głębokość obudowy"
-            value={tilt.depth}
-            min={35}
-            max={120}
-            step={1}
-            onChange={(depth) => updateTilt({ depth })}
-          />
-          <NumberSlider
-            label="Wysokość obudowy"
-            value={tilt.height}
-            min={45}
-            max={160}
-            step={1}
-            onChange={(height) => updateTilt({ height })}
-          />
-          {!simpleMode && (
-            <>
-              <NumberSlider
-                label="Grubość ścianek"
-                value={tilt.wallThickness}
-                min={1.4}
-                max={4.0}
-                step={0.2}
-                onChange={(wallThickness) => updateTilt({ wallThickness })}
-              />
-              <NumberSlider
-                label="Luz pasowania szufladki"
-                value={tilt.clearance}
-                min={0.2}
-                max={1.0}
-                step={0.05}
-                onChange={(clearance) => updateTilt({ clearance })}
-              />
-              <NumberSlider
-                label="Kąt uchylenia (podgląd Rozłożone)"
-                value={tilt.tiltAngleDeg}
-                min={15}
-                max={55}
-                step={1}
-                unit="°"
-                onChange={(tiltAngleDeg) => updateTilt({ tiltAngleDeg })}
-              />
-              </>
-            )}
-          </div>
-        )}
 
       {activeModel === 'pull_drawer' && (
         <div className="sub-group">
@@ -477,56 +346,6 @@ export function SkadisPresetsSection({
         </div>
       )}
 
-      {activeModel === 'singlebox' && (
-        <div className="sub-group">
-          <NumberSlider
-            label="Szerokość"
-            value={singleboxCfg.width}
-            min={60}
-            max={200}
-            step={0.5}
-            onChange={(width) => updateSinglebox({ width })}
-            hint="Domyślnie 119,5 mm (3 kolumny SKÅDIS)."
-          />
-          <NumberSlider
-            label="Głębokość"
-            value={singleboxCfg.depth}
-            min={28}
-            max={100}
-            step={1}
-            onChange={(depth) => updateSinglebox({ depth })}
-          />
-          <NumberSlider
-            label="Wysokość całkowita"
-            value={singleboxCfg.height}
-            min={50}
-            max={160}
-            step={1}
-            onChange={(height) => updateSinglebox({ height })}
-          />
-          {!simpleMode && (
-            <>
-              <NumberSlider
-                label="Grubość ścianek"
-                value={singleboxCfg.wallThickness}
-                min={1.4}
-                max={4.0}
-                step={0.2}
-                onChange={(wallThickness) => updateSinglebox({ wallThickness })}
-              />
-              <NumberSlider
-                label="Luz klapki"
-                value={singleboxCfg.clearance}
-                min={0.15}
-                max={0.8}
-                step={0.05}
-                onChange={(clearance) => updateSinglebox({ clearance })}
-              />
-            </>
-          )}
-        </div>
-      )}
-
       {activeModel === 'mini_drawer' && (
         <div className="sub-group">
           <NumberSlider
@@ -576,50 +395,9 @@ export function SkadisPresetsSection({
         </div>
       )}
 
-      {activeModel === 'flat_pack' && (
-        <div className="sub-group">
-          <NumberSlider
-            label="Szerokość"
-            value={flatPackCfg.width}
-            min={35}
-            max={160}
-            step={1}
-            onChange={(width) => updateFlatPack({ width })}
-          />
-          <NumberSlider
-            label="Głębokość"
-            value={flatPackCfg.depth}
-            min={35}
-            max={120}
-            step={1}
-            onChange={(depth) => updateFlatPack({ depth })}
-          />
-          <NumberSlider
-            label="Wysokość"
-            value={flatPackCfg.height}
-            min={35}
-            max={120}
-            step={1}
-            onChange={(height) => updateFlatPack({ height })}
-          />
-          {!simpleMode && (
-            <NumberSlider
-              label="Grubość ścianek"
-              value={flatPackCfg.wallThickness}
-              min={1.8}
-              max={4.0}
-              step={0.2}
-              onChange={(wallThickness) => updateFlatPack({ wallThickness })}
-            />
-          )}
-        </div>
-      )}
-
       {activeModel !== 'none' && (() => {
         const backDims = (() => {
           switch (activeModel) {
-            case 'tilt_drawer':
-              return { w: tilt.width, h: tilt.height, wall: tilt.wallThickness, bottom: 14, r: 0 };
             case 'pull_drawer':
               return {
                 w: ready.pullDrawer.width,
@@ -644,28 +422,12 @@ export function SkadisPresetsSection({
                 bottom: ready.compactBox.wallThickness,
                 r: ready.compactBox.cornerRadius,
               };
-            case 'singlebox':
-              return {
-                w: singleboxCfg.width,
-                h: singleboxCfg.height * 0.84,
-                wall: singleboxCfg.wallThickness,
-                bottom: singleboxCfg.wallThickness,
-                r: 0,
-              };
             case 'mini_drawer':
               return {
                 w: miniDrawerCfg.width,
                 h: miniDrawerCfg.height,
                 wall: miniDrawerCfg.wallThickness,
                 bottom: miniDrawerCfg.wallThickness,
-                r: 0,
-              };
-            case 'flat_pack':
-              return {
-                w: flatPackCfg.width,
-                h: flatPackCfg.height,
-                wall: flatPackCfg.wallThickness,
-                bottom: flatPackCfg.wallThickness,
                 r: 0,
               };
           }
