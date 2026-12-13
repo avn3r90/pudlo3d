@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.78] - 2026-12-13
+### Naprawiono
+- Naprawiono kolejność wierzchołków (CCW) w `buildSideWall` dla **Szufladki uchylnej SKÅDIS** (`skadisReadyModelsBuilder.ts`), dzięki czemu obie boczne ścianki obudowy z otworem osi obrotu i łukową prowadnicą generują się prawidłowo obok szufladki.
+
 ## [0.0.77] - 2026-12-13
 ### Dodano
 - Przywrócono **Szufladkę uchylną SKÅDIS** (`buildTiltDrawer` w `skadisReadyModelsBuilder.ts`) dokładnie według analizy filmu `skadis.mp4`:

@@ -401,13 +401,13 @@ function buildTiltDrawer(
   const roof = Manifold.cube([W, D, wall], true).translate([0, 0, H - wall / 2]);
 
   const buildSideWall = (xPos: number): Manifold => {
-    // W pozycji roboczej na ścianie: góra pełna (daszek), przód zwęża się ku dołowi
+    // Kolejność CCW wymagana przez Manifold CrossSection (dodatnia powierzchnia)
     const pts: Vec2[] = [
       [backY, 0],
-      [backY - 22, 0],
-      [frontY, H * 0.56],
-      [frontY, H],
       [backY, H],
+      [frontY, H],
+      [frontY, H * 0.56],
+      [backY - 22, 0],
     ];
     const cs = new CrossSection([pts]);
     const raw = cs.extrude(wall);
