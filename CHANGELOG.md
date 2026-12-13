@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.77] - 2026-12-13
+### Dodano
+- Przywrócono **Szufladkę uchylną SKÅDIS** (`buildTiltDrawer` w `skadisReadyModelsBuilder.ts`) dokładnie według analizy filmu `skadis.mp4`:
+  - w pozycji roboczej (`Złożone` / `Rozłożone`) **górny daszek** jest na górze, boki zwężają się ku dołowi, a szufladka uchyla się do przodu wokół dolnego tylnego zawiasu i prowadzi w łukowej szczelinie bez żadnej kolizji,
+  - w pozycji **`Do druku`** obudowa jest odwrócona o `180°` (płaskim daszkiem na stole), a szufladka stoi obok dnem na stole — obie części drukują się bez podpór.
+
 ## [0.0.76] - 2026-12-13
 ### Usunięto
 - Usunięto **Szufladkę uchylną** z zakładki **Skadis — gotowce**, pozostawiając 4 sprawdzone modele: **Szufladka wysuwana**, **Pojemnik modułowy**, **Pojemnik kompaktowy** oraz **Mini-szufladka 40 mm**.

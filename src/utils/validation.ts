@@ -179,6 +179,14 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   skadisReady: {
     activeModel: 'none',
     disabledHooks: [],
+    tiltDrawer: {
+      width: 104.6,
+      depth: 58,
+      height: 86,
+      wallThickness: 2.2,
+      clearance: 0.4,
+      tiltAngleDeg: 32,
+    },
     pullDrawer: {
       width: 85,
       depth: 58,

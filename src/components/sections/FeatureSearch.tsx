@@ -40,7 +40,7 @@ const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'pattern-margins', label: 'Marginesy wzoru (lewy/prawy, góra/dół)', keywords: 'margines marginesy polacz obrotu zeberka', section: 'patterns', sectionLabel: 'Wzory', requiresAdvanced: true },
   { id: 'text-engrave', label: 'Grawerowanie napisów, 10 czcionek i ikony/emoji', keywords: 'napis napisy tekst czcionka emoji ikony grawer', section: 'text', sectionLabel: 'Napisy' },
   { id: 'text-align', label: 'Wyrównanie napisu (lewo/prawo/góra/dół/środek)', keywords: 'wyrownanie napisu przesuniecie', section: 'text', sectionLabel: 'Napisy' },
-  { id: 'skadis-tilt', label: 'Skadis gotowce (szufladka wysuwana, mini-szufladka, pojemnik modułowy, kompaktowy)', keywords: 'skadis ikea drawer szufladka wysuwana modulowy kompaktowy mini gotowiec', section: 'skadis_presets', sectionLabel: 'Skadis' },
+  { id: 'skadis-tilt', label: 'Skadis gotowce (szufladka uchylna, wysuwana, mini-szufladka, pojemnik modułowy, kompaktowy)', keywords: 'skadis ikea tilt drawer szufladka uchylna wysuwana modulowy kompaktowy mini gotowiec', section: 'skadis_presets', sectionLabel: 'Skadis' },
   { id: 'skadis', label: 'Haczyki IKEA Skadis (wsuwane / zintegrowane)', keywords: 'skadis ikea zaczepy haczyki tablica raster', section: 'skadis', sectionLabel: 'Haczyki Skadis' },
   { id: 'colors', label: 'Kolory części (korpus, dno, pokrywka, przegrody, wzór)', keywords: 'kolor kolory 3mf filament', section: 'colors', sectionLabel: 'Kolory' },
   { id: 'dual-shell', label: 'Inny kolor wewnątrz (dwukolorowa wkładka)', keywords: 'wewnatrz wkladka dwukolorowa oslonka', section: 'colors', sectionLabel: 'Kolory' },
