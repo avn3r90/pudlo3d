@@ -62,55 +62,27 @@ export const ClipsSection: React.FC<ClipsSectionProps> = ({
           </div>
 
           <div className="sub-group">
-            <span className="field-label">Dopasowanie do pudełek</span>
-            <div className="segmented-2">
-              <button
-                type="button"
-                className={c.useBoxDims ? 'active' : ''}
-                onClick={() => updateClips({ useBoxDims: true })}
-              >
-                Z pudełka ({params.wallThickness} / {params.cornerRadius} mm)
-              </button>
-              <button
-                type="button"
-                className={!c.useBoxDims ? 'active' : ''}
-                onClick={() =>
-                  updateClips({
-                    useBoxDims: false,
-                    targetWallThickness: params.wallThickness,
-                    targetCornerRadius: params.cornerRadius,
-                  })
-                }
-              >
-                Własna grubość i róg
-              </button>
-            </div>
+            <NumberSlider
+              label="Grubość ścianki pudełek"
+              value={c.targetWallThickness}
+              min={0.8}
+              max={6.0}
+              step={0.1}
+              onChange={(targetWallThickness) =>
+                updateClips({ useBoxDims: false, targetWallThickness })
+              }
+            />
+            <NumberSlider
+              label="Zaokrąglenie narożników pudełek"
+              value={c.targetCornerRadius}
+              min={0}
+              max={20}
+              step={0.5}
+              onChange={(targetCornerRadius) =>
+                updateClips({ useBoxDims: false, targetCornerRadius })
+              }
+            />
           </div>
-
-          {!c.useBoxDims && (
-            <div className="sub-group">
-              <NumberSlider
-                label="Grubość ścianki pudełek"
-                value={c.targetWallThickness}
-                min={0.8}
-                max={6.0}
-                step={0.1}
-                onChange={(targetWallThickness) =>
-                  updateClips({ targetWallThickness })
-                }
-              />
-              <NumberSlider
-                label="Zaokrąglenie narożników pudełek"
-                value={c.targetCornerRadius}
-                min={0}
-                max={20}
-                step={0.5}
-                onChange={(targetCornerRadius) =>
-                  updateClips({ targetCornerRadius })
-                }
-              />
-            </div>
-          )}
 
           <NumberSlider
             label="Wysokość zahaczenia"

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.62] - 2026-12-13
+### Zmieniono
+- W sekcji **Łączniki** (`ClipsSection.tsx`) usunięto kafelki wyboru trybu dopasowania („Z pudełka” / „Własna grubość i róg”) i ustawiono ręczne suwaki **Grubość ścianki pudełek** oraz **Zaokrąglenie narożników pudełek** jako domyślnie widoczne (`useBoxDims: false` w `DEFAULT_BOX_PARAMS`).
+
 ## [0.0.61] - 2026-12-13
 ### Poprawiono
 - W sekcji **Łączniki** (`ClipsSection.tsx`) zastąpiono nieoczywisty przełącznik czytelnym wyborem **„Dopasowanie do pudełek: Z pudełka (grubość / róg) | Własna grubość i róg”**, który od razu pokazuje używane wartości i kopiuje je przy przełączeniu na tryb własny.

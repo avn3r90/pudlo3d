@@ -167,7 +167,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   clips: {
     enabled: false,
     mode: 'both',
-    useBoxDims: true,
+    useBoxDims: false,
     targetWallThickness: 2.0,
     targetCornerRadius: 6.0,
     height: 12,
