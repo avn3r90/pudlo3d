@@ -314,39 +314,52 @@ function buildSinglebox(
   let bottomBox = outer.subtract(inner);
   outer.delete();
   inner.delete();
-  bottomBox = attachBackSkadisHooks(api, bottomBox, params, W, D / 2, bodyH - 12);
+  bottomBox = attachBackSkadisHooks(api, bottomBox, params, W, D / 2, bodyH - 14);
 
-  // Górna klapka / nakładana pokrywka z kołnierzem
-  const lidH = H - bodyH + 10;
-  const lidOuter = Manifold.cube([W, D, lidH], true).translate([0, 0, lidH / 2]);
-  const lidInner = Manifold.cube([
-    W - 2 * wall + 2 * clr,
-    D - 2 * wall + 2 * clr,
-    lidH - wall + 1,
-  ], true).translate([0, 0, (lidH - wall + 1) / 2 - 0.5]);
-  let topLid = lidOuter.subtract(lidInner);
+  // Górna nakładana pokrywka z luzem na zewnątrz korpusu + uchwyt 45 mm na górze
+  const skirtH = 12;
+  const lidOuterW = W + 2 * (wall + clr);
+  const lidOuterD = D + 2 * (wall + clr);
+  const lidH = skirtH + wall;
+  const lidOuter = Manifold.cube([lidOuterW, lidOuterD, lidH], true).translate([
+    0,
+    0,
+    lidH / 2,
+  ]);
+  const lidInner = Manifold.cube([W + 2 * clr, D + 2 * clr, skirtH + 1], true).translate([
+    0,
+    0,
+    (skirtH + 1) / 2 - 0.5,
+  ]);
+  const lidShell = lidOuter.subtract(lidInner);
   lidOuter.delete();
   lidInner.delete();
+
+  const tabW = Math.min(45, W * 0.5);
+  const tab = Manifold.cube([tabW, 8, 8], true).translate([0, 0, lidH + 4]);
+  let topLid = Manifold.union([lidShell, tab]);
+  lidShell.delete();
+  tab.delete();
 
   const baseOffsetX = 0;
 
   if (viewMode === 'assembled') {
     const b = bottomBox.translate([baseOffsetX, 0, 0]);
     bottomBox.delete();
-    const l = topLid.translate([baseOffsetX, 0, bodyH - 8]);
+    const l = topLid.translate([baseOffsetX, 0, bodyH - skirtH]);
     topLid.delete();
     return { primary: b, secondary: l, lockPin: null };
   }
   if (viewMode === 'exploded') {
     const b = bottomBox.translate([baseOffsetX, 0, 0]);
     bottomBox.delete();
-    const l = topLid.translate([baseOffsetX, 0, bodyH + 14]);
+    const l = topLid.translate([baseOffsetX, 0, bodyH + 18]);
     topLid.delete();
     return { primary: b, secondary: l, lockPin: null };
   }
-  const b = bottomBox.translate([baseOffsetX - (W / 2 + 8), 0, 0]);
+  const b = bottomBox.translate([baseOffsetX - (W / 2 + 10), 0, 0]);
   bottomBox.delete();
-  const l = topLid.rotate([180, 0, 0]).translate([baseOffsetX + W / 2 + 8, 0, lidH]);
+  const l = topLid.translate([baseOffsetX + lidOuterW / 2 + 10, 0, 0]);
   topLid.delete();
   return { primary: b, secondary: l, lockPin: null };
 }
@@ -505,57 +518,6 @@ function buildFlatPackBox(
   return { primary: all, secondary: null, lockPin: null };
 }
 
-function buildPhoneHolder(
-  api: ManifoldToplevel,
-  params: BoxParams,
-  _dimensions: ComputedDimensions
-): SkadisReadyParts {
-  const { Manifold } = api;
-  const cfg = params.skadisReady?.phoneHolder ?? {
-    width: 86,
-    depth: 22,
-    height: 95,
-    wallThickness: 2.4,
-    cableSlot: true,
-  };
-  const W = Math.max(60, cfg.width);
-  const D = Math.max(14, cfg.depth);
-  const H = Math.max(50, cfg.height);
-  const wall = Math.max(1.8, Math.min(4.0, cfg.wallThickness));
-
-  const outer = Manifold.cube([W, D, H], true).translate([0, 0, H / 2]);
-  const cavity = Manifold.cube([W - 2 * wall, D - 2 * wall, H - wall + 2], true).translate([
-    0,
-    0,
-    wall + (H - wall + 2) / 2,
-  ]);
-  // Obniżenie przedniej ścianki, żeby ekran był widoczny
-  const frontWindow = Manifold.cube([W - 2 * wall - 10, wall + 4, H * 0.55], true).translate([
-    0,
-    -D / 2 + wall / 2,
-    H - (H * 0.55) / 2 + 1,
-  ]);
-  const cuts: Manifold[] = [cavity, frontWindow];
-  if (cfg.cableSlot) {
-    cuts.push(
-      Manifold.cube([22, D - 2 * wall + 2, wall + 4], true).translate([0, 0, wall / 2])
-    );
-  }
-  const allCuts = Manifold.union(cuts);
-  for (const c of cuts) c.delete();
-
-  let holder = outer.subtract(allCuts);
-  outer.delete();
-  allCuts.delete();
-
-  holder = attachBackSkadisHooks(api, holder, params, W, D / 2, H - 12);
-
-  const offsetX = 0;
-  const placed = holder.translate([offsetX, 0, 0]);
-  holder.delete();
-  return { primary: placed, secondary: null, lockPin: null };
-}
-
 /**
  * Buduje wybrany gotowy model z zakładki Skadis (poza szufladką uchylną, którą obsługuje `skadisTiltDrawerBuilder`).
  */
@@ -583,9 +545,6 @@ export function buildSkadisReadyParts(
   }
   if (active === 'flat_pack') {
     return buildFlatPackBox(api, params, _dimensions, viewMode);
-  }
-  if (active === 'phone_holder') {
-    return buildPhoneHolder(api, params, _dimensions);
   }
   return { primary: null, secondary: null, lockPin: null };
 }

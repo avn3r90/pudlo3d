@@ -269,8 +269,7 @@ export interface BoxParams {
       | 'compact_box'
       | 'singlebox'
       | 'mini_drawer'
-      | 'flat_pack'
-      | 'phone_holder';
+      | 'flat_pack';
     pullDrawer: {
       width: number;
       depth: number;
@@ -315,13 +314,6 @@ export interface BoxParams {
       height: number;
       wallThickness: number;
       clearance: number;
-    };
-    phoneHolder?: {
-      width: number;
-      depth: number;
-      height: number;
-      wallThickness: number;
-      cableSlot: boolean;
     };
   };
 }

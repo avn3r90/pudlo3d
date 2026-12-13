@@ -16,8 +16,7 @@ type ReadyModelId =
   | 'compact_box'
   | 'singlebox'
   | 'mini_drawer'
-  | 'flat_pack'
-  | 'phone_holder';
+  | 'flat_pack';
 
 const DEFAULT_TILT = {
   enabled: false,
@@ -77,13 +76,6 @@ const DEFAULT_READY = {
     wallThickness: 2.4,
     clearance: 0.25,
   },
-  phoneHolder: {
-    width: 86,
-    depth: 22,
-    height: 95,
-    wallThickness: 2.4,
-    cableSlot: true,
-  },
 };
 
 const READY_ITEMS: Array<{ id: ReadyModelId; label: string }> = [
@@ -95,7 +87,6 @@ const READY_ITEMS: Array<{ id: ReadyModelId; label: string }> = [
   { id: 'singlebox', label: 'Pudełko z klapką' },
   { id: 'mini_drawer', label: 'Mini-szufladka 40 mm' },
   { id: 'flat_pack', label: 'Składane na płasko' },
-  { id: 'phone_holder', label: 'Uchwyt na telefon' },
 ];
 
 export function SkadisPresetsSection({
@@ -167,7 +158,6 @@ export function SkadisPresetsSection({
   const singleboxCfg = ready.singlebox ?? DEFAULT_READY.singlebox;
   const miniDrawerCfg = ready.miniDrawer ?? DEFAULT_READY.miniDrawer;
   const flatPackCfg = ready.flatPack ?? DEFAULT_READY.flatPack;
-  const phoneHolderCfg = ready.phoneHolder ?? DEFAULT_READY.phoneHolder;
 
   const updateSinglebox = (patch: Partial<typeof DEFAULT_READY.singlebox>) => {
     onChange({
@@ -198,17 +188,6 @@ export function SkadisPresetsSection({
         ...ready,
         activeModel: 'flat_pack',
         flatPack: { ...flatPackCfg, ...patch },
-      },
-    });
-  };
-
-  const updatePhoneHolder = (patch: Partial<typeof DEFAULT_READY.phoneHolder>) => {
-    onChange({
-      ...params,
-      skadisReady: {
-        ...ready,
-        activeModel: 'phone_holder',
-        phoneHolder: { ...phoneHolderCfg, ...patch },
       },
     });
   };
@@ -605,50 +584,6 @@ export function SkadisPresetsSection({
               onChange={(wallThickness) => updateFlatPack({ wallThickness })}
             />
           )}
-        </div>
-      )}
-
-      {activeModel === 'phone_holder' && (
-        <div className="sub-group">
-          <NumberSlider
-            label="Szerokość na telefon"
-            value={phoneHolderCfg.width}
-            min={60}
-            max={140}
-            step={1}
-            onChange={(width) => updatePhoneHolder({ width })}
-          />
-          <NumberSlider
-            label="Głębokość kieszeni"
-            value={phoneHolderCfg.depth}
-            min={14}
-            max={40}
-            step={1}
-            onChange={(depth) => updatePhoneHolder({ depth })}
-          />
-          <NumberSlider
-            label="Wysokość"
-            value={phoneHolderCfg.height}
-            min={50}
-            max={150}
-            step={1}
-            onChange={(height) => updatePhoneHolder({ height })}
-          />
-          {!simpleMode && (
-            <NumberSlider
-              label="Grubość ścianek"
-              value={phoneHolderCfg.wallThickness}
-              min={1.8}
-              max={4.0}
-              step={0.2}
-              onChange={(wallThickness) => updatePhoneHolder({ wallThickness })}
-            />
-          )}
-          <ToggleSwitch
-            label="Wycięcie na kabel ładowania u dołu"
-            checked={phoneHolderCfg.cableSlot}
-            onChange={(cableSlot) => updatePhoneHolder({ cableSlot })}
-          />
         </div>
       )}
     </div>

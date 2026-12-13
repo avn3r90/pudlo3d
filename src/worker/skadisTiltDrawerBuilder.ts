@@ -230,10 +230,10 @@ export function buildSkadisTiltDrawerParts(
       lockPin = placedPin;
     }
   } else if (viewMode === 'exploded') {
-    // Uchylenie szufladki wokół osi zawiasu o `tiltAngleDeg`
+    // Uchylenie szufladki do przodu (-Y) wokół osi zawiasu o `tiltAngleDeg`
     const tilted = drawer
       .translate([0, -localPivotY, -localPivotZ])
-      .rotate([-cfg.tiltAngleDeg, 0, 0])
+      .rotate([cfg.tiltAngleDeg, 0, 0])
       .translate([0, pivotY, pivotZ]);
     drawer.delete();
     drawer = tilted;

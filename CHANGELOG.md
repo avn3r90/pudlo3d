@@ -2,6 +2,14 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.68] - 2026-12-13
+### Naprawiono
+- Odwrócono znak obrotu w **Szufladce uchylnej SKÅDIS** (`skadisTiltDrawerBuilder.ts`), dzięki czemu w widoku `Rozłożone` (oraz po kliknięciu na szufladkę) uchyla się prawidłowo **do przodu (`-Y`)**, a nie do tyłu.
+- Poprawiono geometrię **Pudełka z klapką (`Singlebox V2`)** (`skadisReadyModelsBuilder.ts`): pokrywka nachodzi teraz czysto na zewnątrz korpusu z luzem `clearance` i ma górny uchwyt `45 mm`, bez nachodzenia ścianek.
+
+### Usunięto
+- Usunięto zbędny gotowiec **Uchwyt na telefon** z zakładki **Skadis**.
+
 ## [0.0.67] - 2026-12-13
 ### Poprawiono
 - Odtworzono wierną geometrię **Szufladki uchylnej SKÅDIS (`Tilt Drawer V2`)** w `skadisTiltDrawerBuilder.ts`: otwarta rama z górnym daszkiem i bocznymi gniazdami obrotowymi, szufladka ze ściętym tyłem (nic nie przebija przez plecy obudowy) oraz szeroka listwa blokująca z dwoma kołkami (`V2 fixing part`).

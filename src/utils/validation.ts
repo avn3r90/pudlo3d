@@ -234,13 +234,6 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
       wallThickness: 2.4,
       clearance: 0.25,
     },
-    phoneHolder: {
-      width: 86,
-      depth: 22,
-      height: 95,
-      wallThickness: 2.4,
-      cableSlot: true,
-    },
   },
 };
 

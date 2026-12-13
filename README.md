@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.68` (2026-12-13)
+- Naprawiono kierunek uchylania **Szufladki uchylnej SKÅDIS** (teraz wychyla się do przodu), poprawiono geometrię **Pudełka z klapką (`Singlebox`)** oraz usunięto zbędny uchwyt na telefon.
+
 ### `v0.0.67` (2026-12-13)
 - Odtworzono wierny kształt **Szufladki uchylnej SKÅDIS** (otwarta rama z daszkiem i gniazdami obrotowymi, ścięty tył szufladki, szeroka listwa blokująca) oraz dodano jej uchylanie po kliknięciu w modelu 3D.
 
 ### `v0.0.66` (2026-12-13)
 - Po włączeniu dowolnego gotowca z zakładki **Skadis** domyślna bryła pudełka automatycznie znika ze stołu, a wybrany model SKÅDIS ustawia się centralnie na stole.
-
-### `v0.0.65` (2026-12-13)
-- Dodano ostatnie 4 gotowce w zakładce **Skadis**: **Pudełko z klapką (Singlebox)**, **Mini-szufladkę 40 mm**, **Pudełko składane na płasko** oraz **Uchwyt na telefon** z wycięciem na kabel.
 
 ---
 
