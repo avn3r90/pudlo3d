@@ -1,12 +1,17 @@
 import React from 'react';
 import type { BoxParams, ComputedDimensions } from '../types/cad';
-import { computeSkadisGridSlots } from '../utils/skadisLayout';
+import { computeSkadisGridSlots, SkadisSlot } from '../utils/skadisLayout';
 
 interface SkadisEditor2DProps {
   params: BoxParams;
   dimensions: ComputedDimensions;
   onToggleSlot: (slotId: string) => void;
   onResetAll: () => void;
+  slotsOverride?: SkadisSlot[];
+  wallWidth?: number;
+  wallHeight?: number;
+  bottomThickness?: number;
+  disabledCount?: number;
 }
 
 export const SkadisEditor2D: React.FC<SkadisEditor2DProps> = ({
@@ -14,12 +19,19 @@ export const SkadisEditor2D: React.FC<SkadisEditor2DProps> = ({
   dimensions,
   onToggleSlot,
   onResetAll,
+  slotsOverride,
+  wallWidth,
+  wallHeight,
+  bottomThickness,
+  disabledCount,
 }) => {
-  const slots = computeSkadisGridSlots(params, dimensions);
+  const slots = slotsOverride ?? computeSkadisGridSlots(params, dimensions);
   const activeCount = slots.filter((s) => s.enabled).length;
+  const effectiveDisabledCount = disabledCount ?? params.skadis.disabledSlots.length;
 
-  const wallW = Math.max(20, dimensions.outerWidth);
-  const wallH = Math.max(20, dimensions.outerHeight);
+  const wallW = Math.max(20, wallWidth ?? dimensions.outerWidth);
+  const wallH = Math.max(20, wallHeight ?? dimensions.outerHeight);
+  const effBottom = bottomThickness ?? params.bottomThickness;
   const scale = Math.min(250 / wallW, 150 / wallH);
   const viewW = Math.max(60, wallW * scale);
   const viewH = Math.max(45, wallH * scale);
@@ -33,7 +45,7 @@ export const SkadisEditor2D: React.FC<SkadisEditor2DProps> = ({
         <span className="param-hint">
           Tylna ściana na płasko ({activeCount}/{slots.length} aktywnych) — kliknij haczyk:
         </span>
-        {params.skadis.disabledSlots.length > 0 && (
+        {effectiveDisabledCount > 0 && (
           <button type="button" className="mini-btn" onClick={onResetAll}>
             Wszystkie
           </button>
@@ -61,9 +73,9 @@ export const SkadisEditor2D: React.FC<SkadisEditor2DProps> = ({
           {/* Linia dna */}
           <line
             x1={0}
-            y1={viewH - params.bottomThickness * scale}
+            y1={viewH - effBottom * scale}
             x2={viewW}
-            y2={viewH - params.bottomThickness * scale}
+            y2={viewH - effBottom * scale}
             stroke="#334155"
             strokeDasharray="3 3"
             strokeWidth={1}

@@ -9,19 +9,19 @@ export interface SkadisSlot {
   enabled: boolean;
 }
 
-/**
- * Automatycznie wylicza centralnie wyśrodkowaną siatkę możliwych zaczepów Skadis
- * na tylnej ściance na podstawie szerokości i wysokości pudełka.
- */
-export function computeSkadisGridSlots(
-  params: BoxParams,
-  dimensions: ComputedDimensions
+export function computeSkadisBackGrid(
+  width: number,
+  height: number,
+  wallThickness: number,
+  bottomThickness: number,
+  spacingX: number,
+  spacingY: number,
+  slotHeight: number,
+  disabledSlots: string[] = [],
+  cornerRadius = 0
 ): SkadisSlot[] {
-  const { skadis, wallThickness, cornerRadius } = params;
-  if (!skadis.enabled || params.shape !== 'rect') return [];
-
-  const usableW = dimensions.outerWidth - 2 * Math.max(wallThickness, cornerRadius) - 12;
-  const colStep = skadis.spacingX;
+  const usableW = width - 2 * Math.max(wallThickness, cornerRadius) - 10;
+  const colStep = Math.max(20, spacingX);
   const colCount = usableW >= colStep ? Math.floor(usableW / colStep) + 1 : 1;
 
   const xs: number[] = [];
@@ -34,17 +34,18 @@ export function computeSkadisGridSlots(
     }
   }
 
-  const topMargin = 8;
-  const zTop = dimensions.outerHeight - topMargin;
-  const minZ = params.bottomThickness + skadis.slotHeight + 4;
+  const topMargin = 10;
+  const zTop = height - topMargin;
+  const minZ = bottomThickness + slotHeight + 4;
+  const rowStep = Math.max(20, spacingY);
   const rowCount =
-    zTop >= minZ ? Math.min(4, Math.floor((zTop - minZ) / skadis.spacingY) + 1) : 1;
+    zTop >= minZ ? Math.min(4, Math.floor((zTop - minZ) / rowStep) + 1) : 1;
 
-  const disabledSet = new Set(skadis.disabledSlots ?? []);
+  const disabledSet = new Set(disabledSlots);
   const slots: SkadisSlot[] = [];
 
   for (let r = 0; r < rowCount; r++) {
-    const z = zTop - r * skadis.spacingY;
+    const z = zTop - r * rowStep;
     if (z < minZ && r > 0) break;
     for (let c = 0; c < xs.length; c++) {
       const id = `r${r}-c${c}`;
@@ -60,4 +61,28 @@ export function computeSkadisGridSlots(
   }
 
   return slots;
+}
+
+/**
+ * Automatycznie wylicza centralnie wyśrodkowaną siatkę możliwych zaczepów Skadis
+ * na tylnej ściance na podstawie szerokości i wysokości pudełka.
+ */
+export function computeSkadisGridSlots(
+  params: BoxParams,
+  dimensions: ComputedDimensions
+): SkadisSlot[] {
+  const { skadis, wallThickness, cornerRadius } = params;
+  if (!skadis.enabled || params.shape !== 'rect') return [];
+
+  return computeSkadisBackGrid(
+    dimensions.outerWidth,
+    dimensions.outerHeight,
+    wallThickness,
+    params.bottomThickness,
+    skadis.spacingX,
+    skadis.spacingY,
+    skadis.slotHeight,
+    skadis.disabledSlots ?? [],
+    cornerRadius
+  );
 }

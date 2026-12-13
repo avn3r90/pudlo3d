@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.69] - 2026-12-13
+### Dodano
+- Dynamiczna siatka haczyków SKÅDIS (`computeSkadisBackGrid`) dla wszystkich gotowców w zakładce **Skadis**: wraz ze wzrostem szerokości i wysokości modelu automatycznie przybywa haczyków w poziomie oraz kolejnych rzędów haczyków w pionie.
+- W panelu **Skadis — gotowce** (`SkadisPresetsSection.tsx`) dodano interaktywny podgląd 2D tylnej ścianki (`SkadisEditor2D`), na którym widać wszystkie wyliczone haczyki i można kliknięciem usunąć lub przywrócić dowolny z nich.
+
 ## [0.0.68] - 2026-12-13
 ### Naprawiono
 - Odwrócono znak obrotu w **Szufladce uchylnej SKÅDIS** (`skadisTiltDrawerBuilder.ts`), dzięki czemu w widoku `Rozłożone` (oraz po kliknięciu na szufladkę) uchyla się prawidłowo **do przodu (`-Y`)**, a nie do tyłu.

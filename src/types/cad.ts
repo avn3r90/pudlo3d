@@ -270,6 +270,7 @@ export interface BoxParams {
       | 'singlebox'
       | 'mini_drawer'
       | 'flat_pack';
+    disabledHooks?: string[];
     pullDrawer: {
       width: number;
       depth: number;

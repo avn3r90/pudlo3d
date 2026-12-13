@@ -189,6 +189,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
 
   skadisReady: {
     activeModel: 'none',
+    disabledHooks: [],
     pullDrawer: {
       width: 85,
       depth: 58,

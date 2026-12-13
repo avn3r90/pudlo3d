@@ -1,6 +1,9 @@
 import { NumberSlider } from '../NumberSlider';
 import { ToggleSwitch } from '../ToggleSwitch';
+import { SkadisEditor2D } from '../SkadisEditor2D';
 import { BoxParams } from '../../types/cad';
+import { computeDimensions } from '../../utils/validation';
+import { computeSkadisBackGrid } from '../../utils/skadisLayout';
 
 interface SkadisPresetsSectionProps {
   params: BoxParams;
@@ -31,6 +34,7 @@ const DEFAULT_TILT = {
 
 const DEFAULT_READY = {
   activeModel: 'none' as ReadyModelId,
+  disabledHooks: [] as string[],
   pullDrawer: {
     width: 85,
     depth: 58,
@@ -111,6 +115,35 @@ export function SkadisPresetsSection({
       skadisReady: {
         ...ready,
         activeModel: model,
+        disabledHooks: [],
+      },
+    });
+  };
+
+  const disabledHooks = ready.disabledHooks ?? [];
+
+  const toggleReadyHook = (slotId: string) => {
+    const exists = disabledHooks.includes(slotId);
+    const nextDisabled = exists
+      ? disabledHooks.filter((id) => id !== slotId)
+      : [...disabledHooks, slotId];
+    onChange({
+      ...params,
+      skadisReady: {
+        ...ready,
+        activeModel,
+        disabledHooks: nextDisabled,
+      },
+    });
+  };
+
+  const resetReadyHooks = () => {
+    onChange({
+      ...params,
+      skadisReady: {
+        ...ready,
+        activeModel,
+        disabledHooks: [],
       },
     });
   };
@@ -586,6 +619,91 @@ export function SkadisPresetsSection({
           )}
         </div>
       )}
+
+      {activeModel !== 'none' && (() => {
+        const backDims = (() => {
+          switch (activeModel) {
+            case 'tilt_drawer':
+              return { w: tilt.width, h: tilt.height, wall: tilt.wallThickness, bottom: 14, r: 0 };
+            case 'pull_drawer':
+              return {
+                w: ready.pullDrawer.width,
+                h: ready.pullDrawer.height,
+                wall: ready.pullDrawer.wallThickness,
+                bottom: ready.pullDrawer.wallThickness,
+                r: 0,
+              };
+            case 'modular_bin':
+              return {
+                w: ready.modularBin.width,
+                h: ready.modularBin.height,
+                wall: ready.modularBin.wallThickness,
+                bottom: ready.modularBin.wallThickness,
+                r: 0,
+              };
+            case 'compact_box':
+              return {
+                w: ready.compactBox.width,
+                h: ready.compactBox.height,
+                wall: ready.compactBox.wallThickness,
+                bottom: ready.compactBox.wallThickness,
+                r: ready.compactBox.cornerRadius,
+              };
+            case 'singlebox':
+              return {
+                w: singleboxCfg.width,
+                h: singleboxCfg.height * 0.84,
+                wall: singleboxCfg.wallThickness,
+                bottom: singleboxCfg.wallThickness,
+                r: 0,
+              };
+            case 'mini_drawer':
+              return {
+                w: miniDrawerCfg.width,
+                h: miniDrawerCfg.height,
+                wall: miniDrawerCfg.wallThickness,
+                bottom: miniDrawerCfg.wallThickness,
+                r: 0,
+              };
+            case 'flat_pack':
+              return {
+                w: flatPackCfg.width,
+                h: flatPackCfg.height,
+                wall: flatPackCfg.wallThickness,
+                bottom: flatPackCfg.wallThickness,
+                r: 0,
+              };
+          }
+        })();
+
+        const slots = computeSkadisBackGrid(
+          backDims.w,
+          backDims.h,
+          backDims.wall,
+          backDims.bottom,
+          params.skadis.spacingX,
+          params.skadis.spacingY,
+          params.skadis.slotHeight,
+          disabledHooks,
+          backDims.r
+        );
+
+        return (
+          <div className="sub-group">
+            <SkadisEditor2D
+              params={params}
+              dimensions={computeDimensions(params)}
+              slotsOverride={slots}
+              wallWidth={backDims.w}
+              wallHeight={backDims.h}
+              bottomThickness={backDims.bottom}
+              disabledCount={disabledHooks.length}
+              onToggleSlot={toggleReadyHook}
+              onResetAll={resetReadyHooks}
+            />
+          </div>
+        );
+      })()}
     </div>
   );
 }

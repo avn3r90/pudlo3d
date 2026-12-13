@@ -1,6 +1,7 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Vec2 } from 'manifold-3d';
 import type { BoxParams, ComputedDimensions, ViewMode } from '../types/cad';
 import { buildSingleHookLShape, buildSkadisLockPin } from './skadisBuilder';
+import { computeSkadisBackGrid } from '../utils/skadisLayout';
 
 export interface SkadisReadyParts {
   primary: Manifold | null;
@@ -13,16 +14,30 @@ function attachBackSkadisHooks(
   body: Manifold,
   params: BoxParams,
   width: number,
+  height: number,
+  wallThickness: number,
   backY: number,
-  hookZ: number
+  cornerRadius = 0
 ): Manifold {
   const { Manifold } = api;
-  const span = Math.max(20, Math.floor((width - 14) / 20) * 20);
-  const hookXs = span >= 40 ? [-span / 2, span / 2] : [0];
-  const hooks: Manifold[] = [];
-  for (const hx of hookXs) {
-    hooks.push(buildSingleHookLShape(api, params).translate([hx, backY, hookZ]));
-  }
+  const disabledHooks = params.skadisReady?.disabledHooks ?? [];
+  const hookSlots = computeSkadisBackGrid(
+    width,
+    height,
+    wallThickness,
+    wallThickness,
+    params.skadis.spacingX,
+    params.skadis.spacingY,
+    params.skadis.slotHeight,
+    disabledHooks,
+    cornerRadius
+  ).filter((s) => s.enabled);
+
+  if (hookSlots.length === 0) return body;
+
+  const hooks: Manifold[] = hookSlots.map((s) =>
+    buildSingleHookLShape(api, params).translate([s.x, backY, s.z])
+  );
   const hooksUnion = hooks.length === 1 ? hooks[0] : Manifold.union(hooks);
   if (hooks.length > 1) {
     for (const h of hooks) h.delete();
@@ -91,7 +106,7 @@ function buildPullDrawer(
   outer.delete();
   cavity.delete();
 
-  housing = attachBackSkadisHooks(api, housing, params, W, D / 2, H - 10);
+  housing = attachBackSkadisHooks(api, housing, params, W, H, wall, D / 2);
 
   // Szufladka wysuwana
   const dW = innerW - 2 * clr;
@@ -226,7 +241,7 @@ function buildModularBin(
     female.delete();
   }
 
-  bin = attachBackSkadisHooks(api, bin, params, W, D / 2, H - 10);
+  bin = attachBackSkadisHooks(api, bin, params, W, H, wall, D / 2);
 
   const offsetX = 0;
   const placed = bin.translate([offsetX, 0, 0]);
@@ -274,7 +289,7 @@ function buildCompactBox(
     box = next;
   }
 
-  box = attachBackSkadisHooks(api, box, params, W, D / 2, H - 10);
+  box = attachBackSkadisHooks(api, box, params, W, H, wall, D / 2, r);
 
   const offsetX = 0;
   const placed = box.translate([offsetX, 0, 0]);
@@ -314,7 +329,7 @@ function buildSinglebox(
   let bottomBox = outer.subtract(inner);
   outer.delete();
   inner.delete();
-  bottomBox = attachBackSkadisHooks(api, bottomBox, params, W, D / 2, bodyH - 14);
+  bottomBox = attachBackSkadisHooks(api, bottomBox, params, W, bodyH, wall, D / 2);
 
   // Górna nakładana pokrywka z luzem na zewnątrz korpusu + uchwyt 45 mm na górze
   const skirtH = 12;
@@ -397,7 +412,7 @@ function buildMiniDrawer(
   let housing = outer.subtract(cavity);
   outer.delete();
   cavity.delete();
-  housing = attachBackSkadisHooks(api, housing, params, W, D / 2, H - 8);
+  housing = attachBackSkadisHooks(api, housing, params, W, H, wall, D / 2);
 
   // Mini-szufladka z przednią listewką uchwytową
   const dW = innerW - 2 * clr;
@@ -470,8 +485,12 @@ function buildFlatPackBox(
   if (viewMode === 'print') {
     // Rozłożone płaskie ścianki na stole (druk bez podpór)
     const bottom = Manifold.cube([W, D, t], true).translate([offsetX, 0, t / 2]);
-    let back = Manifold.cube([W, H, t], true).translate([offsetX, D / 2 + H / 2 + 6, t / 2]);
-    back = attachBackSkadisHooks(api, back, params, W, D / 2 + H + 6, t);
+    let backUpright = Manifold.cube([W, t, H], true).translate([0, 0, H / 2]);
+    backUpright = attachBackSkadisHooks(api, backUpright, params, W, H, t, t / 2);
+    const back = backUpright
+      .rotate([-90, 0, 0])
+      .translate([offsetX, D / 2 + H / 2 + 6, t / 2]);
+    backUpright.delete();
     const front = Manifold.cube([W, H * 0.65, t], true).translate([
       offsetX,
       -(D / 2 + H * 0.35 + 6),
@@ -492,7 +511,7 @@ function buildFlatPackBox(
   const gap = viewMode === 'exploded' ? 8 : 0;
   const bottom = Manifold.cube([W, D, t], true).translate([offsetX, 0, t / 2]);
   let back = Manifold.cube([W, t, H], true).translate([offsetX, D / 2 - t / 2 + gap, H / 2]);
-  back = attachBackSkadisHooks(api, back, params, W, D / 2 + gap, H - 10);
+  back = attachBackSkadisHooks(api, back, params, W, H, t, D / 2 + gap);
   const frontH = H * 0.65;
   const front = Manifold.cube([W, t, frontH], true).translate([
     offsetX,

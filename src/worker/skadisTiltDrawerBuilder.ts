@@ -1,6 +1,7 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Vec2 } from 'manifold-3d';
 import type { BoxParams, ComputedDimensions, ViewMode } from '../types/cad';
 import { buildSingleHookLShape } from './skadisBuilder';
+import { computeSkadisBackGrid } from '../utils/skadisLayout';
 
 export interface SkadisTiltDrawerParts {
   housing: Manifold | null;
@@ -105,22 +106,39 @@ export function buildSkadisTiltDrawerParts(
   leftArm.delete();
   rightArm.delete();
 
-  // Haczyki SKÅDIS na plecach (+Y = backY) w rozstawie wielokrotności 20 mm
-  const span = Math.max(20, Math.floor((W - 14) / 20) * 20);
-  const hookXs = span >= 40 ? [-span / 2, span / 2] : [0];
-  const hookZ = H - 12;
-  const hooks: Manifold[] = [];
-  for (const hx of hookXs) {
-    hooks.push(buildSingleHookLShape(api, params).translate([hx, backY, hookZ]));
+  // Haczyki SKÅDIS na plecach (+Y = backY) wg dynamicznej siatki (rośnie z szerokością i wysokością!)
+  const disabledHooks = params.skadisReady?.disabledHooks ?? [];
+  const hookSlots = computeSkadisBackGrid(
+    W,
+    H,
+    wall,
+    14,
+    params.skadis.spacingX,
+    params.skadis.spacingY,
+    params.skadis.slotHeight,
+    disabledHooks
+  ).filter((s) => s.enabled);
+
+  if (hookSlots.length > 0) {
+    const hooks: Manifold[] = hookSlots.map((s) =>
+      buildSingleHookLShape(api, params).translate([s.x, backY, s.z])
+    );
+    const hooksUnion = hooks.length === 1 ? hooks[0] : Manifold.union(hooks);
+    if (hooks.length > 1) {
+      for (const h of hooks) h.delete();
+    }
+    const housingWithHooks = Manifold.union([housing, hooksUnion]);
+    housing.delete();
+    hooksUnion.delete();
+    housing = housingWithHooks;
   }
-  const hooksUnion = hooks.length === 1 ? hooks[0] : Manifold.union(hooks);
-  if (hooks.length > 1) {
-    for (const h of hooks) h.delete();
-  }
-  const housingWithHooks = Manifold.union([housing, hooksUnion]);
-  housing.delete();
-  hooksUnion.delete();
-  housing = housingWithHooks;
+
+  // Do listwy blokującej używamy górnego rzędu aktywnych haczyków
+  const topRowHooks = hookSlots.filter((s) => s.row === 0);
+  const hookXs = topRowHooks.length > 0 ? topRowHooks.map((s) => s.x) : [0];
+  const hookZ = topRowHooks.length > 0 ? topRowHooks[0].z : H - 10;
+  const span =
+    hookXs.length > 1 ? Math.max(...hookXs) - Math.min(...hookXs) : 0;
 
   // === 2. SZUFLADKA UCHYLNA ZE ŚCIĘTYM TYŁEM (V2-2.stl) ===
   const innerW = W - 2 * wall;
