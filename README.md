@@ -70,15 +70,15 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.65` (2026-12-13)
+- Dodano ostatnie 4 gotowce w zakładce **Skadis**: **Pudełko z klapką (Singlebox)**, **Mini-szufladkę 40 mm**, **Pudełko składane na płasko** oraz **Uchwyt na telefon** z wycięciem na kabel.
+
 ### `v0.0.64` (2026-12-13)
 - Rozbudowano zakładkę **Skadis** o 3 kolejne parametryczne gotowce: **Szufladkę wysuwaną**, **Pojemnik modułowy (`40/60/80 mm`)** z bocznymi zamkami oraz **Pojemnik kompaktowy** z zaokrąglonymi narożnikami.
 
 ### `v0.0.63` (2026-12-13)
 - Przemianowano sekcję zaczepów na **Haczyki Skadis** i dodano nowe menu **Skadis** z pierwszym gotowym modelem: parametryczną **Szufladką uchylną (Tilt Drawer)** z zawiasem bez podpór i klinem blokującym.
 - Skalibrowano wymiary haczyków SKÅDIS na podstawie referencyjnego STL (`4,60 × 5,00 × 4,80 mm`) dla wszystkich projektów korzystających z systemu SKÅDIS.
-
-### `v0.0.62` (2026-12-13)
-- W sekcji **Łączniki** usunięto kafelki wyboru trybu dopasowania i ustawiono ręczne suwaki grubości ścianki oraz zaokrąglenia narożników jako domyślnie widoczne.
 
 ---
 

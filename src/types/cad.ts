@@ -261,7 +261,16 @@ export interface BoxParams {
   };
 
   skadisReady?: {
-    activeModel: 'none' | 'tilt_drawer' | 'pull_drawer' | 'modular_bin' | 'compact_box';
+    activeModel:
+      | 'none'
+      | 'tilt_drawer'
+      | 'pull_drawer'
+      | 'modular_bin'
+      | 'compact_box'
+      | 'singlebox'
+      | 'mini_drawer'
+      | 'flat_pack'
+      | 'phone_holder';
     pullDrawer: {
       width: number;
       depth: number;
@@ -285,6 +294,34 @@ export interface BoxParams {
       cornerRadius: number;
       wallThickness: number;
       frontScoop: boolean;
+    };
+    singlebox?: {
+      width: number;
+      depth: number;
+      height: number;
+      wallThickness: number;
+      clearance: number;
+    };
+    miniDrawer?: {
+      width: number;
+      depth: number;
+      height: number;
+      wallThickness: number;
+      clearance: number;
+    };
+    flatPack?: {
+      width: number;
+      depth: number;
+      height: number;
+      wallThickness: number;
+      clearance: number;
+    };
+    phoneHolder?: {
+      width: number;
+      depth: number;
+      height: number;
+      wallThickness: number;
+      cableSlot: boolean;
     };
   };
 }

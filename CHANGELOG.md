@@ -2,6 +2,14 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.65] - 2026-12-13
+### Dodano
+- Uzupełniono zakładkę **Skadis** (`SkadisPresetsSection.tsx`, `skadisReadyModelsBuilder.ts`) o ostatnie 4 parametryczne gotowce:
+  - **Pudełko z klapką (Singlebox V2)** (`119,5 × 40 × 96 mm`, dwuczęściowe z nakładaną klapką),
+  - **Mini-szufladka 40 mm** (`39 × 60 × 39 mm`, 1-kolumnowa na siatkę SKÅDIS),
+  - **Składane na płasko (Flat-pack)** (ścianki rozkładane na płasko w trybie `Do druku`),
+  - **Uchwyt / kieszeń na telefon** (z opcjonalnym wycięciem na kabel ładowania u dołu).
+
 ## [0.0.64] - 2026-12-13
 ### Dodano
 - Rozbudowano nową zakładkę **Skadis** (`SkadisPresetsSection.tsx`, `skadisReadyModelsBuilder.ts`) o kolejne 3 parametryczne gotowce odtworzone na podstawie załączonych projektów STL:
