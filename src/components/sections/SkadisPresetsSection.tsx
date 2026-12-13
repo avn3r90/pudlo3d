@@ -313,15 +313,10 @@ export function SkadisPresetsSection({
                 unit="°"
                 onChange={(tiltAngleDeg) => updateTilt({ tiltAngleDeg })}
               />
-            </>
-          )}
-          <ToggleSwitch
-            label="Klin blokujący SKÅDIS (zapobiega wypięciu)"
-            checked={tilt.includeLockPin}
-            onChange={(includeLockPin) => updateTilt({ includeLockPin })}
-          />
-        </div>
-      )}
+              </>
+            )}
+          </div>
+        )}
 
       {activeModel === 'pull_drawer' && (
         <div className="sub-group">

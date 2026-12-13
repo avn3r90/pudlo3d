@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.71] - 2026-12-13
+### Naprawiono
+- Szeroko otwarto górę **Szufladki uchylnej SKÅDIS** (`skadisTiltDrawerBuilder.ts`): łuk tylny kończy się teraz na `+45°`, dzięki czemu cała góra szufladki jest w pełni otwarta po wychyleniu (zamiast wąskiej szczeliny).
+- Usunięto pomarańczowy element blokujący zza modelu SKÅDIS.
+
 ## [0.0.70] - 2026-12-13
 ### Naprawiono
 - Przebudowano profil szufladki w **Szufladce uchylnej SKÅDIS** (`skadisTiltDrawerBuilder.ts`) na łuk kołowy wyśrodkowany dokładnie w osi zawiasu (promień `min(R_back, R_top) - 0,5 mm`) i usunięto zwisający próg z przedniej krawędzi daszka, dzięki czemu przy uchylaniu szufladka **nie zahacza u góry** i **nie przebija przez plecy obudowy**.

@@ -126,13 +126,6 @@ export function buildSkadisTiltDrawerParts(
     housing = housingWithHooks;
   }
 
-  // Do listwy blokującej używamy górnego rzędu aktywnych haczyków
-  const topRowHooks = hookSlots.filter((s) => s.row === 0);
-  const hookXs = topRowHooks.length > 0 ? topRowHooks.map((s) => s.x) : [0];
-  const hookZ = topRowHooks.length > 0 ? topRowHooks[0].z : H - 10;
-  const span =
-    hookXs.length > 1 ? Math.max(...hookXs) - Math.min(...hookXs) : 0;
-
   // === 2. SZUFLADKA UCHYLNA Z ŁUKOWYM PROFILEM BEZKOLIZYJNYM (V2-2.stl) ===
   const innerW = W - 2 * wall;
   const dW = innerW - 2 * clr;
@@ -152,14 +145,15 @@ export function buildSkadisTiltDrawerParts(
   const frontTopZ = Math.min(dH, localPivotZ + maxTopR - 0.5);
   const frontBotZ = 0;
 
-  // Zbuduj profil boczny Y-Z z łukiem od spodu-tyłu do góry-tyłu wokół (localPivotY, localPivotZ)
-  const arcSegs = 20;
+  // Zbuduj profil boczny Y-Z z łukiem tylko do ~45° nad poziomem, dzięki czemu cała góra szufladki jest szeroko otwarta
+  const arcSegs = 16;
+  const maxArcAngle = Math.PI * 0.25; // +45°: tył jest otwarty od góry i nigdy nie zamyka wlotu
   const sideProfilePts: Vec2[] = [
     [drawerFrontY, frontBotZ],
     [localPivotY, frontBotZ],
   ];
   for (let i = 0; i <= arcSegs; i++) {
-    const a = -Math.PI / 2 + (i / arcSegs) * Math.PI; // -90° (dół) -> +90° (góra) po stronie +Y
+    const a = -Math.PI / 2 + (i / arcSegs) * (Math.PI / 2 + maxArcAngle);
     const py = localPivotY + Math.cos(a) * rArc;
     const pz = Math.max(frontBotZ, Math.min(frontTopZ, localPivotZ + Math.sin(a) * rArc));
     sideProfilePts.push([py, pz]);
@@ -181,12 +175,14 @@ export function buildSkadisTiltDrawerParts(
     [localPivotY, frontBotZ + wall],
   ];
   for (let i = 0; i <= arcSegs; i++) {
-    const a = -Math.PI / 2 + (i / arcSegs) * Math.PI;
+    const a = -Math.PI / 2 + (i / arcSegs) * (Math.PI / 2 + maxArcAngle);
     const py = localPivotY + Math.cos(a) * innerR;
-    const pz = Math.max(frontBotZ + wall, Math.min(frontTopZ + 2, localPivotZ + Math.sin(a) * innerR));
+    const pz = Math.max(frontBotZ + wall, Math.min(frontTopZ + 4, localPivotZ + Math.sin(a) * innerR));
     innerProfilePts.push([py, pz]);
   }
-  innerProfilePts.push([drawerFrontY + wall, frontTopZ + 2]);
+  const endPy = localPivotY + Math.cos(maxArcAngle) * innerR;
+  innerProfilePts.push([endPy, frontTopZ + 8]);
+  innerProfilePts.push([drawerFrontY + wall, frontTopZ + 8]);
 
   const innerCS = new CrossSection([innerProfilePts]);
   const innerRaw = innerCS.extrude(dW - 2 * wall);
@@ -229,22 +225,8 @@ export function buildSkadisTiltDrawerParts(
   pinRMesh.delete();
   drawer = drawerWithPins;
 
-  // === 3. SZEROKA LISTWA BLOKUJĄCA SKÅDIS (V2 fixing part.stl) ===
-  let lockPin: Manifold | null = null;
-  if (cfg.includeLockPin) {
-    const pinW = Math.max(2.6, params.skadis.slotWidth - 2 * params.skadis.clearance);
-    const pinD = Math.max(3.0, params.skadis.boardThickness) + 4.8;
-    const barW = span >= 40 ? span + pinW + 4 : 24;
-    const bar = Manifold.cube([barW, 2.2, 6.0], true).translate([0, -1.1, 3.0]);
-    const pins: Manifold[] = [bar];
-    for (const hx of hookXs) {
-      pins.push(
-        Manifold.cube([pinW, pinD, 5.8], true).translate([hx, pinD / 2 - 0.1, 2.9])
-      );
-    }
-    lockPin = Manifold.union(pins);
-    for (const p of pins) p.delete();
-  }
+  // Brak osobnego pomarańczowego klina za modelem (haczyki SKÅDIS są bezpośrednio na plecach)
+  const lockPin: Manifold | null = null;
 
   // === 4. POZYCJONOWANIE WG TRYBU WIDOKU ===
   if (viewMode === 'assembled') {
@@ -253,11 +235,6 @@ export function buildSkadisTiltDrawerParts(
     const placedDrawer = drawer.translate([0, shiftY, shiftZ]);
     drawer.delete();
     drawer = placedDrawer;
-    if (lockPin) {
-      const placedPin = lockPin.translate([0, backY + 2.2, hookZ - 20]);
-      lockPin.delete();
-      lockPin = placedPin;
-    }
   } else if (viewMode === 'exploded') {
     // Uchylenie szufladki do przodu (-Y) wokół osi zawiasu o `tiltAngleDeg`
     const tilted = drawer
@@ -266,11 +243,6 @@ export function buildSkadisTiltDrawerParts(
       .translate([0, pivotY, pivotZ]);
     drawer.delete();
     drawer = tilted;
-    if (lockPin) {
-      const placedPin = lockPin.translate([0, backY + 18, hookZ - 14]);
-      lockPin.delete();
-      lockPin = placedPin;
-    }
   } else {
     // 'print': układ płaski obok siebie na Z = 0
     const placedHousing = housing.translate([-(W / 2 + 8), 0, 0]);
@@ -280,12 +252,6 @@ export function buildSkadisTiltDrawerParts(
     const placedDrawer = drawer.translate([dW / 2 + 8, 0, 0]);
     drawer.delete();
     drawer = placedDrawer;
-
-    if (lockPin) {
-      const placedPin = lockPin.translate([0, -(D / 2 + 16), 0]);
-      lockPin.delete();
-      lockPin = placedPin;
-    }
   }
 
   return { housing, drawer, lockPin };
