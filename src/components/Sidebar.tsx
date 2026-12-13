@@ -27,6 +27,7 @@ import { DividersSection } from './sections/DividersSection';
 import { PatternsSection } from './sections/PatternsSection';
 import { TextEngraveSection } from './sections/TextEngraveSection';
 import { SkadisSection } from './sections/SkadisSection';
+import { SkadisPresetsSection } from './sections/SkadisPresetsSection';
 import { AddonsSection } from './sections/AddonsSection';
 import { ClipsSection } from './sections/ClipsSection';
 import { ColorsSection } from './sections/ColorsSection';
@@ -59,7 +60,8 @@ const RAIL_SECTIONS: Array<{ id: SectionId; label: string }> = [
   { id: 'dividers', label: 'Przegrody' },
   { id: 'patterns', label: 'Wzory' },
   { id: 'text', label: 'Napisy' },
-  { id: 'skadis', label: 'Skadis' },
+  { id: 'skadis_presets', label: 'Skadis' },
+  { id: 'skadis', label: 'Haczyki Skadis' },
   { id: 'addons', label: 'Dodatki' },
   { id: 'clips', label: 'Łączniki' },
   { id: 'colors', label: 'Kolory' },
@@ -138,6 +140,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         return params.patternType !== 'none';
       case 'text':
         return params.textEngrave.enabled;
+      case 'skadis_presets':
+        return Boolean(params.skadisTiltDrawer?.enabled);
       case 'skadis':
         return params.skadis.enabled;
       case 'addons':
@@ -305,6 +309,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
           {activeSection === 'text' && (
             <TextEngraveSection params={params} onChange={onChange} />
+          )}
+          {activeSection === 'skadis_presets' && (
+            <SkadisPresetsSection
+              params={params}
+              simpleMode={simpleMode}
+              onChange={onChange}
+            />
           )}
           {activeSection === 'skadis' && (
             <SkadisSection

@@ -17,6 +17,7 @@ import { applyScrewClosure } from './screwBuilder';
 import { buildHingeLidParts } from './hingeBuilder';
 import { buildToleranceTestParts } from './toleranceTestBuilder';
 import { buildDrawerFrameManifold } from './drawerFrameBuilder';
+import { buildSkadisTiltDrawerParts } from './skadisTiltDrawerBuilder';
 import { buildGridfinityBase } from './gridfinityBuilder';
 import { buildCornerClipParts } from './clipsBuilder';
 
@@ -1943,6 +1944,11 @@ function buildGeometry(
   const clipParts = buildCornerClipParts(api, params, dimensions, viewMode);
   pushPart('Łącznik 4 rogów', colors.dividers, clipParts.clip4);
   pushPart('Łącznik 2 ścianek', colors.dividers, clipParts.clip2);
+
+  const tiltDrawerParts = buildSkadisTiltDrawerParts(api, params, dimensions, viewMode);
+  pushPart('Obudowa Skadis (Tilt)', colors.body, tiltDrawerParts.housing);
+  pushPart('Szufladka uchylna Skadis', colors.lid, tiltDrawerParts.drawer);
+  pushPart('Klin blokujący Skadis', colors.dividers, tiltDrawerParts.lockPin);
 
   return { parts, totalVolumeMm3 };
 }

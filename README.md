@@ -70,15 +70,15 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.63` (2026-12-13)
+- Przemianowano sekcję zaczepów na **Haczyki Skadis** i dodano nowe menu **Skadis** z pierwszym gotowym modelem: parametryczną **Szufladką uchylną (Tilt Drawer)** z zawiasem bez podpór i klinem blokującym.
+- Skalibrowano wymiary haczyków SKÅDIS na podstawie referencyjnego STL (`4,60 × 5,00 × 4,80 mm`) dla wszystkich projektów korzystających z systemu SKÅDIS.
+
 ### `v0.0.62` (2026-12-13)
 - W sekcji **Łączniki** usunięto kafelki wyboru trybu dopasowania i ustawiono ręczne suwaki grubości ścianki oraz zaokrąglenia narożników jako domyślnie widoczne.
 
 ### `v0.0.61` (2026-12-13)
 - W sekcji **Łączniki** uczytelniono wybór dopasowania wymiarów ścianki i zaokrąglenia narożników pudełek.
-
-### `v0.0.60` (2026-12-13)
-- Ustawiono domyślnie brak pokrywki (`lidType: 'none'`) oraz nową domyślną paletę kolorów modelu (niebieskie pudełko, zielone dno, fioletowa pokrywka).
-- Płyta stołu w widoku 3D stała się przezroczysta przy patrzeniu od spodu, aby nie zasłaniać dna modelu.
 
 ---
 

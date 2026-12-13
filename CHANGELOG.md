@@ -2,6 +2,14 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.63] - 2026-12-13
+### Dodano
+- Przemianowano dotychczasową zakładkę **Skadis** na **Haczyki Skadis** (`SkadisSection.tsx`), a pod nową zakładką **Skadis** (`SkadisPresetsSection.tsx`) dodano dział gotowych modeli pod system IKEA SKÅDIS.
+- Pierwszy gotowiec w menu **Skadis**: parametryczna **Szufladka uchylna (Tilt Drawer)** (`skadisTiltDrawerBuilder.ts`) z obudową, zawiasem obrotowym bez podpór, ogranicznikiem wychyłu, klinem blokującym oraz podglądem uchylenia w trybie `Rozłożone`.
+
+### Zmieniono
+- Skalibrowano wymiary haczyków SKÅDIS w `skadisBuilder.ts` na podstawie referencyjnych plików STL z projektu `Skadis Tilt Drawer V2` (szerokość `4,60 mm`, szyjka `5,00 mm`, tylne ramię `4,80 mm`, wysokość szyjki `6,30 mm`, klin blokujący `buildSkadisLockPin`).
+
 ## [0.0.62] - 2026-12-13
 ### Zmieniono
 - W sekcji **Łączniki** (`ClipsSection.tsx`) usunięto kafelki wyboru trybu dopasowania („Z pudełka” / „Własna grubość i róg”) i ustawiono ręczne suwaki **Grubość ścianki pudełek** oraz **Zaokrąglenie narożników pudełek** jako domyślnie widoczne (`useBoxDims: false` w `DEFAULT_BOX_PARAMS`).

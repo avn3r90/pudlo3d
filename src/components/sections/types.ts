@@ -5,6 +5,7 @@ export type SectionId =
   | 'dividers'
   | 'patterns'
   | 'text'
+  | 'skadis_presets'
   | 'skadis'
   | 'addons'
   | 'clips'

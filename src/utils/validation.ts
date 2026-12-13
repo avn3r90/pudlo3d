@@ -175,6 +175,17 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     clipThickness: 1.8,
     clearance: 0.2,
   },
+
+  skadisTiltDrawer: {
+    enabled: false,
+    width: 104.6,
+    depth: 58,
+    height: 86,
+    wallThickness: 2.0,
+    clearance: 0.4,
+    tiltAngleDeg: 38,
+    includeLockPin: true,
+  },
 };
 
 function round2(value: number): number {

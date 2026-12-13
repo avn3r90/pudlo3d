@@ -51,26 +51,32 @@ export function maskSkadisZones2D(
 
 /**
  * Tworzy profil 2D haka Skadis (w płaszczyźnie bocznej Y-Z), następnie ekstruduje na szerokość `hookW`.
+ * Wymiary bazowe skalibrowane na podstawie referencyjnego STL (V2-1.stl):
+ * - szerokość haka: 4.60 mm (przy otworze 5.0 mm i luzie 0.2 mm)
+ * - głębokość szyjki (grubość płyty): 5.00 mm
+ * - grubość tylnego ramienia haka: 4.80 mm (łączny wysięg od ściany: 9.80 mm)
+ * - wysokość szyjki: 6.30 mm, całkowita wysokość zaczepu za płytą: 11.60 mm (z fazą 45° od spodu do druku bez podpór)
  */
-function buildSingleHookLShape(api: ManifoldToplevel, params: BoxParams): Manifold {
+export function buildSingleHookLShape(api: ManifoldToplevel, params: BoxParams): Manifold {
   const { CrossSection } = api;
   const { skadis } = params;
   const hookW = Math.max(2.6, skadis.slotWidth - 2 * skadis.clearance);
-  const neckD = skadis.boardThickness + skadis.clearance;
-  const armT = Math.min(4.2, Math.max(2.8, skadis.slotWidth * 0.78));
-  const dropH = Math.max(6.0, skadis.slotHeight * 0.55);
-  const tipD = 3.2;
+  const neckD = Math.max(3.0, skadis.boardThickness);
+  const tipD = 4.8;
+  const neckH = Math.max(4.5, Math.min(7.5, 6.3 - skadis.clearance * 0.5));
+  const dropH = Math.max(5.0, skadis.slotHeight * 0.36);
+  const chamfer = Math.min(neckD, neckH * 0.7);
 
-  // Profil 2D: X = głębokość (+Y od ściany), Y = wysokość (Z, góra = 0)
-  // Zawiera skos 45° od spodu przy ściance (x=0) dla łatwiejszego druku
+  // Profil 2D: X = głębokość (+Y od ściany), Y = wysokość (Z, góra szyjki = 0)
+  // Tylne ramię chowa się w dół za płytą SKÅDIS, a od spodu przy ściance ma skos 45°
   const pts: Vec2[] = [
     [-0.4, 0],
     [neckD + tipD, 0],
-    [neckD + tipD, -(armT + dropH)],
-    [neckD, -(armT + dropH)],
-    [neckD, -armT],
-    [armT, -armT],
-    [-0.4, -(armT + armT)],
+    [neckD + tipD, -(neckH + dropH)],
+    [neckD, -(neckH + dropH)],
+    [neckD, -neckH],
+    [chamfer, -neckH],
+    [-0.4, -(neckH + chamfer)],
   ];
   // Kolejność CCW wymagana przez Manifold/Clipper2
   pts.reverse();
@@ -83,15 +89,33 @@ function buildSingleHookLShape(api: ManifoldToplevel, params: BoxParams): Manifo
   const centeredZ = raw.translate([0, 0, -hookW / 2]);
   raw.delete();
 
-  // rotate([0, 90, 0]) -> (x, y, z) => (z, y, -x); lepiej rotate([90, 0, 90]):
-  // Zastosujmy prostą sekwencję:
-  // 1) rotate([90, 0, 0]) => (x2d, -z, y2d)
-  // 2) rotate([0, 0, 90]) => (z, x2d, y2d) -> X = [-hookW/2..hookW/2], Y = x2d (głębokość), Z = y2d (wysokość)!
   const r1 = centeredZ.rotate([90, 0, 0]);
   const r2 = r1.rotate([0, 0, 90]);
   centeredZ.delete();
   r1.delete();
   return r2;
+}
+
+/**
+ * Klin / kołek blokujący SKÅDIS (na wzór V2 fixing part.stl) — wsuwany w otwór obok/nad hakiem,
+ * aby obudowa nie wypinała się przy podnoszeniu szufladki.
+ */
+export function buildSkadisLockPin(api: ManifoldToplevel, params: BoxParams): Manifold {
+  const { Manifold } = api;
+  const { skadis } = params;
+  const pinW = Math.max(2.6, skadis.slotWidth - 2 * skadis.clearance);
+  const pinD = Math.max(3.0, skadis.boardThickness) + 4.8;
+  const pinH = 6.2;
+  const headW = pinW + 4.0;
+  const headD = 2.4;
+  const headH = 12.0;
+
+  const pin = Manifold.cube([pinW, pinD, pinH], true).translate([0, pinD / 2, pinH / 2]);
+  const head = Manifold.cube([headW, headD, headH], true).translate([0, -headD / 2, headH / 2]);
+  const res = Manifold.union([pin, head]);
+  pin.delete();
+  head.delete();
+  return res;
 }
 
 export function buildSkadisParts(

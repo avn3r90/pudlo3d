@@ -28,9 +28,9 @@ export function SkadisSection({
   return (
     <div className="section-stack">
       <div className="section-heading">
-        <h2>Zaczepy IKEA Skadis</h2>
+        <h2>Haczyki IKEA Skadis</h2>
         <ToggleSwitch
-          label="Włącz zaczepy IKEA Skadis"
+          label="Włącz haczyki IKEA Skadis"
           checked={skadis.enabled}
           onChange={(enabled) => updateSkadis({ enabled })}
         />

@@ -247,6 +247,18 @@ export interface BoxParams {
 
   // Łączniki narożne i ścienne (2 lub 4 pudełka)
   clips: CornerClipSettings;
+
+  // Gotowce IKEA Skadis (np. szufladka uchylna Tilt Drawer)
+  skadisTiltDrawer?: {
+    enabled: boolean;
+    width: number;
+    depth: number;
+    height: number;
+    wallThickness: number;
+    clearance: number;
+    tiltAngleDeg: number;
+    includeLockPin: boolean;
+  };
 }
 
 export interface ComputedDimensions {
