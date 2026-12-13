@@ -186,6 +186,34 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     tiltAngleDeg: 38,
     includeLockPin: true,
   },
+
+  skadisReady: {
+    activeModel: 'none',
+    pullDrawer: {
+      width: 85,
+      depth: 58,
+      height: 60,
+      wallThickness: 2.0,
+      clearance: 0.3,
+      includeLockPin: true,
+    },
+    modularBin: {
+      width: 60,
+      depth: 34,
+      height: 50,
+      frontHeight: 28,
+      wallThickness: 2.0,
+      interlockSides: true,
+    },
+    compactBox: {
+      width: 75,
+      depth: 77,
+      height: 50,
+      cornerRadius: 8,
+      wallThickness: 2.2,
+      frontScoop: true,
+    },
+  },
 };
 
 function round2(value: number): number {

@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.64] - 2026-12-13
+### Dodano
+- Rozbudowano nową zakładkę **Skadis** (`SkadisPresetsSection.tsx`, `skadisReadyModelsBuilder.ts`) o kolejne 3 parametryczne gotowce odtworzone na podstawie załączonych projektów STL:
+  - **Szufladka wysuwana** (`IK3.0`, domyślnie `85 × 58 × 60 mm`) z obudową, wysuwaną szufladką i klinem blokującym,
+  - **Pojemnik modułowy** (`S 40 / 60 / 80`, wielokrotność `20 mm`) z obniżonym frontem i bocznymi zamkami jaskółczy ogon,
+  - **Pojemnik kompaktowy** (`75 × 77 × 50 mm`) z zaokrąglonymi narożnikami i wycięciem frontowym.
+
 ## [0.0.63] - 2026-12-13
 ### Dodano
 - Przemianowano dotychczasową zakładkę **Skadis** na **Haczyki Skadis** (`SkadisSection.tsx`), a pod nową zakładką **Skadis** (`SkadisPresetsSection.tsx`) dodano dział gotowych modeli pod system IKEA SKÅDIS.

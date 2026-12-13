@@ -18,6 +18,7 @@ import { buildHingeLidParts } from './hingeBuilder';
 import { buildToleranceTestParts } from './toleranceTestBuilder';
 import { buildDrawerFrameManifold } from './drawerFrameBuilder';
 import { buildSkadisTiltDrawerParts } from './skadisTiltDrawerBuilder';
+import { buildSkadisReadyParts } from './skadisReadyModelsBuilder';
 import { buildGridfinityBase } from './gridfinityBuilder';
 import { buildCornerClipParts } from './clipsBuilder';
 
@@ -1949,6 +1950,11 @@ function buildGeometry(
   pushPart('Obudowa Skadis (Tilt)', colors.body, tiltDrawerParts.housing);
   pushPart('Szufladka uchylna Skadis', colors.lid, tiltDrawerParts.drawer);
   pushPart('Klin blokujący Skadis', colors.dividers, tiltDrawerParts.lockPin);
+
+  const readySkadis = buildSkadisReadyParts(api, params, dimensions, viewMode);
+  pushPart('Skadis gotowiec (korpus)', colors.body, readySkadis.primary);
+  pushPart('Skadis gotowiec (szufladka)', colors.lid, readySkadis.secondary);
+  pushPart('Klin blokujący Skadis', colors.dividers, readySkadis.lockPin);
 
   return { parts, totalVolumeMm3 };
 }

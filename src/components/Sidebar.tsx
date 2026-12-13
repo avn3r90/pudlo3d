@@ -141,7 +141,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       case 'text':
         return params.textEngrave.enabled;
       case 'skadis_presets':
-        return Boolean(params.skadisTiltDrawer?.enabled);
+        return Boolean(
+          params.skadisTiltDrawer?.enabled ||
+            (params.skadisReady && params.skadisReady.activeModel !== 'none')
+        );
       case 'skadis':
         return params.skadis.enabled;
       case 'addons':

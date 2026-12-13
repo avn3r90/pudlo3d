@@ -259,6 +259,34 @@ export interface BoxParams {
     tiltAngleDeg: number;
     includeLockPin: boolean;
   };
+
+  skadisReady?: {
+    activeModel: 'none' | 'tilt_drawer' | 'pull_drawer' | 'modular_bin' | 'compact_box';
+    pullDrawer: {
+      width: number;
+      depth: number;
+      height: number;
+      wallThickness: number;
+      clearance: number;
+      includeLockPin: boolean;
+    };
+    modularBin: {
+      width: number;
+      depth: number;
+      height: number;
+      frontHeight: number;
+      wallThickness: number;
+      interlockSides: boolean;
+    };
+    compactBox: {
+      width: number;
+      depth: number;
+      height: number;
+      cornerRadius: number;
+      wallThickness: number;
+      frontScoop: boolean;
+    };
+  };
 }
 
 export interface ComputedDimensions {
