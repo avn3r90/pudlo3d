@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.70] - 2026-12-13
+### Naprawiono
+- Przebudowano profil szufladki w **Szufladce uchylnej SKÅDIS** (`skadisTiltDrawerBuilder.ts`) na łuk kołowy wyśrodkowany dokładnie w osi zawiasu (promień `min(R_back, R_top) - 0,5 mm`) i usunięto zwisający próg z przedniej krawędzi daszka, dzięki czemu przy uchylaniu szufladka **nie zahacza u góry** i **nie przebija przez plecy obudowy**.
+
 ## [0.0.69] - 2026-12-13
 ### Dodano
 - Dynamiczna siatka haczyków SKÅDIS (`computeSkadisBackGrid`) dla wszystkich gotowców w zakładce **Skadis**: wraz ze wzrostem szerokości i wysokości modelu automatycznie przybywa haczyków w poziomie oraz kolejnych rzędów haczyków w pionie.

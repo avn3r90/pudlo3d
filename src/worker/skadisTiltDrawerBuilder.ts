@@ -41,22 +41,16 @@ export function buildSkadisTiltDrawerParts(
   const pivotZ = 24;
   const sideFrontY = pivotY - 5;
 
-  // Plecy + górny daszek
+  // Plecy + górny daszek (bez zwisającego przedniego progu, żeby szufladka nie haczyła)
   const backPlate = Manifold.cube([W, wall, H - 14], true).translate([
     0,
     backY - wall / 2,
     14 + (H - 14) / 2,
   ]);
-  const topHood = Manifold.cube([W, D, wall + 0.8], true).translate([
+  const topHood = Manifold.cube([W, D, wall], true).translate([
     0,
     0,
-    H - (wall + 0.8) / 2,
-  ]);
-  // Przednia mała krawędź daszka (zderzak od środka)
-  const frontHoodLip = Manifold.cube([W, wall, 5.5], true).translate([
-    0,
-    frontY + wall / 2,
-    H - 5.5 / 2,
+    H - wall / 2,
   ]);
 
   // Boczne ramiona z półokrągłym gniazdem obrotowym na dole
@@ -99,10 +93,9 @@ export function buildSkadisTiltDrawerParts(
   const leftArm = buildSideArm(-W / 2 + wall / 2);
   const rightArm = buildSideArm(W / 2 - wall / 2);
 
-  let housing = Manifold.union([backPlate, topHood, frontHoodLip, leftArm, rightArm]);
+  let housing = Manifold.union([backPlate, topHood, leftArm, rightArm]);
   backPlate.delete();
   topHood.delete();
-  frontHoodLip.delete();
   leftArm.delete();
   rightArm.delete();
 
@@ -140,25 +133,39 @@ export function buildSkadisTiltDrawerParts(
   const span =
     hookXs.length > 1 ? Math.max(...hookXs) - Math.min(...hookXs) : 0;
 
-  // === 2. SZUFLADKA UCHYLNA ZE ŚCIĘTYM TYŁEM (V2-2.stl) ===
+  // === 2. SZUFLADKA UCHYLNA Z ŁUKOWYM PROFILEM BEZKOLIZYJNYM (V2-2.stl) ===
   const innerW = W - 2 * wall;
   const dW = innerW - 2 * clr;
   const dD = D - wall - clr - 2;
-  const dH = H - wall - clr - 5;
+  const dH = H - wall - clr - 3;
 
-  // Profil boczny szufladki ze ściętym tyłem (żeby mijał daszek podczas uchylania)
+  // Oś zawiasu w układzie szufladki odpowiada dokładnie (pivotY, pivotZ) w obudowie
   const drawerFrontY = -dD / 2;
-  const drawerBackY = dD / 2;
-  const cutSlopeY = drawerBackY - Math.min(18, dD * 0.36);
-  const backLowerH = dH - Math.min(18, dH * 0.24);
+  const localPivotY = drawerFrontY + 12;
+  const localPivotZ = pivotZ - 4;
 
+  // Promień bezkolizyjny wokół osi zawiasu: nie dotknie pleców (+Y) ani daszka (+Z) przy żadnym kącie obrotu
+  const maxBackR = (backY - wall - clr) - pivotY;
+  const maxTopR = (H - wall - clr) - pivotZ;
+  const rArc = Math.max(20, Math.min(maxBackR, maxTopR) - 0.5);
+
+  const frontTopZ = Math.min(dH, localPivotZ + maxTopR - 0.5);
+  const frontBotZ = 0;
+
+  // Zbuduj profil boczny Y-Z z łukiem od spodu-tyłu do góry-tyłu wokół (localPivotY, localPivotZ)
+  const arcSegs = 20;
   const sideProfilePts: Vec2[] = [
-    [drawerFrontY, 0],
-    [drawerBackY, 0],
-    [drawerBackY, backLowerH],
-    [cutSlopeY, dH],
-    [drawerFrontY, dH],
+    [drawerFrontY, frontBotZ],
+    [localPivotY, frontBotZ],
   ];
+  for (let i = 0; i <= arcSegs; i++) {
+    const a = -Math.PI / 2 + (i / arcSegs) * Math.PI; // -90° (dół) -> +90° (góra) po stronie +Y
+    const py = localPivotY + Math.cos(a) * rArc;
+    const pz = Math.max(frontBotZ, Math.min(frontTopZ, localPivotZ + Math.sin(a) * rArc));
+    sideProfilePts.push([py, pz]);
+  }
+  sideProfilePts.push([drawerFrontY, frontTopZ]);
+
   const outerCS = new CrossSection([sideProfilePts]);
   const outerRaw = outerCS.extrude(dW);
   outerCS.delete();
@@ -168,13 +175,19 @@ export function buildSkadisTiltDrawerParts(
     .rotate([0, 0, 90]);
   outerRaw.delete();
 
+  const innerR = Math.max(12, rArc - wall);
   const innerProfilePts: Vec2[] = [
-    [drawerFrontY + wall, wall],
-    [drawerBackY - wall, wall],
-    [drawerBackY - wall, backLowerH - wall * 0.5],
-    [cutSlopeY - wall * 0.5, dH + 2],
-    [drawerFrontY + wall, dH + 2],
+    [drawerFrontY + wall, frontBotZ + wall],
+    [localPivotY, frontBotZ + wall],
   ];
+  for (let i = 0; i <= arcSegs; i++) {
+    const a = -Math.PI / 2 + (i / arcSegs) * Math.PI;
+    const py = localPivotY + Math.cos(a) * innerR;
+    const pz = Math.max(frontBotZ + wall, Math.min(frontTopZ + 2, localPivotZ + Math.sin(a) * innerR));
+    innerProfilePts.push([py, pz]);
+  }
+  innerProfilePts.push([drawerFrontY + wall, frontTopZ + 2]);
+
   const innerCS = new CrossSection([innerProfilePts]);
   const innerRaw = innerCS.extrude(dW - 2 * wall);
   innerCS.delete();
@@ -189,7 +202,7 @@ export function buildSkadisTiltDrawerParts(
   const scoop = Manifold.cube([scoopW, wall + 4, 11], true).translate([
     0,
     drawerFrontY + wall / 2,
-    dH - 4.5,
+    frontTopZ - 4.5,
   ]);
 
   const cuts = Manifold.union([innerBody, scoop]);
@@ -200,8 +213,6 @@ export function buildSkadisTiltDrawerParts(
   cuts.delete();
 
   // Trzpienie obrotowe po obu bokach szufladki (dopasowane do gniazda w ramie)
-  const localPivotY = drawerFrontY + 12;
-  const localPivotZ = pivotZ - 4;
   const pinR = 3.8;
   const pinLen = wall * 0.65 + clr;
 
