@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.84] - 2026-12-13
+### Dodano
+- Dodano dolne kołki zatrzaskowe **anti-lift** (`buildSkadisAntiLiftPin` w `skadisBuilder.ts`) 40 mm poniżej górnych haczyków w **Szufladce uchylnej SKÅDIS**, wyposażone w mały ząbek oporowy utrudniający przypadkowe uniesienie i wypięcie obudowy z tablicy (z przełącznikiem w `SkadisPresetsSection.tsx`).
+
 ## [0.0.83] - 2026-12-13
 ### Poprawiono
 - Zlikwidowano górną przerwę w **Szufladce uchylnej SKÅDIS** (`skadisReadyModelsBuilder.ts`): przednia ścianka szufladki podchodzi teraz przed daszkiem aż pod samą górę (`H - luz`), a daszek cofa się za przednią ściankę, zachowując pełny zapas na uniesienie z zapadki (`liftZ = 1,6 mm`).

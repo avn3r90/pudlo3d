@@ -264,6 +264,7 @@ export interface BoxParams {
       wallThickness: number;
       clearance: number;
       tiltAngleDeg: number;
+      antiLiftLock?: boolean;
     };
     pullDrawer: {
       width: number;

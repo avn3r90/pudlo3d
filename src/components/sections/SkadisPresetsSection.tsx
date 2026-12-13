@@ -29,6 +29,7 @@ const DEFAULT_READY = {
     wallThickness: 2.2,
     clearance: 0.4,
     tiltAngleDeg: 32,
+    antiLiftLock: true,
   },
   pullDrawer: {
     width: 85,
@@ -264,6 +265,11 @@ export function SkadisPresetsSection({
               />
             </>
           )}
+          <ToggleSwitch
+            label="Blokada przed uniesieniem (dolny zatrzask SKÅDIS)"
+            checked={tiltCfg.antiLiftLock !== false}
+            onChange={(antiLiftLock) => updateTilt({ antiLiftLock })}
+          />
         </div>
       )}
 

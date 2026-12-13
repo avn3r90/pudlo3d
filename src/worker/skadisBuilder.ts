@@ -118,6 +118,39 @@ export function buildSkadisLockPin(api: ManifoldToplevel, params: BoxParams): Ma
   return res;
 }
 
+/**
+ * Dolny kołek zatrzaskowy (anti-lift) — wchodzi w otwór SKÅDIS 40 mm poniżej haczyków
+ * i ma mały ząbek oporowy na końcu, który utrudnia przypadkowe uniesienie i wypięcie modelu.
+ */
+export function buildSkadisAntiLiftPin(api: ManifoldToplevel, params: BoxParams): Manifold {
+  const { CrossSection } = api;
+  const { skadis } = params;
+  const pinW = Math.max(2.6, skadis.slotWidth - 2 * skadis.clearance);
+  const boardD = Math.max(3.0, skadis.boardThickness);
+  const pinH = 5.4;
+  const bump = 0.55;
+
+  // Profil 2D w Y-Z: X2D = głębokość (+Y od ściany), Y2D = wysokość (Z)
+  const pts: Vec2[] = [
+    [-0.4, 0],
+    [boardD + 1.8, 0],
+    [boardD + 1.8, pinH * 0.55],
+    [boardD + 0.6, pinH + bump],
+    [boardD, pinH],
+    [-0.4, pinH],
+  ];
+  pts.reverse();
+  const cs = new CrossSection([pts]);
+  const raw = cs.extrude(pinW);
+  cs.delete();
+
+  const centered = raw.translate([0, 0, -pinW / 2]);
+  raw.delete();
+  const r1 = centered.rotate([90, 0, 0]).rotate([0, 0, 90]);
+  centered.delete();
+  return r1;
+}
+
 export function buildSkadisParts(
   api: ManifoldToplevel,
   params: BoxParams,

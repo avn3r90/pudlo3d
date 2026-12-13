@@ -186,6 +186,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
       wallThickness: 2.2,
       clearance: 0.4,
       tiltAngleDeg: 32,
+      antiLiftLock: true,
     },
     pullDrawer: {
       width: 85,

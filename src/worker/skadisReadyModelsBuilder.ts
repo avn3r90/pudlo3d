@@ -1,6 +1,6 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Vec2 } from 'manifold-3d';
 import type { BoxParams, ComputedDimensions, ViewMode } from '../types/cad';
-import { buildSingleHookLShape, buildSkadisLockPin } from './skadisBuilder';
+import { buildSingleHookLShape, buildSkadisAntiLiftPin, buildSkadisLockPin } from './skadisBuilder';
 import { computeSkadisBackGrid } from '../utils/skadisLayout';
 
 export interface SkadisReadyParts {
@@ -503,6 +503,20 @@ function buildTiltDrawer(
     }
     for (const s of hookSlots) {
       housingParts.push(buildSingleHookLShape(api, params).translate([s.x, backY, s.z]));
+    }
+
+    // Dolne kołki zatrzaskowe (anti-lift) 40 mm poniżej górnych haczyków — utrudniają uniesienie modelu
+    if (cfg.antiLiftLock !== false) {
+      const topHooks = hookSlots.filter((s) => s.row === 0);
+      const lockZ = (topHooks[0]?.z ?? H - 10) - params.skadis.spacingY;
+      if (lockZ >= 8) {
+        housingParts.push(
+          Manifold.cube([W, wall, 9], true).translate([0, backY - wall / 2, lockZ + 2.5])
+        );
+        for (const s of topHooks) {
+          housingParts.push(buildSkadisAntiLiftPin(api, params).translate([s.x, backY, lockZ]));
+        }
+      }
     }
   }
 
