@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.85` (2026-12-13)
+- Naprawiono generowanie obudowy **Szufladki uchylnej SKÅDIS** przy włączonej blokadzie *anti-lift* (usunięto nadmiarowe odwrócenie wierzchołków CCW w `buildSkadisAntiLiftPin`).
+
 ### `v0.0.84` (2026-12-13)
 - Dodano dolne kołki zatrzaskowe **anti-lift** w **Szufladce uchylnej SKÅDIS** (40 mm pod haczykami), utrudniające przypadkowe uniesienie i wypięcie modelu z tablicy.
 
 ### `v0.0.83` (2026-12-13)
 - Zlikwidowano górną szczelinę w **Szufladce uchylnej SKÅDIS**: front szufladki domyka się aż do górnej krawędzi przed daszkiem przy zachowaniu pełnego skoku zapadki (`1,6 mm`).
-
-### `v0.0.82` (2026-12-13)
-- Dopasowano wysokość i front **Szufladki uchylnej SKÅDIS** do skoku zapadek (`liftZ = 2,4 mm`) i zewnętrznej obudowy, dzięki czemu przy podnoszeniu i otwieraniu nie zahacza o daszek.
 
 ---
 

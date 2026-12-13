@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.85] - 2026-12-13
+### Naprawiono
+- Naprawiono kolejność wierzchołków (CCW) w `buildSkadisAntiLiftPin` (`skadisBuilder.ts`), przez którą `Manifold.union` w `buildTiltDrawer` zwracało pustą obudowę po włączeniu blokady przed uniesieniem.
+
 ## [0.0.84] - 2026-12-13
 ### Dodano
 - Dodano dolne kołki zatrzaskowe **anti-lift** (`buildSkadisAntiLiftPin` w `skadisBuilder.ts`) 40 mm poniżej górnych haczyków w **Szufladce uchylnej SKÅDIS**, wyposażone w mały ząbek oporowy utrudniający przypadkowe uniesienie i wypięcie obudowy z tablicy (z przełącznikiem w `SkadisPresetsSection.tsx`).

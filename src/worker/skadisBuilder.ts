@@ -130,7 +130,7 @@ export function buildSkadisAntiLiftPin(api: ManifoldToplevel, params: BoxParams)
   const pinH = 5.4;
   const bump = 0.55;
 
-  // Profil 2D w Y-Z: X2D = głębokość (+Y od ściany), Y2D = wysokość (Z)
+  // Profil 2D w Y-Z (już w kolejności CCW): X2D = głębokość (+Y od ściany), Y2D = wysokość (Z)
   const pts: Vec2[] = [
     [-0.4, 0],
     [boardD + 1.8, 0],
@@ -139,7 +139,6 @@ export function buildSkadisAntiLiftPin(api: ManifoldToplevel, params: BoxParams)
     [boardD, pinH],
     [-0.4, pinH],
   ];
-  pts.reverse();
   const cs = new CrossSection([pts]);
   const raw = cs.extrude(pinW);
   cs.delete();
