@@ -1,7 +1,6 @@
 import React from 'react';
 import type { BoxParams, CornerClipMode, CornerClipSettings } from '../../types/cad';
 import { NumberSlider } from '../NumberSlider';
-import { ToggleSwitch } from '../ToggleSwitch';
 import { VisualToggleCard } from './VisualToggleCard';
 
 interface ClipsSectionProps {
@@ -62,11 +61,31 @@ export const ClipsSection: React.FC<ClipsSectionProps> = ({
             </div>
           </div>
 
-          <ToggleSwitch
-            label="Pobierz grubość ścianki i zaokrąglenie z pudełka"
-            checked={c.useBoxDims}
-            onChange={(useBoxDims) => updateClips({ useBoxDims })}
-          />
+          <div className="sub-group">
+            <span className="field-label">Dopasowanie do pudełek</span>
+            <div className="segmented-2">
+              <button
+                type="button"
+                className={c.useBoxDims ? 'active' : ''}
+                onClick={() => updateClips({ useBoxDims: true })}
+              >
+                Z pudełka ({params.wallThickness} / {params.cornerRadius} mm)
+              </button>
+              <button
+                type="button"
+                className={!c.useBoxDims ? 'active' : ''}
+                onClick={() =>
+                  updateClips({
+                    useBoxDims: false,
+                    targetWallThickness: params.wallThickness,
+                    targetCornerRadius: params.cornerRadius,
+                  })
+                }
+              >
+                Własna grubość i róg
+              </button>
+            </div>
+          </div>
 
           {!c.useBoxDims && (
             <div className="sub-group">

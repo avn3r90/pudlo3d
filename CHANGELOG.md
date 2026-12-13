@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.61] - 2026-12-13
+### Poprawiono
+- W sekcji **Łączniki** (`ClipsSection.tsx`) zastąpiono nieoczywisty przełącznik czytelnym wyborem **„Dopasowanie do pudełek: Z pudełka (grubość / róg) | Własna grubość i róg”**, który od razu pokazuje używane wartości i kopiuje je przy przełączeniu na tryb własny.
+
 ## [0.0.60] - 2026-12-13
 ### Zmieniono
 - Ustawiono domyślnie brak pokrywki (`lidType: 'none'`) oraz nową domyślną kolorystykę w `DEFAULT_BOX_PARAMS`: pudełko **niebieskie** (`#2563EB`), dno **zielone** (`#16A34A`), pokrywka **fioletowa** (`#7C3AED`).
