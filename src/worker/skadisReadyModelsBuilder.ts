@@ -393,7 +393,8 @@ function buildTiltDrawer(
   const frontY = -D / 2;
   const pivotY = backY - 10;
   const pivotZ = 10;
-  const rGuide = Math.max(18, Math.min(D * 0.58, (H - pivotZ) * 0.52));
+  const liftZ = 2.4;
+  const rGuide = Math.max(18, Math.min(D * 0.58, (H - pivotZ - liftZ) * 0.52));
   const angle0 = (96 * Math.PI) / 180;
   const maxTiltRad = (38 * Math.PI) / 180;
 
@@ -430,8 +431,7 @@ function buildTiltDrawer(
     pivotLow.delete();
     pivotHigh.delete();
 
-    // Łukowe wycięcie-prowadnica podniesione o 2.4 mm + zapadka (zagłębienie w dół) na tylnym końcu
-    const liftZ = 2.4;
+    // Łukowe wycięcie-prowadnica podniesione o liftZ + zapadka (zagłębienie w dół) na tylnym końcu
     const slotCaps: Manifold[] = [];
     const segs = 12;
     for (let i = 0; i <= segs; i++) {
@@ -504,9 +504,10 @@ function buildTiltDrawer(
 
   // === 2. SZUFLADKA (OTWARTA GÓRA, SKOS 45° Z TYŁU, PRZEDNIE SKRZYDEŁKA, 2 BOLCE NA BOK) ===
   const innerW = W - 2 * wall - 2 * clr;
-  const dD = D - 6;
-  const dH = H - wall - clr - 0.5;
-  const dFrontY = frontY + 2;
+  const dD = D - 4 - clr;
+  // Zostawiamy zapas na uniesienie szufladki o liftZ przy wychodzeniu z zapadki, żeby nie uderzyła w daszek
+  const dH = H - wall - clr - liftZ - 0.4;
+  const dFrontY = frontY + clr;
   const dBackY = dFrontY + dD;
 
   const cham = 10;
@@ -619,11 +620,11 @@ function buildTiltDrawer(
   drawer = drawerFull;
 
   if (viewMode === 'exploded') {
-    // W pozycji otwartej szufladka najpierw lekko unosi się z zapadki (+2.4 mm), a potem uchyla do przodu
+    // W pozycji otwartej szufladka najpierw unosi się z zapadki (+liftZ), a potem uchyla do przodu
     const tilted = drawer
       .translate([0, -pivotY, -pivotZ])
       .rotate([cfg.tiltAngleDeg, 0, 0])
-      .translate([0, pivotY, pivotZ + 2.4]);
+      .translate([0, pivotY, pivotZ + liftZ]);
     drawer.delete();
     drawer = tilted;
   } else if (viewMode === 'print') {

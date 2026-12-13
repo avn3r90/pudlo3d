@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.82] - 2026-12-13
+### Poprawiono
+- Dopasowano wymiary szufladki do zewnętrznej obudowy po dodaniu zapadek (`skadisReadyModelsBuilder.ts`): uwzględniono skok podnoszenia `liftZ = 2,4 mm` w wysokości szufladki (żeby przy wychodzeniu z zapadki nie uderzała w daszek) oraz zlicowano front szufladki z przednią krawędzią daszka.
+
 ## [0.0.81] - 2026-12-13
 ### Dodano
 - Dodano mechanizm zapadki blokującej (*lift-and-tilt*) w **Szufladce uchylnej SKÅDIS** (`skadisReadyModelsBuilder.ts`):
