@@ -19,7 +19,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   bottomThickness: 2.0,
   cornerRadius: 6.0,
 
-  lidType: 'inset',
+  lidType: 'none',
   lidThickness: 2.0,
   lidClearance: 0.2,
   lidSkirtHeight: 10.0,
@@ -75,10 +75,10 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   patternSoften: false,
 
   colors: {
-    body: '#8F9794',
-    bottom: '#8F9794',
+    body: '#2563EB',
+    bottom: '#16A34A',
     dividers: '#B8693D',
-    lid: '#D9DCD8',
+    lid: '#7C3AED',
     pattern: '#EAB308',
     stripeEnabled: false,
     stripeColor: '#F4F4F0',

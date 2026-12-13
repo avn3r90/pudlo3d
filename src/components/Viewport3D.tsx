@@ -285,13 +285,13 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const size = bedSize === 'none' ? 200 : Number(bedSize);
     const half = size / 2;
 
-    // Matte gray build plate under the 1 cm grid
+    // Matte gray build plate under the 1 cm grid (FrontSide only = transparent when viewed from below)
     const plateGeo = new THREE.PlaneGeometry(size, size);
     const plateMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(tokens.pei),
       roughness: 0.92,
       metalness: 0.08,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
     const plate = new THREE.Mesh(plateGeo, plateMat);
     plate.position.set(0, 0, -0.15);

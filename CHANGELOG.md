@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.60] - 2026-12-13
+### Zmieniono
+- Ustawiono domyślnie brak pokrywki (`lidType: 'none'`) oraz nową domyślną kolorystykę w `DEFAULT_BOX_PARAMS`: pudełko **niebieskie** (`#2563EB`), dno **zielone** (`#16A34A`), pokrywka **fioletowa** (`#7C3AED`).
+- Płyta stołu w `Viewport3D.tsx` używa teraz `THREE.FrontSide`, dzięki czemu przy obróceniu kamery pod spód staje się przezroczysta i nie zasłania dna modelu.
+
 ## [0.0.59] - 2026-12-13
 ### Naprawiono
 - Naprawiono krytyczny błąd znikania całego modelu po włączeniu **magnesów w narożnikach** lub **zatrzasku snap-fit** (`cad.worker.ts`): operacje boolowskie modyfikowały usuniętą referencję `boxManifold` zamiast aktywnej bryły `bodyManifold`. Skorygowano też odsunięcie słupków narożnych od krawędzi pokrywki o `lidClearance`.
