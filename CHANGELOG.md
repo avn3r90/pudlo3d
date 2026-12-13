@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.57] - 2026-12-12
+### Poprawiono
+- Karta **Test luzu pasowania** (`ToleranceTesterCard.tsx`) wskazuje teraz wprost nazwę pola (**„Luz pasowania”** w sekcji *Pokrywka* oraz **„Luz złączy”** w trybie 5 części), a w `LidSection.tsx` została przeniesiona bezpośrednio pod suwak „Luz pasowania”.
+
 ## [0.0.56] - 2026-12-12
 ### Poprawiono
 - W trybie **Obejrzyj obiekt** (`Viewport3D.tsx`) po wybraniu części wszystkie pozostałe obiekty, stół roboczy oraz ramka gabarytów znikają na czas oglądania, dzięki czemu nic nie zasłania oglądanego elementu z żadnej strony.

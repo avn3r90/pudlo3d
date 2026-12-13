@@ -93,6 +93,14 @@ export const LidSection: React.FC<LidSectionProps> = ({
             onChange={(v) => update('lidClearance', v)}
           />
 
+          {onDownloadToleranceTest && (
+            <ToleranceTesterCard
+              target="lid"
+              clearance={params.lidClearance}
+              onDownload={onDownloadToleranceTest}
+            />
+          )}
+
           {params.lidType === 'inset' && (
             <NumberSlider
               label="Szerokość wewnętrznego progu"
@@ -211,13 +219,6 @@ export const LidSection: React.FC<LidSectionProps> = ({
         </div>
       )}
 
-      {params.lidType !== 'none' && onDownloadToleranceTest && (
-        <ToleranceTesterCard
-          target="lid"
-          clearance={params.lidClearance}
-          onDownload={onDownloadToleranceTest}
-        />
-      )}
     </div>
   );
 };

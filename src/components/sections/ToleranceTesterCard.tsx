@@ -16,11 +16,16 @@ export const ToleranceTesterCard: React.FC<ToleranceTesterCardProps> = ({
   const tight = Math.max(0.05, Math.round((clearance - 0.05) * 100) / 100);
   const current = Math.round(clearance * 100) / 100;
   const loose = Math.round((clearance + 0.05) * 100) / 100;
+  const fieldName = target === 'split5' ? 'Luz złączy' : 'Luz pasowania';
+  const titleText =
+    target === 'split5'
+      ? 'Test luzu złączy 5 części (~10 min)'
+      : 'Test luzu pasowania pokrywki (~10 min)';
 
   return (
     <div className="tolerance-card">
       <div className="tolerance-header">
-        <span className="field-label">Test luzu przed drukiem (~10 min)</span>
+        <span className="field-label">{titleText}</span>
       </div>
 
       <div className="tolerance-visual-row">
@@ -51,7 +56,8 @@ export const ToleranceTesterCard: React.FC<ToleranceTesterCardProps> = ({
 
         <p className="hint-text">
           Wydrukuj małą próbkę z 3 gniazdami (1, 2 lub 3 nacięcia na brzegu),
-          sprawdź który pasuje najlepiej i wpisz tę wartość powyżej.
+          sprawdź które pasuje najlepiej i wpisz tę wartość w polu{' '}
+          <strong>„{fieldName}”</strong> powyżej.
         </p>
       </div>
 
