@@ -1522,8 +1522,8 @@ function buildGeometry(
       const bossR = mRad + bossPad;
 
       if (params.magnetsEnabled && innerWidth > bossR * 3 && innerDepth > bossR * 3) {
-        const cornerOffX = innerWidth / 2 - bossR + 0.4;
-        const cornerOffY = innerDepth / 2 - bossR + 0.4;
+        const cornerOffX = innerWidth / 2 - bossR - lidClearance - 0.2;
+        const cornerOffY = innerDepth / 2 - bossR - lidClearance - 0.2;
         const corners: [number, number][] = [
           [-cornerOffX, -cornerOffY],
           [cornerOffX, -cornerOffY],
@@ -1589,13 +1589,13 @@ function buildGeometry(
         const allLidPockets = Manifold.union(lidPockets);
         for (const m of [...boxBosses, ...boxPockets, ...lidPockets]) m.delete();
 
-        const boxWithBosses = boxManifold.add(allBosses);
+        const boxWithBosses = bodyManifold.add(allBosses);
         const boxWithPockets = boxWithBosses.subtract(allBoxPockets);
-        boxManifold.delete();
+        bodyManifold.delete();
         boxWithBosses.delete();
         allBosses.delete();
         allBoxPockets.delete();
-        boxManifold = boxWithPockets;
+        bodyManifold = boxWithPockets;
 
         const lidWithPockets: Manifold = curLid.subtract(allLidPockets);
         curLid.delete();
@@ -1636,11 +1636,11 @@ function buildGeometry(
             0,
             gz,
           ]);
-          const nextBox = boxManifold.subtract(gL).subtract(gR);
-          boxManifold.delete();
+          const nextBox = bodyManifold.subtract(gL).subtract(gR);
+          bodyManifold.delete();
           gL.delete();
           gR.delete();
-          boxManifold = nextBox;
+          bodyManifold = nextBox;
         } else {
           const lx = outerWidth / 2 + lidClearance;
           const lz = lidSkirtHeight * 0.35;
@@ -1671,11 +1671,11 @@ function buildGeometry(
             0,
             gz,
           ]);
-          const nextBox = boxManifold.subtract(gL).subtract(gR);
-          boxManifold.delete();
+          const nextBox = bodyManifold.subtract(gL).subtract(gR);
+          bodyManifold.delete();
           gL.delete();
           gR.delete();
-          boxManifold = nextBox;
+          bodyManifold = nextBox;
         }
       }
       lidManifold = curLid;

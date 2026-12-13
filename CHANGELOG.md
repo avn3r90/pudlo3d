@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.59] - 2026-12-13
+### Naprawiono
+- Naprawiono krytyczny błąd znikania całego modelu po włączeniu **magnesów w narożnikach** lub **zatrzasku snap-fit** (`cad.worker.ts`): operacje boolowskie modyfikowały usuniętą referencję `boxManifold` zamiast aktywnej bryły `bodyManifold`. Skorygowano też odsunięcie słupków narożnych od krawędzi pokrywki o `lidClearance`.
+
 ## [0.0.58] - 2026-12-13
 ### Dodano
 - Nowa osobna sekcja **Łączniki** (`ClipsSection.tsx`, `clipsBuilder.ts`):
