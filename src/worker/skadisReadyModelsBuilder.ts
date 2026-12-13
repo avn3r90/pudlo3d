@@ -393,13 +393,20 @@ function buildTiltDrawer(
   const frontY = -D / 2;
   const pivotY = backY - 10;
   const pivotZ = 10;
-  const liftZ = 2.4;
+  const liftZ = 1.6;
   const rGuide = Math.max(18, Math.min(D * 0.58, (H - pivotZ - liftZ) * 0.52));
   const angle0 = (96 * Math.PI) / 180;
   const maxTiltRad = (38 * Math.PI) / 180;
 
   // === 1. OBUDOWA (GÓRNY DASZEK + DWIE SKOŚNE ŚCIANKI BOCZNE Z PROWADNICĄ ŁUKOWĄ) ===
-  const roof = Manifold.cube([W, D, wall], true).translate([0, 0, H - wall / 2]);
+  // Daszek kończy się za przednią ścianką szufladki, dzięki czemu front szufladki domyka się niemal na zero
+  const roofStartY = frontY + wall + clr * 2;
+  const roofD = backY - roofStartY;
+  const roof = Manifold.cube([W, roofD, wall], true).translate([
+    0,
+    roofStartY + roofD / 2,
+    H - wall / 2,
+  ]);
 
   const buildSideWall = (xPos: number): Manifold => {
     // Kolejność CCW wymagana przez Manifold CrossSection (dodatnia powierzchnia)
@@ -592,6 +599,18 @@ function buildTiltDrawer(
   frontFlange.delete();
   flangeCuts.delete();
 
+  // Podniesienie przedniej ścianki szufladki niemal do samej góry daszka (brak widocznej przerwy!)
+  const frontLipTop = H - clr;
+  const frontLipH = Math.max(0, frontLipTop - dH);
+  const frontTopLip =
+    frontLipH > 0.1
+      ? Manifold.cube([innerW, wall, frontLipH], true).translate([
+          0,
+          dFrontY + wall / 2,
+          dH + frontLipH / 2,
+        ])
+      : null;
+
   // Dolny bolec osi obrotu + górny bolec prowadzący w łuku
   const pinLen = wall + clr + 0.4;
   const pinL = Manifold.cylinder(pinLen, 2.2, 2.2, 18, true)
@@ -610,13 +629,10 @@ function buildTiltDrawer(
     .rotate([0, 90, 0])
     .translate([innerW / 2 + pinLen / 2 - 0.2, gY, gZ]);
 
-  const drawerFull = Manifold.union([drawer, flangeTrimmed, pinL, pinR, guideL, guideR]);
-  drawer.delete();
-  flangeTrimmed.delete();
-  pinL.delete();
-  pinR.delete();
-  guideL.delete();
-  guideR.delete();
+  const unionList: Manifold[] = [drawer, flangeTrimmed, pinL, pinR, guideL, guideR];
+  if (frontTopLip) unionList.push(frontTopLip);
+  const drawerFull = Manifold.union(unionList);
+  for (const m of unionList) m.delete();
   drawer = drawerFull;
 
   if (viewMode === 'exploded') {

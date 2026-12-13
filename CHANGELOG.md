@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.83] - 2026-12-13
+### Poprawiono
+- Zlikwidowano górną przerwę w **Szufladce uchylnej SKÅDIS** (`skadisReadyModelsBuilder.ts`): przednia ścianka szufladki podchodzi teraz przed daszkiem aż pod samą górę (`H - luz`), a daszek cofa się za przednią ściankę, zachowując pełny zapas na uniesienie z zapadki (`liftZ = 1,6 mm`).
+
 ## [0.0.82] - 2026-12-13
 ### Poprawiono
 - Dopasowano wymiary szufladki do zewnętrznej obudowy po dodaniu zapadek (`skadisReadyModelsBuilder.ts`): uwzględniono skok podnoszenia `liftZ = 2,4 mm` w wysokości szufladki (żeby przy wychodzeniu z zapadki nie uderzała w daszek) oraz zlicowano front szufladki z przednią krawędzią daszka.
