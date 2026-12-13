@@ -1,16 +1,52 @@
 # pudlo3d
 
-Parametryczny generator pudełek, pojemników i organizerów do druku 3D (FDM), działający w 100% po stronie przeglądarki — bez backendu. Cała geometria CSG powstaje lokalnie w Web Workerze przy użyciu silnika **Manifold** (`manifold-3d`), dzięki czemu eksportowane bryły są szczelne (manifold) i gotowe do bezpośredniego cięcia w slicerze (OrcaSlicer / ElegooSlicer).
+**pudlo3d** to parametryczny generator pudełek, pojemników i organizerów do druku 3D (FDM), działający w 100% po stronie przeglądarki — bez backendu i bez przesyłania projektów na serwer. Cała geometria CSG powstaje lokalnie na maszynie użytkownika, dzięki czemu eksportowane bryły są szczelne (*manifold*) i gotowe do bezpośredniego cięcia w slicerze (np. OrcaSlicer, ElegooSlicer, PrusaSlicer, Bambu Studio).
 
 Interfejs aplikacji jest w języku polskim, a wszystkie wymiary podawane są w milimetrach (`mm`).
 
+Repozytorium projektu: **https://github.com/avn3r90/pudlo3d**
+
 ---
 
-## Szybkie uruchomienie
+## Podgląd aplikacji
+
+### Organizer z przegrodami i pokrywką (tryb rozłożony, motyw ciemny)
+![Organizer z przegrodami i pokrywką w widoku rozłożonym](docs/screenshots/organizer-exploded.png)
+
+### Wzory parametryczne na ścianach (próbki SVG + podgląd 3D)
+![Wzór plaster miodu na ścianach pudełka](docs/screenshots/honeycomb-pattern.png)
+
+### Układ „Do druku” i motyw jasny
+![Układ elementów do druku w motywie jasnym](docs/screenshots/light-print-layout.png)
+
+---
+
+## Jak to działa
+
+1. **Interfejs (React + TypeScript)** zbiera parametry pudełka (wymiary, pokrywkę, przegrody, wzory, zaczepy, dodatki, kolory) i waliduje je w czasie rzeczywistym.
+2. **Web Worker (`cad.worker.ts`)** przejmuje ciężkie obliczenia poza głównym wątkiem UI, aby interfejs pozostał płynny.
+3. **Silnik CSG (`manifold-3d` WASM)** buduje precyzyjne, szczelne bryły 3D (operacje boolowskie, wycięcia, gwinty, złącza, grawerunki).
+4. **Podgląd 3D (Three.js)** wyświetla model na wirtualnym stole drukarki z siatką co `10 mm` (linie główne co `50 mm`), możliwością obracania, przesuwania części, mierzenia, izolowania pojedynczych obiektów oraz analizy nawisów i cienkich ścianek.
+5. **Eksport lokalny** generuje gotowe pliki **`STL`**, **`STL ZIP`** (osobne pliki na kolor/część) oraz wielokolorowy **`3MF`** (z zachowaniem oddzielnych obiektów dla pudełka, pokrywki, łączników i szufladek).
+
+---
+
+## Możliwości aplikacji
+
+- **Kształty i ergonomia druku**: pudełka prostokątne i okrągłe, wymiar zewnętrzny/wewnętrzny, wycięcie uchwytowe, wzmocniona górna krawędź, fazka 45° eliminująca „stopę słonia”, piętrowanie, stopki **Gridfinity (42 × 42 mm)**, rozdzielenie na **5 płaskich części** (złącza T / jaskółczy ogon), generowanie **regału na szufladki**.
+- **Pokrywki i uchwyty**: 7 typów pokrywek (`Brak`, `Na rancie`, `Nakładana`, `Wsuwana`, `Jaskółczy ogon`, `Gwintowana`, `Na zawiasie bez śrubek`), zatrzask `snap-fit`, wypukły **kod QR**, **test luzu (STL)** oraz osobna sekcja **Uchwyty (11 kształtów)** z przeciąganiem uchwytu bezpośrednio w 3D.
+- **Przegrody organizera**: kolumny i rzędy, regulowana wysokość przegródek (`10–100%`), interaktywny edytor 2D przesuwania przegród oraz rampa ułatwiająca wyjmowanie drobiazgów.
+- **22 wzory na ścianach i grawerowanie**: plaster miodu, warkocz (plecionka), fale, lamelki, cegiełki, radełkowanie, serca i inne (tryby na wylot / wypukły / wyżłobiony / wkładka 3MF) oraz grawerowanie napisów i ikon (10 stylów czcionek).
+- **IKEA Skadis, Dodatki i Łączniki**: zaczepy Skadis z siatką 2D, kieszonki na magnesy neodymowe i tag NFC, a także nakładane od góry **łączniki** dla 4 rogów (`2×2`) i 2 ścianek (`1×2`).
+- **Wygoda**: wyszukiwarka funkcji (skrót `/`), tryb `Prosty | Zaawansowany`, motyw ciemny/jasny, presety (`localStorage`), zapis/wczytanie `JSON` oraz układ mobilny.
+
+---
+
+## Szybki start
 
 ### Wariant 1: Docker Compose (zalecany)
 ```bash
-git clone http://git.ez/fi9o/pudlo3d.git
+git clone https://github.com/avn3r90/pudlo3d.git
 cd pudlo3d
 docker compose up -d --build
 ```
@@ -18,6 +54,8 @@ Po uruchomieniu aplikacja jest dostępna pod adresem **`http://localhost:55334`*
 
 ### Wariant 2: Lokalnie (Node.js 18+)
 ```bash
+git clone https://github.com/avn3r90/pudlo3d.git
+cd pudlo3d
 npm install
 npm run dev
 ```
@@ -28,42 +66,40 @@ npm run build
 
 ---
 
-## Możliwości aplikacji
+## Ostatnie zmiany
 
-### 1. Wymiary, kształt i ergonomia druku
-- **Kształty bazowe**: pudełko **prostokątne** lub **okrągłe**, tryb wymiaru **zewnętrznego** lub **wewnętrznego**.
-- **Pełna parametryzacja**: szerokość (`X`), głębokość (`Y`), wysokość (`Z`), grubość ścianek, dna i promień zaokrąglenia narożników.
-- **Wycięcie uchwytowe (styl koszykowy)** oraz opcjonalna **wzmocniona górna krawędź**.
-- **Gładki dół bez rozlania**: automatyczna fazka 45° (`0,45 mm`) eliminująca „stopę słonia”.
-- **Piętrowanie pudełek**: profilowane dno ze skosem 45° (bez podpór) do ustawiania otwartych pudełek jedno na drugim.
-- **Standard Gridfinity (`42 × 42 mm`)**: dopasowanie do siatki warsztatowej `1–6` jednostek z profilowanymi stopkami bez podpór i opcjonalnymi otworami na magnesy `6 × 2 mm`.
-- **Rozdzielenie na 5 płaskich części**: podział pudełka na dno i 4 ścianki łączone na **złącze T (`tslot`)** lub **jaskółczy ogon (`dovetail`)** z testem luzu — druk całkowicie na płasko bez podpór.
-- **Regał na szufladki**: generowanie obok pudełka obudowy z półkami dla wybranej liczby kolumn i pięter.
+Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
-### 2. Pokrywki i uchwyty
-- **7 typów pokrywek**: `Brak` (domyślnie), `Na rancie`, `Nakładana`, `Wsuwana`, `Jaskółczy ogon`, `Gwintowana` (okrągłe) oraz `Na zawiasie (bez śrubek)` + opcjonalna zapadka blokująca i **zatrzask klikający (`snap-fit`)**.
-- **Kod QR na pokrywce**: lokalny generator wypukłego kodu QR (w 3MF jako osobny kolor filamentu).
-- **Test luzu przed drukiem**: jednym kliknięciem pobiera próbkę pasowania (STL) w 3 wariantach luzu (`-0,05 / obecnie / +0,05 mm`) dla wybranej pokrywki lub złączy 5 części.
-- **Osobna sekcja Uchwyty (11 kształtów)**: łuk/mostek, pałąk prosty, gałka okrągła, **walec pionowy**, gałka 6-kąt, stożek, listwa 45°, wypustka, pierścień, uchwyt T oraz wgłębienie płasko — z możliwością przesuwania uchwytu bezpośrednio na pokrywce w widoku 3D.
+### `v0.0.62` (2026-12-13)
+- W sekcji **Łączniki** usunięto kafelki wyboru trybu dopasowania i ustawiono ręczne suwaki grubości ścianki oraz zaokrąglenia narożników jako domyślnie widoczne.
 
-### 3. Organizer z przegrodami
-- Liczba **kolumn i rzędów**, grubość przegród oraz **regulacja wysokości przegródek (`10–100%`)**.
-- **Interaktywny edytor 2D** do ręcznego przesuwania przegród (różne rozmiary komór).
-- **Łatwe wyjmowanie drobiazgów**: łagodna rampa z przodu na dnie każdej komory.
+### `v0.0.61` (2026-12-13)
+- W sekcji **Łączniki** uczytelniono wybór dopasowania wymiarów ścianki i zaokrąglenia narożników pudełek.
 
-### 4. Wzory na ścianach (22 wzory) i grawerowanie napisów
-- **22 wzory z próbkami SVG**: plaster miodu, kwadraty, romby, koła, proste oczka, szczeliny, paski, trójkąty, gwiazdki, jodełka, krzyżyki, ośmiokąty, serca, radełkowanie, drobna plecionka, **warkocz (plecionka)**, **fale**, **lamelki**, **cegiełki**, **gradient kropek** oraz **bąbelki**.
-- **Tryby**: `Na wylot`, `Wypukły`, `Wyżłobiony` + opcjonalna wkładka kolorystyczna 3MF.
-- **Dodatkowe opcje**: wybór strefy (`Cała ściana | Górna część | Dolna część`), zaokrąglanie oczek, odwrócenie `Pozytyw ↔ Negatyw`, wypełnienie lub ręczna liczba elementów z przesuwaniem.
-- **Grawerowanie napisów i ikon**: 10 stylów czcionek, szybkie symbole/emoji, wyrównanie i ręczne przesunięcie na dowolnej ściance lub pokrywce.
+### `v0.0.60` (2026-12-13)
+- Ustawiono domyślnie brak pokrywki (`lidType: 'none'`) oraz nową domyślną paletę kolorów modelu (niebieskie pudełko, zielone dno, fioletowa pokrywka).
+- Płyta stołu w widoku 3D stała się przezroczysta przy patrzeniu od spodu, aby nie zasłaniać dna modelu.
 
-### 5. IKEA Skadis, Dodatki i Łączniki
-- **Zaczepy IKEA Skadis**: montaż **zsuwany bez podpór** lub **zintegrowany**, interaktywna siatka 2D do klikalnego wyłączania wybranych zaczepów.
-- **Dodatki**: kieszonki na **magnesy neodymowe** w 4 narożnikach pudełka/pokrywki oraz **kieszonka na tag NFC** pod dnem.
-- **Łączniki do szuflad**: nakładki **4 rogów (`2×2`)** i **2 ścianek (`1×2`)** nakładane od góry (z niezależną regulacją grubości ścianek i zaokrąglenia narożników).
+---
 
-### 6. Kolory, podgląd 3D i eksport (STL / STL ZIP / 3MF)
-- **Kolory**: korpus, dno, przegrody, pokrywka, wzór/uchwyt, pasek dekoracyjny na wysokości `Z`, dwukolorowa wkładka wewnętrzna oraz szybkie próbki filamentów PLA.
-- **Widok 3D**: szary stół roboczy z siatką **co 1 cm (`10 mm`)** i liniami głównymi **co 5 cm (`50 mm`)**, płyta przezroczysta przy patrzeniu od spodu, tryby `Złożone / Rozłożone / Do druku`, przesuwanie elementów po stole, tryb `Obejrzyj obiekt` (izoluje wybraną część), wymiary 3D, prześwit oraz **„Sprawdź wydruk”** (analiza nawisów >45° i cienkich ścianek dla wybranej dyszy).
-- **Eksport**: pojedynczy `STL`, `STL ZIP` (osobne pliki na kolor) oraz wielokolorowy `3MF`, w którym Pudełko, Pokrywka, Łączniki, Szufladki i ścianki są osobnymi obiektami w slicerze.
-- **Wygoda**: wyszukiwarka funkcji (skrót `/`), tryb `Prosty | Zaawansowany`, motyw ciemny/jasny, presety wbudowane i własne (`localStorage`), zapis/wczytanie `JSON` oraz układ mobilny (`390 px`).
+## Wykorzystywane technologie
+
+| Technologia | Rola w projekcie | Odnośnik |
+|---|---|---|
+| **React** | Interfejs użytkownika i zarządzanie stanem | https://react.dev/ |
+| **TypeScript** | Statyczne typowanie logiki CAD i UI | https://www.typescriptlang.org/ |
+| **Vite** | Szybki serwer deweloperski i bundler | https://vite.dev/ |
+| **Manifold (`manifold-3d`)** | Silnik CSG w WebAssembly zapewniający szczelne siatki | https://github.com/elalish/manifold |
+| **Three.js** | Renderowanie 3D WebGL, kamera, siatka stołu i interakcje | https://threejs.org/ |
+| **JSZip** | Pakowanie wieloplikowych paczek `STL ZIP` i archiwów `3MF` | https://stuk.github.io/jszip/ |
+| **Lucide** | Zestaw ikon interfejsu (`lucide-react`) | https://lucide.dev/ |
+| **IBM Plex Sans** | Lokalna typografia (`@fontsource/ibm-plex-sans`) | https://fontsource.org/fonts/ibm-plex-sans |
+| **Docker & Nginx** | Konteneryzacja i serwowanie statycznych zasobów produkcyjnych | https://www.docker.com/ · https://nginx.org/ |
+
+---
+
+## Licencja
+
+Projekt **pudlo3d** jest udostępniany na licencji **GNU General Public License v3.0 (GPL v3)**.
+
+Możesz swobodnie używać, kopiować, modyfikować i rozpowszechniać ten kod pod warunkiem zachowania tej samej licencji GPL v3 dla prac pochodnych oraz udostępnienia kodu źródłowego. Pełna treść licencji znajduje się w pliku [LICENSE](./LICENSE) oraz na stronie [gnu.org/licenses/gpl-3.0](https://www.gnu.org/licenses/gpl-3.0.html).

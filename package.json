@@ -1,6 +1,11 @@
 {
   "name": "pudlo3d",
   "version": "0.0.62",
+  "license": "GPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/avn3r90/pudlo3d.git"
+  },
   "private": true,
   "type": "module",
   "scripts": {
