@@ -380,6 +380,225 @@ function buildMiniDrawer(
   return { primary: h, secondary: d, lockPin: null };
 }
 
+function buildTiltDrawer(
+  api: ManifoldToplevel,
+  params: BoxParams,
+  _dimensions: ComputedDimensions,
+  viewMode: ViewMode
+): SkadisReadyParts {
+  const { Manifold, CrossSection } = api;
+  const cfg = params.skadisReady?.tiltDrawer ?? {
+    width: 104.6,
+    depth: 55,
+    height: 86,
+    wallThickness: 2.2,
+    clearance: 0.4,
+    tiltAngleDeg: 36,
+  };
+  const W = Math.max(50, cfg.width);
+  const D = Math.max(38, cfg.depth);
+  const H = Math.max(50, cfg.height);
+  const wall = Math.max(1.6, Math.min(4.0, cfg.wallThickness));
+  const clr = Math.max(0.2, Math.min(1.0, cfg.clearance));
+
+  const backY = D / 2;
+  const frontY = -D / 2;
+  const pivotY = backY - 10;
+  const pivotZ = wall + 12;
+  const rGuide = Math.max(16, Math.min(D * 0.52, (H - pivotZ) * 0.58));
+  const angle0 = (92 * Math.PI) / 180;
+  const maxTiltRad = (44 * Math.PI) / 180;
+
+  // === 1. OBUDOWA (PŁASKIE DNO + DWIE ŚCIANKI BOCZNE Z PROWADNICĄ ŁUKOWĄ) ===
+  const floor = Manifold.cube([W, D, wall], true).translate([0, 0, wall / 2]);
+
+  const buildSideWall = (xPos: number): Manifold => {
+    const pts: Vec2[] = [
+      [backY, 0],
+      [frontY, 0],
+      [frontY, H * 0.48],
+      [backY - 12, H],
+      [backY, H],
+    ];
+    const cs = new CrossSection([pts]);
+    const raw = cs.extrude(wall);
+    cs.delete();
+    const wallMesh = raw
+      .translate([0, 0, -wall / 2])
+      .rotate([90, 0, 0])
+      .rotate([0, 0, 90])
+      .translate([xPos, 0, 0]);
+    raw.delete();
+
+    // Dolny otwór osi obrotu
+    const pivotHole = Manifold.cylinder(wall + 2, 2.6, 2.6, 18, true)
+      .rotate([0, 90, 0])
+      .translate([xPos, pivotY, pivotZ]);
+
+    // Łukowe wycięcie-prowadnica
+    const slotCaps: Manifold[] = [];
+    const segs = 12;
+    for (let i = 0; i <= segs; i++) {
+      const a = angle0 + (i / segs) * maxTiltRad;
+      const sy = pivotY + Math.cos(a) * rGuide;
+      const sz = pivotZ + Math.sin(a) * rGuide;
+      slotCaps.push(
+        Manifold.cylinder(wall + 2, 2.4, 2.4, 14, true)
+          .rotate([0, 90, 0])
+          .translate([xPos, sy, sz])
+      );
+    }
+    const arcSlot = Manifold.union(slotCaps);
+    for (const s of slotCaps) s.delete();
+
+    const cuts = Manifold.union([pivotHole, arcSlot]);
+    pivotHole.delete();
+    arcSlot.delete();
+    const res = wallMesh.subtract(cuts);
+    wallMesh.delete();
+    cuts.delete();
+    return res;
+  };
+
+  const leftWall = buildSideWall(-W / 2 + wall / 2);
+  const rightWall = buildSideWall(W / 2 - wall / 2);
+  const housingParts: Manifold[] = [floor, leftWall, rightWall];
+
+  // Dynamiczne haczyki SKÅDIS z tyłu + poprzeczne listewki mocujące dla aktywnych rzędów
+  const disabledHooks = params.skadisReady?.disabledHooks ?? [];
+  const hookSlots = computeSkadisBackGrid(
+    W,
+    H,
+    wall,
+    wall,
+    params.skadis.spacingX,
+    params.skadis.spacingY,
+    params.skadis.slotHeight,
+    disabledHooks
+  ).filter((s) => s.enabled);
+
+  if (hookSlots.length > 0) {
+    const rowZs = Array.from(new Set(hookSlots.map((s) => s.z)));
+    for (const rz of rowZs) {
+      housingParts.push(
+        Manifold.cube([W, wall, 12], true).translate([0, backY - wall / 2, rz - 4])
+      );
+    }
+    for (const s of hookSlots) {
+      housingParts.push(buildSingleHookLShape(api, params).translate([s.x, backY, s.z]));
+    }
+  }
+
+  let housing = Manifold.union(housingParts);
+  for (const p of housingParts) p.delete();
+
+  // === 2. SZUFLADKA (OTWARTA GÓRA, SKOS 45° Z TYŁU, PRZEDNI KOŁNIERZ, 2 BOLCE NA BOK) ===
+  const innerW = W - 2 * wall - 2 * clr;
+  const dD = D - 4;
+  const dH = H - wall - 5;
+  const dFrontY = frontY + 1;
+  const dBackY = dFrontY + dD;
+
+  // Profil boczny Y-Z szufladki ze skosem 45° u dołu-tyłu (żeby nie zahaczyła o podłogę)
+  const cham = 12;
+  const drawerPts: Vec2[] = [
+    [dFrontY, wall + clr],
+    [dBackY - cham, wall + clr],
+    [dBackY, wall + clr + cham],
+    [dBackY, dH],
+    [dFrontY, dH],
+  ];
+  const dOuterCS = new CrossSection([drawerPts]);
+  const dOuterRaw = dOuterCS.extrude(innerW);
+  dOuterCS.delete();
+  const dOuter = dOuterRaw
+    .translate([0, 0, -innerW / 2])
+    .rotate([90, 0, 0])
+    .rotate([0, 0, 90]);
+  dOuterRaw.delete();
+
+  const dInnerPts: Vec2[] = [
+    [dFrontY + wall, wall + clr + wall],
+    [dBackY - cham - wall * 0.5, wall + clr + wall],
+    [dBackY - wall, wall + clr + wall + cham * 0.7],
+    [dBackY - wall, dH + 4],
+    [dFrontY + wall, dH + 4],
+  ];
+  const dInnerCS = new CrossSection([dInnerPts]);
+  const dInnerRaw = dInnerCS.extrude(innerW - 2 * wall);
+  dInnerCS.delete();
+  const dInner = dInnerRaw
+    .translate([0, 0, -(innerW - 2 * wall) / 2])
+    .rotate([90, 0, 0])
+    .rotate([0, 0, 90]);
+  dInnerRaw.delete();
+
+  let drawer = dOuter.subtract(dInner);
+  dOuter.delete();
+  dInner.delete();
+
+  // Przedni kołnierz / uchwyt boczny na pełną szerokość W (jak na zdjęciu)
+  const frontFlange = Manifold.cube([W, 6, dH - (wall + clr)], true).translate([
+    0,
+    dFrontY + 3,
+    wall + clr + (dH - (wall + clr)) / 2,
+  ]);
+  const frontFlangeCut = Manifold.cube([innerW - 2 * wall, 8, dH], true).translate([
+    0,
+    dFrontY + 3,
+    wall + clr + wall + dH / 2,
+  ]);
+  const flangeTrimmed = frontFlange.subtract(frontFlangeCut);
+  frontFlange.delete();
+  frontFlangeCut.delete();
+
+  // Dolny bolec obrotowy + górny bolec prowadzący po obu bokach
+  const pinLen = wall + clr + 0.4;
+  const pinL = Manifold.cylinder(pinLen, 2.2, 2.2, 18, true)
+    .rotate([0, 90, 0])
+    .translate([-innerW / 2 - pinLen / 2 + 0.2, pivotY, pivotZ]);
+  const pinR = Manifold.cylinder(pinLen, 2.2, 2.2, 18, true)
+    .rotate([0, 90, 0])
+    .translate([innerW / 2 + pinLen / 2 - 0.2, pivotY, pivotZ]);
+
+  const gY = pivotY + Math.cos(angle0) * rGuide;
+  const gZ = pivotZ + Math.sin(angle0) * rGuide;
+  const guideL = Manifold.cylinder(pinLen, 2.0, 2.0, 16, true)
+    .rotate([0, 90, 0])
+    .translate([-innerW / 2 - pinLen / 2 + 0.2, gY, gZ]);
+  const guideR = Manifold.cylinder(pinLen, 2.0, 2.0, 16, true)
+    .rotate([0, 90, 0])
+    .translate([innerW / 2 + pinLen / 2 - 0.2, gY, gZ]);
+
+  const drawerFull = Manifold.union([drawer, flangeTrimmed, pinL, pinR, guideL, guideR]);
+  drawer.delete();
+  flangeTrimmed.delete();
+  pinL.delete();
+  pinR.delete();
+  guideL.delete();
+  guideR.delete();
+  drawer = drawerFull;
+
+  if (viewMode === 'exploded') {
+    const tilted = drawer
+      .translate([0, -pivotY, -pivotZ])
+      .rotate([cfg.tiltAngleDeg, 0, 0])
+      .translate([0, pivotY, pivotZ]);
+    drawer.delete();
+    drawer = tilted;
+  } else if (viewMode === 'print') {
+    const hPlaced = housing.translate([-(W / 2 + 8), 0, 0]);
+    housing.delete();
+    housing = hPlaced;
+
+    const dPlaced = drawer.translate([W / 2 + 8, 0, -(wall + clr)]);
+    drawer.delete();
+    drawer = dPlaced;
+  }
+
+  return { primary: housing, secondary: drawer, lockPin: null };
+}
+
 /**
  * Buduje wybrany gotowy model z zakładki Skadis.
  */
@@ -390,6 +609,9 @@ export function buildSkadisReadyParts(
   viewMode: ViewMode
 ): SkadisReadyParts {
   const active = params.skadisReady?.activeModel ?? 'none';
+  if (active === 'tilt_drawer') {
+    return buildTiltDrawer(api, params, _dimensions, viewMode);
+  }
   if (active === 'pull_drawer') {
     return buildPullDrawer(api, params, _dimensions, viewMode);
   }
