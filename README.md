@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.81` (2026-12-13)
+- Dodano zapadkę blokującą (*lift-and-tilt*) w **Szufladce uchylnej SKÅDIS** (pionowa fasolka osi obrotu + zagłębienie na końcu łukowej prowadnicy), zapobiegającą samoczynnemu otwieraniu się szufladki.
+
 ### `v0.0.80` (2026-12-13)
 - Usunięto nakładanie się przednich skrzydełek **Szufladki uchylnej SKÅDIS** na boczne ścianki obudowy — skrzydełka mają teraz czysty, skośny styk z luzem.
 
 ### `v0.0.79` (2026-12-13)
 - Poprawiono spasowanie **Szufladki uchylnej SKÅDIS** pod górnym daszkiem (zlikwidowano zbędną szczelinę przy zachowaniu pełnego prześwitu otwierania).
-
-### `v0.0.78` (2026-12-13)
-- Naprawiono generowanie bocznych ścianek obudowy **Szufladki uchylnej SKÅDIS** (kolejność wierzchołków CCW) — teraz obie części (obudowa z łukową prowadnicą oraz szufladka z bolcami) są w pełni widoczne i pasują do siebie.
 
 ---
 

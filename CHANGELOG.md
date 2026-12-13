@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.81] - 2026-12-13
+### Dodano
+- Dodano mechanizm zapadki blokującej (*lift-and-tilt*) w **Szufladce uchylnej SKÅDIS** (`skadisReadyModelsBuilder.ts`):
+  - pionowo wydłużony otwór osi obrotu (fasolka `+3 mm`),
+  - zagłębienie blokujące na tylnym końcu łukowej prowadnicy, dzięki czemu szufladka po zamknięciu opada w zapadkę i nie otwiera się samoczynnie (do otwarcia wymaga lekkiego uniesienia).
+
 ## [0.0.80] - 2026-12-13
 ### Naprawiono
 - Usunięto nakładanie się przednich skrzydełek **Szufladki uchylnej SKÅDIS** na boczne ścianki obudowy (`skadisReadyModelsBuilder.ts`): skrzydełka są teraz docięte z luzem dokładnie wzdłuż skośnej krawędzi ścianek obudowy (zero kolizji).

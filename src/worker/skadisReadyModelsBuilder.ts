@@ -419,24 +419,45 @@ function buildTiltDrawer(
       .translate([xPos, 0, 0]);
     raw.delete();
 
-    // Dolny otwór osi obrotu
-    const pivotHole = Manifold.cylinder(wall + 2, 2.5, 2.5, 18, true)
+    // Dolny otwór osi obrotu jako pionowa fasolka (skok 3 mm w górę do uniesienia z zapadki)
+    const pivotLow = Manifold.cylinder(wall + 2, 2.5, 2.5, 18, true)
       .rotate([0, 90, 0])
       .translate([xPos, pivotY, pivotZ]);
+    const pivotHigh = Manifold.cylinder(wall + 2, 2.5, 2.5, 18, true)
+      .rotate([0, 90, 0])
+      .translate([xPos, pivotY, pivotZ + 3.0]);
+    const pivotHole = Manifold.hull([pivotLow, pivotHigh]);
+    pivotLow.delete();
+    pivotHigh.delete();
 
-    // Łukowe wycięcie-prowadnica
+    // Łukowe wycięcie-prowadnica podniesione o 2.4 mm + zapadka (zagłębienie w dół) na tylnym końcu
+    const liftZ = 2.4;
     const slotCaps: Manifold[] = [];
     const segs = 12;
     for (let i = 0; i <= segs; i++) {
       const a = angle0 + (i / segs) * maxTiltRad;
       const sy = pivotY + Math.cos(a) * rGuide;
-      const sz = pivotZ + Math.sin(a) * rGuide;
+      const sz = pivotZ + liftZ + Math.sin(a) * rGuide;
       slotCaps.push(
         Manifold.cylinder(wall + 2, 2.4, 2.4, 14, true)
           .rotate([0, 90, 0])
           .translate([xPos, sy, sz])
       );
     }
+    // Kieszonka zapadki na końcu zamkniętym (bolec opada w dół i blokuje samoczynne otwarcie)
+    const lockY = pivotY + Math.cos(angle0) * rGuide;
+    const lockZ = pivotZ + Math.sin(angle0) * rGuide;
+    const lockPocketBot = Manifold.cylinder(wall + 2, 2.4, 2.4, 14, true)
+      .rotate([0, 90, 0])
+      .translate([xPos, lockY, lockZ]);
+    const lockPocketTop = Manifold.cylinder(wall + 2, 2.4, 2.4, 14, true)
+      .rotate([0, 90, 0])
+      .translate([xPos, lockY, lockZ + liftZ]);
+    const lockPocket = Manifold.hull([lockPocketBot, lockPocketTop]);
+    lockPocketBot.delete();
+    lockPocketTop.delete();
+    slotCaps.push(lockPocket);
+
     const arcSlot = Manifold.union(slotCaps);
     for (const s of slotCaps) s.delete();
 
@@ -598,10 +619,11 @@ function buildTiltDrawer(
   drawer = drawerFull;
 
   if (viewMode === 'exploded') {
+    // W pozycji otwartej szufladka najpierw lekko unosi się z zapadki (+2.4 mm), a potem uchyla do przodu
     const tilted = drawer
       .translate([0, -pivotY, -pivotZ])
       .rotate([cfg.tiltAngleDeg, 0, 0])
-      .translate([0, pivotY, pivotZ]);
+      .translate([0, pivotY, pivotZ + 2.4]);
     drawer.delete();
     drawer = tilted;
   } else if (viewMode === 'print') {
