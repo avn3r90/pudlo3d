@@ -16,7 +16,7 @@ export interface SkadisTiltDrawerParts {
 export function buildSkadisTiltDrawerParts(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions,
+  _dimensions: ComputedDimensions,
   viewMode: ViewMode
 ): SkadisTiltDrawerParts {
   const cfg = params.skadisTiltDrawer;
@@ -154,11 +154,8 @@ export function buildSkadisTiltDrawerParts(
   let lockPin: Manifold | null = cfg.includeLockPin ? buildSkadisLockPin(api, params) : null;
 
   // === 4. POZYCJONOWANIE WG TRYBU WIDOKU ===
-  // Ustaw obok pudełka po prawej stronie stołu, aby nie kolidowało z głównym modelem
-  const baseOffsetX =
-    viewMode === 'print'
-      ? dimensions.outerWidth / 2 + W + 24
-      : dimensions.outerWidth / 2 + W / 2 + 20;
+  // Wycentrowane na środku stołu (domyślna bryła jest wtedy ukryta)
+  const baseOffsetX = 0;
 
   if (viewMode === 'assembled') {
     const shiftY = pivotY - localPivotY;

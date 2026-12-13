@@ -257,6 +257,38 @@ function buildGeometry(
     colors,
   } = params;
 
+  const hasSkadisReadyModel =
+    Boolean(params.skadisTiltDrawer?.enabled) ||
+    Boolean(params.skadisReady && params.skadisReady.activeModel !== 'none');
+
+  if (hasSkadisReadyModel) {
+    const parts: MeshPartData[] = [];
+    let totalVolumeMm3 = 0;
+    const pushSkadisPart = (name: string, color: string, m: Manifold | null) => {
+      if (!m) return;
+      if (m.isEmpty() || m.volume() < 0.001) {
+        m.delete();
+        return;
+      }
+      const data = extractMeshBuffers(m);
+      m.delete();
+      totalVolumeMm3 += data.volumeMm3;
+      parts.push({ name, color, ...data });
+    };
+
+    const tiltDrawerParts = buildSkadisTiltDrawerParts(api, params, dimensions, viewMode);
+    pushSkadisPart('Obudowa Skadis (Tilt)', colors.body, tiltDrawerParts.housing);
+    pushSkadisPart('Szufladka uchylna Skadis', colors.lid, tiltDrawerParts.drawer);
+    pushSkadisPart('Klin blokujący Skadis', colors.dividers, tiltDrawerParts.lockPin);
+
+    const readySkadis = buildSkadisReadyParts(api, params, dimensions, viewMode);
+    pushSkadisPart('Skadis gotowiec (korpus)', colors.body, readySkadis.primary);
+    pushSkadisPart('Skadis gotowiec (szufladka)', colors.lid, readySkadis.secondary);
+    pushSkadisPart('Klin blokujący Skadis', colors.dividers, readySkadis.lockPin);
+
+    return { parts, totalVolumeMm3 };
+  }
+
   const useGridfinity =
     params.gridfinityEnabled && shape === 'rect' && !params.split5Parts;
   const effectiveRadius = params.split5Parts
@@ -1945,16 +1977,6 @@ function buildGeometry(
   const clipParts = buildCornerClipParts(api, params, dimensions, viewMode);
   pushPart('Łącznik 4 rogów', colors.dividers, clipParts.clip4);
   pushPart('Łącznik 2 ścianek', colors.dividers, clipParts.clip2);
-
-  const tiltDrawerParts = buildSkadisTiltDrawerParts(api, params, dimensions, viewMode);
-  pushPart('Obudowa Skadis (Tilt)', colors.body, tiltDrawerParts.housing);
-  pushPart('Szufladka uchylna Skadis', colors.lid, tiltDrawerParts.drawer);
-  pushPart('Klin blokujący Skadis', colors.dividers, tiltDrawerParts.lockPin);
-
-  const readySkadis = buildSkadisReadyParts(api, params, dimensions, viewMode);
-  pushPart('Skadis gotowiec (korpus)', colors.body, readySkadis.primary);
-  pushPart('Skadis gotowiec (szufladka)', colors.lid, readySkadis.secondary);
-  pushPart('Klin blokujący Skadis', colors.dividers, readySkadis.lockPin);
 
   return { parts, totalVolumeMm3 };
 }

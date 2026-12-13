@@ -66,7 +66,7 @@ function roundedRectCrossSection(
 function buildPullDrawer(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions,
+  _dimensions: ComputedDimensions,
   viewMode: ViewMode
 ): SkadisReadyParts {
   const { Manifold } = api;
@@ -118,10 +118,7 @@ function buildPullDrawer(
 
   let lockPin: Manifold | null = cfg.includeLockPin ? buildSkadisLockPin(api, params) : null;
 
-  const baseOffsetX =
-    viewMode === 'print'
-      ? dimensions.outerWidth / 2 + W + 24
-      : dimensions.outerWidth / 2 + W / 2 + 20;
+  const baseOffsetX = 0;
 
   if (viewMode === 'assembled') {
     const hPlaced = housing.translate([baseOffsetX, 0, 0]);
@@ -173,7 +170,7 @@ function buildPullDrawer(
 function buildModularBin(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions
+  _dimensions: ComputedDimensions
 ): SkadisReadyParts {
   const { Manifold, CrossSection } = api;
   const cfg = params.skadisReady!.modularBin;
@@ -231,7 +228,7 @@ function buildModularBin(
 
   bin = attachBackSkadisHooks(api, bin, params, W, D / 2, H - 10);
 
-  const offsetX = dimensions.outerWidth / 2 + W / 2 + 20;
+  const offsetX = 0;
   const placed = bin.translate([offsetX, 0, 0]);
   bin.delete();
 
@@ -241,7 +238,7 @@ function buildModularBin(
 function buildCompactBox(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions
+  _dimensions: ComputedDimensions
 ): SkadisReadyParts {
   const { Manifold } = api;
   const cfg = params.skadisReady!.compactBox;
@@ -279,7 +276,7 @@ function buildCompactBox(
 
   box = attachBackSkadisHooks(api, box, params, W, D / 2, H - 10);
 
-  const offsetX = dimensions.outerWidth / 2 + W / 2 + 20;
+  const offsetX = 0;
   const placed = box.translate([offsetX, 0, 0]);
   box.delete();
 
@@ -289,7 +286,7 @@ function buildCompactBox(
 function buildSinglebox(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions,
+  _dimensions: ComputedDimensions,
   viewMode: ViewMode
 ): SkadisReadyParts {
   const { Manifold } = api;
@@ -331,10 +328,7 @@ function buildSinglebox(
   lidOuter.delete();
   lidInner.delete();
 
-  const baseOffsetX =
-    viewMode === 'print'
-      ? dimensions.outerWidth / 2 + W + 24
-      : dimensions.outerWidth / 2 + W / 2 + 20;
+  const baseOffsetX = 0;
 
   if (viewMode === 'assembled') {
     const b = bottomBox.translate([baseOffsetX, 0, 0]);
@@ -360,7 +354,7 @@ function buildSinglebox(
 function buildMiniDrawer(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions,
+  _dimensions: ComputedDimensions,
   viewMode: ViewMode
 ): SkadisReadyParts {
   const { Manifold } = api;
@@ -416,10 +410,7 @@ function buildMiniDrawer(
   pullTab.delete();
   drawer = drawerWithTab;
 
-  const baseOffsetX =
-    viewMode === 'print'
-      ? dimensions.outerWidth / 2 + W + 24
-      : dimensions.outerWidth / 2 + W / 2 + 20;
+  const baseOffsetX = 0;
 
   if (viewMode === 'assembled') {
     const h = housing.translate([baseOffsetX, 0, 0]);
@@ -445,7 +436,7 @@ function buildMiniDrawer(
 function buildFlatPackBox(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions,
+  _dimensions: ComputedDimensions,
   viewMode: ViewMode
 ): SkadisReadyParts {
   const { Manifold } = api;
@@ -461,7 +452,7 @@ function buildFlatPackBox(
   const H = Math.max(35, cfg.height);
   const t = Math.max(1.8, Math.min(4.0, cfg.wallThickness));
 
-  const offsetX = dimensions.outerWidth / 2 + W / 2 + 20;
+  const offsetX = 0;
 
   if (viewMode === 'print') {
     // Rozłożone płaskie ścianki na stole (druk bez podpór)
@@ -517,7 +508,7 @@ function buildFlatPackBox(
 function buildPhoneHolder(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions
+  _dimensions: ComputedDimensions
 ): SkadisReadyParts {
   const { Manifold } = api;
   const cfg = params.skadisReady?.phoneHolder ?? {
@@ -559,7 +550,7 @@ function buildPhoneHolder(
 
   holder = attachBackSkadisHooks(api, holder, params, W, D / 2, H - 12);
 
-  const offsetX = dimensions.outerWidth / 2 + W / 2 + 20;
+  const offsetX = 0;
   const placed = holder.translate([offsetX, 0, 0]);
   holder.delete();
   return { primary: placed, secondary: null, lockPin: null };
@@ -571,30 +562,30 @@ function buildPhoneHolder(
 export function buildSkadisReadyParts(
   api: ManifoldToplevel,
   params: BoxParams,
-  dimensions: ComputedDimensions,
+  _dimensions: ComputedDimensions,
   viewMode: ViewMode
 ): SkadisReadyParts {
   const active = params.skadisReady?.activeModel ?? 'none';
   if (active === 'pull_drawer') {
-    return buildPullDrawer(api, params, dimensions, viewMode);
+    return buildPullDrawer(api, params, _dimensions, viewMode);
   }
   if (active === 'modular_bin') {
-    return buildModularBin(api, params, dimensions);
+    return buildModularBin(api, params, _dimensions);
   }
   if (active === 'compact_box') {
-    return buildCompactBox(api, params, dimensions);
+    return buildCompactBox(api, params, _dimensions);
   }
   if (active === 'singlebox') {
-    return buildSinglebox(api, params, dimensions, viewMode);
+    return buildSinglebox(api, params, _dimensions, viewMode);
   }
   if (active === 'mini_drawer') {
-    return buildMiniDrawer(api, params, dimensions, viewMode);
+    return buildMiniDrawer(api, params, _dimensions, viewMode);
   }
   if (active === 'flat_pack') {
-    return buildFlatPackBox(api, params, dimensions, viewMode);
+    return buildFlatPackBox(api, params, _dimensions, viewMode);
   }
   if (active === 'phone_holder') {
-    return buildPhoneHolder(api, params, dimensions);
+    return buildPhoneHolder(api, params, _dimensions);
   }
   return { primary: null, secondary: null, lockPin: null };
 }

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.66] - 2026-12-13
+### Naprawiono
+- Po wybraniu dowolnego gotowego modelu z zakładki **Skadis** (`cad.worker.ts`) domyślna bryła pudełka znika ze stołu roboczego, a wybrany model SKÅDIS (razem z obudową, szufladką i klinem blokującym) jest wyśrodkowany na środku stołu.
+
 ## [0.0.65] - 2026-12-13
 ### Dodano
 - Uzupełniono zakładkę **Skadis** (`SkadisPresetsSection.tsx`, `skadisReadyModelsBuilder.ts`) o ostatnie 4 parametryczne gotowce:
