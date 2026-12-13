@@ -192,7 +192,6 @@ function buildModularBin(
   const W = Math.max(40, Math.round(cfg.width / 20) * 20);
   const D = Math.max(24, cfg.depth);
   const H = Math.max(30, cfg.height);
-  const frontH = Math.max(15, Math.min(H - 6, cfg.frontHeight));
   const wall = Math.max(1.4, Math.min(3.5, cfg.wallThickness));
 
   const outer = Manifold.cube([W, D, H], true).translate([0, 0, H / 2]);
@@ -201,24 +200,13 @@ function buildModularBin(
     0,
     wall + (H - wall + 2) / 2,
   ]);
-  // Obniżenie frontu z łagodnym skosem na bokach (druk bez podpór)
-  const frontCutH = H - frontH + 2;
-  const frontCut = Manifold.cube([W - 2 * wall, wall + 4, frontCutH], true).translate([
-    0,
-    -D / 2 + wall / 2,
-    frontH + frontCutH / 2 - 1,
-  ]);
-
-  const cuts = Manifold.union([inner, frontCut]);
-  inner.delete();
-  frontCut.delete();
-  let bin = outer.subtract(cuts);
+  let bin = outer.subtract(inner);
   outer.delete();
-  cuts.delete();
+  inner.delete();
 
   // Opcjonalne boczne zamki (jaskółczy ogon: wypustka po +X, gniazdo po -X)
   if (cfg.interlockSides) {
-    const keyH = Math.min(frontH - 6, 22);
+    const keyH = Math.min(H - 8, 26);
     const makeKey = (tol: number) => {
       const pts: Vec2[] = [
         [0, -(1.8 + tol)],

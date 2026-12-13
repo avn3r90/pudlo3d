@@ -52,7 +52,7 @@ const DEFAULT_READY = {
     height: 50,
     cornerRadius: 8,
     wallThickness: 2.2,
-    frontScoop: true,
+    frontScoop: false,
   },
   miniDrawer: {
     width: 39,
@@ -341,20 +341,12 @@ export function SkadisPresetsSection({
             onChange={(depth) => updateModular({ depth })}
           />
           <NumberSlider
-            label="Wysokość tylnej ścianki"
+            label="Wysokość"
             value={ready.modularBin.height}
             min={30}
             max={120}
             step={1}
             onChange={(height) => updateModular({ height })}
-          />
-          <NumberSlider
-            label="Wysokość obniżonego frontu"
-            value={ready.modularBin.frontHeight}
-            min={15}
-            max={Math.max(15, ready.modularBin.height - 6)}
-            step={1}
-            onChange={(frontHeight) => updateModular({ frontHeight })}
           />
           {!simpleMode && (
             <NumberSlider

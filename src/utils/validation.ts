@@ -209,7 +209,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
       height: 50,
       cornerRadius: 8,
       wallThickness: 2.2,
-      frontScoop: true,
+      frontScoop: false,
     },
     miniDrawer: {
       width: 39,

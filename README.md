@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.75` (2026-12-13)
+- Wyrównano przednią ściankę do pozostałych w **Pojemniku modułowym** oraz ustawiono równą ściankę jako domyślną w **Pojemniku kompaktowym**.
+
 ### `v0.0.74` (2026-12-13)
 - Dodano nową konstrukcję **Szufladki uchylnej SKÅDIS** (otwarte boki z łukową prowadnicą i dolnym zawiasem tylnym, skos 45° z tyłu szufladki, przedni kołnierz, pełne otwarcie po kliknięciu).
 
 ### `v0.0.73` (2026-12-13)
 - Uproszczono zakładkę **Skadis — gotowce** do 4 sprawdzonych modeli (**Szufladka wysuwana**, **Pojemnik modułowy**, **Pojemnik kompaktowy**, **Mini-szufladka 40 mm**) — usunięto szufladkę uchylną, pudełko z klapką i składane na płasko.
-
-### `v0.0.72` (2026-12-13)
-- Dodano boczne **wycięcia-prowadnice łukowe** w obudowie **Szufladki uchylnej SKÅDIS** oraz dopasowane wypustki prowadzące na bokach szufladki i przedni uchwyt.
 
 ---
 
