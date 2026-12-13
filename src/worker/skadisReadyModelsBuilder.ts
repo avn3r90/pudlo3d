@@ -484,7 +484,7 @@ function buildTiltDrawer(
   // === 2. SZUFLADKA (OTWARTA GÓRA, SKOS 45° Z TYŁU, PRZEDNIE SKRZYDEŁKA, 2 BOLCE NA BOK) ===
   const innerW = W - 2 * wall - 2 * clr;
   const dD = D - 6;
-  const dH = H - wall - clr - 4;
+  const dH = H - wall - clr - 0.5;
   const dFrontY = frontY + 2;
   const dBackY = dFrontY + dD;
 

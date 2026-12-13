@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.79] - 2026-12-13
+### Poprawiono
+- Zacieśniono górne spasowanie **Szufladki uchylnej SKÅDIS** (`skadisReadyModelsBuilder.ts`): zmniejszono luz pod daszkiem z `4 mm + luz` do `0,5 mm + luz`, zachowując pełny prześwit przy uchylaniu do przodu.
+
 ## [0.0.78] - 2026-12-13
 ### Naprawiono
 - Naprawiono kolejność wierzchołków (CCW) w `buildSideWall` dla **Szufladki uchylnej SKÅDIS** (`skadisReadyModelsBuilder.ts`), dzięki czemu obie boczne ścianki obudowy z otworem osi obrotu i łukową prowadnicą generują się prawidłowo obok szufladki.

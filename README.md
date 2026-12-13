@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.79` (2026-12-13)
+- Poprawiono spasowanie **Szufladki uchylnej SKÅDIS** pod górnym daszkiem (zlikwidowano zbędną szczelinę przy zachowaniu pełnego prześwitu otwierania).
+
 ### `v0.0.78` (2026-12-13)
 - Naprawiono generowanie bocznych ścianek obudowy **Szufladki uchylnej SKÅDIS** (kolejność wierzchołków CCW) — teraz obie części (obudowa z łukową prowadnicą oraz szufladka z bolcami) są w pełni widoczne i pasują do siebie.
 
 ### `v0.0.77` (2026-12-13)
 - Wdrożono **Szufladkę uchylną SKÅDIS** według dokładnej mechaniki z filmu: górny daszek, dolny tylny zawias, łukowa prowadnica, przednie skrzydełka oraz automatyczne odwrócenie obudowy daszkiem do stołu w trybie `Do druku` (bez podpór).
-
-### `v0.0.76` (2026-12-13)
-- Usunięto **Szufladkę uchylną** z zakładki **Skadis — gotowce**, pozostawiając 4 sprawdzone modele (**Szufladka wysuwana**, **Pojemnik modułowy**, **Pojemnik kompaktowy**, **Mini-szufladka 40 mm**).
 
 ---
 
