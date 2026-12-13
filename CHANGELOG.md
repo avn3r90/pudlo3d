@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.72] - 2026-12-13
+### Dodano
+- W **Szufladce uchylnej SKÅDIS** (`skadisTiltDrawerBuilder.ts`) dodano po obu bokach obudowy **łukowe wycięcie-prowadnicę**, a na bokach szufladki dopasowane **wypustki prowadzące** oraz przednią listewkę uchwytową — dokładnie jak w oryginalnym projekcie *Tilt Drawer* (prowadzenie i ogranicznik wychyłu w jednym).
+
 ## [0.0.71] - 2026-12-13
 ### Naprawiono
 - Szeroko otwarto górę **Szufladki uchylnej SKÅDIS** (`skadisTiltDrawerBuilder.ts`): łuk tylny kończy się teraz na `+45°`, dzięki czemu cała góra szufladki jest w pełni otwarta po wychyleniu (zamiast wąskiej szczeliny).

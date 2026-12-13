@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.72` (2026-12-13)
+- Dodano boczne **wycięcia-prowadnice łukowe** w obudowie **Szufladki uchylnej SKÅDIS** oraz dopasowane wypustki prowadzące na bokach szufladki i przedni uchwyt.
+
 ### `v0.0.71` (2026-12-13)
 - Szeroko otwarto górny wlot **Szufladki uchylnej SKÅDIS** i usunięto pomarańczowy element zza modelu.
 
 ### `v0.0.70` (2026-12-13)
 - Poprawiono geometrię **Szufladki uchylnej SKÅDIS**: bezkolizyjny profil łukowy wokół osi zawiasu oraz usunięcie progu na przedniej krawędzi daszka — szufladka otwiera się płynnie bez zahaczania i przebijania pleców.
-
-### `v0.0.69` (2026-12-13)
-- W zakładce **Skadis** dodano automatyczne dokładanie haczyków w poziomie i kolejnych rzędów w pionie przy powiększaniu wymiarów modelu oraz interaktywny podgląd plecków 2D z możliwością klikalnego usuwania wybranych haczyków.
 
 ---
 
