@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.67] - 2026-12-13
+### Poprawiono
+- Odtworzono wierną geometrię **Szufladki uchylnej SKÅDIS (`Tilt Drawer V2`)** w `skadisTiltDrawerBuilder.ts`: otwarta rama z górnym daszkiem i bocznymi gniazdami obrotowymi, szufladka ze ściętym tyłem (nic nie przebija przez plecy obudowy) oraz szeroka listwa blokująca z dwoma kołkami (`V2 fixing part`).
+- Dodano otwieranie/uchylanie szufladki SKÅDIS po kliknięciu bezpośrednio na szufladkę w podglądzie 3D (`Viewport3D.tsx`), analogicznie do kliknięcia na pokrywkę.
+
 ## [0.0.66] - 2026-12-13
 ### Naprawiono
 - Po wybraniu dowolnego gotowego modelu z zakładki **Skadis** (`cad.worker.ts`) domyślna bryła pudełka znika ze stołu roboczego, a wybrany model SKÅDIS (razem z obudową, szufladką i klinem blokującym) jest wyśrodkowany na środku stołu.

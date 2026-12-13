@@ -779,7 +779,12 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       return;
     }
 
-    if (hasLid && !moveMode && partName === 'Pokrywka') {
+    if (
+      !moveMode &&
+      ((hasLid && partName === 'Pokrywka') ||
+        partName === 'Szufladka uchylna Skadis' ||
+        partName === 'Skadis gotowiec (szufladka)')
+    ) {
       onViewModeChange(viewMode === 'assembled' ? 'exploded' : 'assembled');
     }
   };
