@@ -13,7 +13,6 @@ interface SkadisPresetsSectionProps {
 
 type ReadyModelId =
   | 'none'
-  | 'tilt_drawer'
   | 'pull_drawer'
   | 'modular_bin'
   | 'compact_box'
@@ -22,14 +21,6 @@ type ReadyModelId =
 const DEFAULT_READY = {
   activeModel: 'none' as ReadyModelId,
   disabledHooks: [] as string[],
-  tiltDrawer: {
-    width: 104.6,
-    depth: 55,
-    height: 86,
-    wallThickness: 2.2,
-    clearance: 0.4,
-    tiltAngleDeg: 36,
-  },
   pullDrawer: {
     width: 85,
     depth: 58,
@@ -65,7 +56,6 @@ const DEFAULT_READY = {
 
 const READY_ITEMS: Array<{ id: ReadyModelId; label: string }> = [
   { id: 'none', label: 'Brak' },
-  { id: 'tilt_drawer', label: 'Szufladka uchylna' },
   { id: 'pull_drawer', label: 'Szufladka wysuwana' },
   { id: 'modular_bin', label: 'Pojemnik modułowy' },
   { id: 'compact_box', label: 'Pojemnik kompaktowy' },
@@ -151,18 +141,6 @@ export function SkadisPresetsSection({
     });
   };
 
-  const tiltCfg = ready.tiltDrawer ?? DEFAULT_READY.tiltDrawer;
-  const updateTilt = (patch: Partial<typeof DEFAULT_READY.tiltDrawer>) => {
-    onChange({
-      ...params,
-      skadisReady: {
-        ...ready,
-        activeModel: 'tilt_drawer',
-        tiltDrawer: { ...tiltCfg, ...patch },
-      },
-    });
-  };
-
   const miniDrawerCfg = ready.miniDrawer ?? DEFAULT_READY.miniDrawer;
   const updateMiniDrawer = (patch: Partial<typeof DEFAULT_READY.miniDrawer>) => {
     onChange({
@@ -207,64 +185,6 @@ export function SkadisPresetsSection({
           Wybierz jeden z gotowych modeli powyżej, aby wygenerować go na stole
           z pełną parametryzacją wymiarów.
         </p>
-      )}
-
-      {activeModel === 'tilt_drawer' && (
-        <div className="sub-group">
-          <NumberSlider
-            label="Szerokość"
-            value={tiltCfg.width}
-            min={50}
-            max={240}
-            step={0.2}
-            onChange={(width) => updateTilt({ width })}
-          />
-          <NumberSlider
-            label="Głębokość"
-            value={tiltCfg.depth}
-            min={38}
-            max={120}
-            step={1}
-            onChange={(depth) => updateTilt({ depth })}
-          />
-          <NumberSlider
-            label="Wysokość"
-            value={tiltCfg.height}
-            min={50}
-            max={160}
-            step={1}
-            onChange={(height) => updateTilt({ height })}
-          />
-          {!simpleMode && (
-            <>
-              <NumberSlider
-                label="Grubość ścianek"
-                value={tiltCfg.wallThickness}
-                min={1.6}
-                max={4.0}
-                step={0.2}
-                onChange={(wallThickness) => updateTilt({ wallThickness })}
-              />
-              <NumberSlider
-                label="Luz pasowania"
-                value={tiltCfg.clearance}
-                min={0.2}
-                max={1.0}
-                step={0.05}
-                onChange={(clearance) => updateTilt({ clearance })}
-              />
-              <NumberSlider
-                label="Kąt uchylenia (podgląd Rozłożone)"
-                value={tiltCfg.tiltAngleDeg}
-                min={15}
-                max={42}
-                step={1}
-                unit="°"
-                onChange={(tiltAngleDeg) => updateTilt({ tiltAngleDeg })}
-              />
-            </>
-          )}
-        </div>
       )}
 
       {activeModel === 'pull_drawer' && (
@@ -470,14 +390,6 @@ export function SkadisPresetsSection({
       {activeModel !== 'none' && (() => {
         const backDims = (() => {
           switch (activeModel) {
-            case 'tilt_drawer':
-              return {
-                w: tiltCfg.width,
-                h: tiltCfg.height,
-                wall: tiltCfg.wallThickness,
-                bottom: tiltCfg.wallThickness,
-                r: 0,
-              };
             case 'pull_drawer':
               return {
                 w: ready.pullDrawer.width,

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.76] - 2026-12-13
+### Usunięto
+- Usunięto **Szufladkę uchylną** z zakładki **Skadis — gotowce**, pozostawiając 4 sprawdzone modele: **Szufladka wysuwana**, **Pojemnik modułowy**, **Pojemnik kompaktowy** oraz **Mini-szufladka 40 mm**.
+
 ## [0.0.75] - 2026-12-13
 ### Poprawiono
 - Wyrównano przednią ściankę do pozostałych ścianek w **Pojemniku modułowym** (usunięto obniżenie frontu) oraz ustawiono równą przednią ściankę jako domyślną w **Pojemniku kompaktowym** (`frontScoop: false`).

@@ -251,20 +251,11 @@ export interface BoxParams {
   skadisReady?: {
     activeModel:
       | 'none'
-      | 'tilt_drawer'
       | 'pull_drawer'
       | 'modular_bin'
       | 'compact_box'
       | 'mini_drawer';
     disabledHooks?: string[];
-    tiltDrawer?: {
-      width: number;
-      depth: number;
-      height: number;
-      wallThickness: number;
-      clearance: number;
-      tiltAngleDeg: number;
-    };
     pullDrawer: {
       width: number;
       depth: number;
