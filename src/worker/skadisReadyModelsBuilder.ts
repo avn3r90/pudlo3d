@@ -526,20 +526,49 @@ function buildTiltDrawer(
   dOuter.delete();
   dInner.delete();
 
-  // Przednie boczne skrzydełka na szerokość W (jak w skadis.mp4)
-  const frontFlange = Manifold.cube([W, 6, dH - botZ], true).translate([
+  // Przednie boczne skrzydełka na szerokość W — docięte z luzem wzdłuż skośnej krawędzi ścianek obudowy (zero nakładania!)
+  const flangeDepth = Math.max(8, backY - 22 - dFrontY - clr);
+  const frontFlange = Manifold.cube([W, flangeDepth, dH - botZ], true).translate([
     0,
-    dFrontY + 3,
+    dFrontY + flangeDepth / 2,
     botZ + (dH - botZ) / 2,
   ]);
-  const frontFlangeCut = Manifold.cube([innerW - 2 * wall, 8, dH + 2], true).translate([
+  const frontFlangeCut = Manifold.cube([innerW - 2 * wall, flangeDepth + 2, dH + 2], true).translate([
     0,
-    dFrontY + 3,
+    dFrontY + flangeDepth / 2,
     botZ + wall + (dH + 2) / 2,
   ]);
-  const flangeTrimmed = frontFlange.subtract(frontFlangeCut);
-  frontFlange.delete();
+  // Wytnij kształt bocznej ścianki obudowy (+ luz) ze skrzydełek, żeby nigdy nie nachodziły na niebieskie ścianki
+  const wallEnvPts: Vec2[] = [
+    [backY + 1, -1],
+    [backY + 1, H + 1],
+    [frontY - 1, H + 1],
+    [frontY - 1, H * 0.56 - clr - 0.5],
+    [backY - 22 - clr - 0.8, -1],
+  ];
+  const wallEnvCS = new CrossSection([wallEnvPts]);
+  const wallEnvRaw = wallEnvCS.extrude(W + 2);
+  wallEnvCS.delete();
+  const wallEnvFull = wallEnvRaw
+    .translate([0, 0, -(W + 2) / 2])
+    .rotate([90, 0, 0])
+    .rotate([0, 0, 90]);
+  wallEnvRaw.delete();
+  const wallEnvCenterKeep = Manifold.cube([innerW, D + 4, H + 4], true).translate([
+    0,
+    0,
+    H / 2,
+  ]);
+  const sideOnlyEnv = wallEnvFull.subtract(wallEnvCenterKeep);
+  wallEnvFull.delete();
+  wallEnvCenterKeep.delete();
+
+  const flangeCuts = Manifold.union([frontFlangeCut, sideOnlyEnv]);
   frontFlangeCut.delete();
+  sideOnlyEnv.delete();
+  const flangeTrimmed = frontFlange.subtract(flangeCuts);
+  frontFlange.delete();
+  flangeCuts.delete();
 
   // Dolny bolec osi obrotu + górny bolec prowadzący w łuku
   const pinLen = wall + clr + 0.4;
