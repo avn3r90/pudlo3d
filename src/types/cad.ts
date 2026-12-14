@@ -255,7 +255,8 @@ export interface BoxParams {
       | 'pull_drawer'
       | 'modular_bin'
       | 'compact_box'
-      | 'mini_drawer';
+      | 'mini_drawer'
+      | 'storage_tower';
     disabledHooks?: string[];
     tiltDrawer?: {
       width: number;
@@ -296,6 +297,17 @@ export interface BoxParams {
       height: number;
       wallThickness: number;
       clearance: number;
+    };
+    storageTower?: {
+      side: 'left' | 'right';
+      levels: number;
+      width: number;
+      depth: number;
+      levelHeight: number;
+      wallThickness: number;
+      clearance: number;
+      includeDivider: boolean;
+      includeLabel: boolean;
     };
   };
 }

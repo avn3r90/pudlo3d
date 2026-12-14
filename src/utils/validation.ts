@@ -219,6 +219,17 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
       wallThickness: 1.8,
       clearance: 0.3,
     },
+    storageTower: {
+      side: 'left',
+      levels: 2,
+      width: 58,
+      depth: 92,
+      levelHeight: 24,
+      wallThickness: 2.0,
+      clearance: 0.3,
+      includeDivider: true,
+      includeLabel: true,
+    },
   },
 };
 

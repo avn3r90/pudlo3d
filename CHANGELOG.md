@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.86] - 2026-12-14
+### Dodano
+- Dodano nowy parametryczny gotowiec w zakładce **Skadis**: **Wieża obrotowa (Storage Tower)** (`skadisTowerBuilder.ts`, na podstawie `Skadis_Modular_Storage_Organizer___Storage_Box.zip`):
+  - wybór strony otwierania (**Lewo / Prawo**), liczby pięter (`1–4`), wymiarów, luzu na osi obrotu (`Pivot`), przegródki wewnętrznej oraz plakietki na froncie,
+  - wachlarzowe rozkładanie pojemników wokół pionowej osi `Pivot` w widoku `Rozłożone` (oraz po kliknięciu na szufladkę), rozkład części na płasko w `Do druku` i dynamiczna siatka haczyków SKÅDIS.
+
 ## [0.0.85] - 2026-12-13
 ### Naprawiono
 - Naprawiono kolejność wierzchołków (CCW) w `buildSkadisAntiLiftPin` (`skadisBuilder.ts`), przez którą `Manifold.union` w `buildTiltDrawer` zwracało pustą obudowę po włączeniu blokady przed uniesieniem.

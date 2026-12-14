@@ -2,6 +2,7 @@ import type { CrossSection, Manifold, ManifoldToplevel, Vec2 } from 'manifold-3d
 import type { BoxParams, ComputedDimensions, ViewMode } from '../types/cad';
 import { buildSingleHookLShape, buildSkadisAntiLiftPin, buildSkadisLockPin } from './skadisBuilder';
 import { computeSkadisBackGrid } from '../utils/skadisLayout';
+import { buildSkadisTowerParts } from './skadisTowerBuilder';
 
 export interface SkadisReadyParts {
   primary: Manifold | null;
@@ -697,6 +698,10 @@ export function buildSkadisReadyParts(
   }
   if (active === 'mini_drawer') {
     return buildMiniDrawer(api, params, _dimensions, viewMode);
+  }
+  if (active === 'storage_tower') {
+    const res = buildSkadisTowerParts(api, params, _dimensions, viewMode);
+    return { primary: res.tower, secondary: res.boxes, lockPin: res.pivot };
   }
   return { primary: null, secondary: null, lockPin: null };
 }

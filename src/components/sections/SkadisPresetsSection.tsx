@@ -17,7 +17,8 @@ type ReadyModelId =
   | 'pull_drawer'
   | 'modular_bin'
   | 'compact_box'
-  | 'mini_drawer';
+  | 'mini_drawer'
+  | 'storage_tower';
 
 const DEFAULT_READY = {
   activeModel: 'none' as ReadyModelId,
@@ -62,6 +63,17 @@ const DEFAULT_READY = {
     wallThickness: 1.8,
     clearance: 0.3,
   },
+  storageTower: {
+    side: 'left' as 'left' | 'right',
+    levels: 2,
+    width: 58,
+    depth: 92,
+    levelHeight: 24,
+    wallThickness: 2.0,
+    clearance: 0.3,
+    includeDivider: true,
+    includeLabel: true,
+  },
 };
 
 const READY_ITEMS: Array<{ id: ReadyModelId; label: string }> = [
@@ -71,6 +83,7 @@ const READY_ITEMS: Array<{ id: ReadyModelId; label: string }> = [
   { id: 'modular_bin', label: 'Pojemnik modułowy' },
   { id: 'compact_box', label: 'Pojemnik kompaktowy' },
   { id: 'mini_drawer', label: 'Mini-szufladka 40 mm' },
+  { id: 'storage_tower', label: 'Wieża obrotowa' },
 ];
 
 export function SkadisPresetsSection({
@@ -172,6 +185,18 @@ export function SkadisPresetsSection({
         ...ready,
         activeModel: 'mini_drawer',
         miniDrawer: { ...miniDrawerCfg, ...patch },
+      },
+    });
+  };
+
+  const towerCfg = ready.storageTower ?? DEFAULT_READY.storageTower;
+  const updateTower = (patch: Partial<typeof DEFAULT_READY.storageTower>) => {
+    onChange({
+      ...params,
+      skadisReady: {
+        ...ready,
+        activeModel: 'storage_tower',
+        storageTower: { ...towerCfg, ...patch },
       },
     });
   };
@@ -473,6 +498,93 @@ export function SkadisPresetsSection({
         </div>
       )}
 
+      {activeModel === 'storage_tower' && (
+        <div className="sub-group">
+          <div className="sub-group">
+            <span className="field-label">Strona otwierania</span>
+            <div className="segmented-2">
+              <button
+                type="button"
+                className={towerCfg.side === 'left' ? 'active' : ''}
+                onClick={() => updateTower({ side: 'left' })}
+              >
+                Lewo
+              </button>
+              <button
+                type="button"
+                className={towerCfg.side === 'right' ? 'active' : ''}
+                onClick={() => updateTower({ side: 'right' })}
+              >
+                Prawo
+              </button>
+            </div>
+          </div>
+          <NumberSlider
+            label="Liczba poziomów (pięter)"
+            value={towerCfg.levels}
+            min={1}
+            max={4}
+            step={1}
+            unit="szt."
+            onChange={(levels) => updateTower({ levels })}
+          />
+          <NumberSlider
+            label="Szerokość"
+            value={towerCfg.width}
+            min={45}
+            max={120}
+            step={1}
+            onChange={(width) => updateTower({ width })}
+          />
+          <NumberSlider
+            label="Głębokość"
+            value={towerCfg.depth}
+            min={50}
+            max={140}
+            step={1}
+            onChange={(depth) => updateTower({ depth })}
+          />
+          <NumberSlider
+            label="Wysokość poziomu"
+            value={towerCfg.levelHeight}
+            min={16}
+            max={45}
+            step={1}
+            onChange={(levelHeight) => updateTower({ levelHeight })}
+          />
+          {!simpleMode && (
+            <>
+              <NumberSlider
+                label="Grubość ścianek"
+                value={towerCfg.wallThickness}
+                min={1.4}
+                max={3.5}
+                step={0.2}
+                onChange={(wallThickness) => updateTower({ wallThickness })}
+              />
+              <NumberSlider
+                label="Luz osi obrotu"
+                value={towerCfg.clearance}
+                min={0.15}
+                max={0.8}
+                step={0.05}
+                onChange={(clearance) => updateTower({ clearance })}
+              />
+            </>
+          )}
+          <ToggleSwitch
+            label="Przegródka wewnątrz pojemnika"
+            checked={towerCfg.includeDivider}
+            onChange={(includeDivider) => updateTower({ includeDivider })}
+          />
+          <ToggleSwitch
+            label="Plakietka / etykieta na froncie"
+            checked={towerCfg.includeLabel}
+            onChange={(includeLabel) => updateTower({ includeLabel })}
+          />
+        </div>
+      )}
+
       {activeModel !== 'none' && (() => {
         const backDims = (() => {
           switch (activeModel) {
@@ -514,6 +626,16 @@ export function SkadisPresetsSection({
                 h: miniDrawerCfg.height,
                 wall: miniDrawerCfg.wallThickness,
                 bottom: miniDrawerCfg.wallThickness,
+                r: 0,
+              };
+            case 'storage_tower':
+              return {
+                w: towerCfg.width,
+                h:
+                  towerCfg.wallThickness +
+                  towerCfg.levels * (towerCfg.levelHeight + towerCfg.wallThickness),
+                wall: towerCfg.wallThickness,
+                bottom: towerCfg.wallThickness,
                 r: 0,
               };
           }
