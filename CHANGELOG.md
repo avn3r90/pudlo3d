@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.88] - 2026-12-14
+### Dodano
+- W **Wieży obrotowej SKÅDIS** (`skadisTowerBuilder.ts`, `SkadisPresetsSection.tsx`) dodano opcjonalny przełącznik **Dolny zatrzask anty-uniesieniowy (anti-lift)** (Wariant A, domyślnie wyłączony), który po włączeniu dodaje kołki z ząbkiem oporowym `0,55 mm` poniżej górnych haczyków.
+
 ## [0.0.87] - 2026-12-14
 ### Poprawiono
 - Przebudowano **Wieżę obrotową SKÅDIS** (`skadisTowerBuilder.ts`) dokładnie według zdjęcia oryginału:

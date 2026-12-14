@@ -1,6 +1,6 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Vec2 } from 'manifold-3d';
 import type { BoxParams, ComputedDimensions, ViewMode } from '../types/cad';
-import { buildSingleHookLShape } from './skadisBuilder';
+import { buildSingleHookLShape, buildSkadisAntiLiftPin } from './skadisBuilder';
 import { computeSkadisBackGrid } from '../utils/skadisLayout';
 
 export interface SkadisTowerParts {
@@ -144,6 +144,17 @@ export function buildSkadisTowerParts(
 
   for (const s of hookSlots) {
     towerParts.push(buildSingleHookLShape(api, params).translate([s.x, backY, s.z]));
+  }
+
+  // Opcjonalne dolne kołki zatrzaskowe anti-lift (Wariant A) 40 mm poniżej górnych haczyków
+  if (cfg.antiLiftLock) {
+    const topHooks = hookSlots.filter((s) => s.row === 0);
+    const lockZ = (topHooks[0]?.z ?? totalH - 10) - params.skadis.spacingY;
+    if (lockZ >= 6) {
+      for (const s of topHooks) {
+        towerParts.push(buildSkadisAntiLiftPin(api, params).translate([s.x, backY, lockZ]));
+      }
+    }
   }
 
   let towerRaw = Manifold.union(towerParts);

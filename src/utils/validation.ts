@@ -229,6 +229,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
       clearance: 0.3,
       includeDivider: false,
       includeLabel: true,
+      antiLiftLock: false,
     },
   },
 };

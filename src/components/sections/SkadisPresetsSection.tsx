@@ -73,6 +73,7 @@ const DEFAULT_READY = {
     clearance: 0.3,
     includeDivider: false,
     includeLabel: true,
+    antiLiftLock: false,
   },
 };
 
@@ -581,6 +582,11 @@ export function SkadisPresetsSection({
             label="Plakietka / etykieta na froncie"
             checked={towerCfg.includeLabel}
             onChange={(includeLabel) => updateTower({ includeLabel })}
+          />
+          <ToggleSwitch
+            label="Dolny zatrzask anty-uniesieniowy (anti-lift)"
+            checked={Boolean(towerCfg.antiLiftLock)}
+            onChange={(antiLiftLock) => updateTower({ antiLiftLock })}
           />
         </div>
       )}

@@ -308,6 +308,7 @@ export interface BoxParams {
       clearance: number;
       includeDivider: boolean;
       includeLabel: boolean;
+      antiLiftLock?: boolean;
     };
   };
 }
