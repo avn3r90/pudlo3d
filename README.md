@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.87` (2026-12-14)
+- Przebudowano **Wieżę obrotową SKÅDIS** według zdjęcia oryginału: orientacja `92 × 58 mm` wzdłuż tablicy, oś `Pivot` z pokrętłem w przednim narożniku, zaokrąglony front i piętrowanie do 6 poziomów bez półek pośrednich.
+
 ### `v0.0.86` (2026-12-14)
 - Dodano nowy gotowiec **Wieża obrotowa (Storage Tower)** w zakładce **Skadis**: piętrowana wieża (`1–4` poziomy, otwieranie w lewo/prawo) z pionową osią obrotu `Pivot`, przegródką i plakietką na froncie.
 
 ### `v0.0.85` (2026-12-13)
 - Naprawiono generowanie obudowy **Szufladki uchylnej SKÅDIS** przy włączonej blokadzie *anti-lift* (usunięto nadmiarowe odwrócenie wierzchołków CCW w `buildSkadisAntiLiftPin`).
-
-### `v0.0.84` (2026-12-13)
-- Dodano dolne kołki zatrzaskowe **anti-lift** w **Szufladce uchylnej SKÅDIS** (40 mm pod haczykami), utrudniające przypadkowe uniesienie i wypięcie modelu z tablicy.
 
 ---
 

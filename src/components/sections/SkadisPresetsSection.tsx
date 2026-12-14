@@ -65,13 +65,13 @@ const DEFAULT_READY = {
   },
   storageTower: {
     side: 'left' as 'left' | 'right',
-    levels: 2,
-    width: 58,
-    depth: 92,
-    levelHeight: 24,
+    levels: 4,
+    width: 92,
+    depth: 58,
+    levelHeight: 20,
     wallThickness: 2.0,
     clearance: 0.3,
-    includeDivider: true,
+    includeDivider: false,
     includeLabel: true,
   },
 };
@@ -523,32 +523,32 @@ export function SkadisPresetsSection({
             label="Liczba poziomów (pięter)"
             value={towerCfg.levels}
             min={1}
-            max={4}
+            max={6}
             step={1}
             unit="szt."
             onChange={(levels) => updateTower({ levels })}
           />
           <NumberSlider
-            label="Szerokość"
+            label="Szerokość wzdłuż tablicy"
             value={towerCfg.width}
-            min={45}
-            max={120}
+            min={55}
+            max={160}
             step={1}
             onChange={(width) => updateTower({ width })}
           />
           <NumberSlider
-            label="Głębokość"
+            label="Głębokość od tablicy"
             value={towerCfg.depth}
-            min={50}
-            max={140}
+            min={40}
+            max={110}
             step={1}
             onChange={(depth) => updateTower({ depth })}
           />
           <NumberSlider
-            label="Wysokość poziomu"
+            label="Wysokość szufladki"
             value={towerCfg.levelHeight}
-            min={16}
-            max={45}
+            min={14}
+            max={40}
             step={1}
             onChange={(levelHeight) => updateTower({ levelHeight })}
           />
@@ -632,8 +632,9 @@ export function SkadisPresetsSection({
               return {
                 w: towerCfg.width,
                 h:
-                  towerCfg.wallThickness +
-                  towerCfg.levels * (towerCfg.levelHeight + towerCfg.wallThickness),
+                  towerCfg.wallThickness * 2 +
+                  towerCfg.levels * towerCfg.levelHeight +
+                  (towerCfg.levels + 1) * towerCfg.clearance,
                 wall: towerCfg.wallThickness,
                 bottom: towerCfg.wallThickness,
                 r: 0,

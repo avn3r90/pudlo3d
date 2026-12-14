@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.87] - 2026-12-14
+### Poprawiono
+- Przebudowano **Wieżę obrotową SKÅDIS** (`skadisTowerBuilder.ts`) dokładnie według zdjęcia oryginału:
+  - szersza strona (`92 mm`) przylega do tablicy SKÅDIS, głębokość `58 mm`,
+  - pionowa oś obrotu `Pivot` z pokrętłem na górze przeniesiona do **przedniego narożnika** (szufladki odchylają się do przodu i w bok w lewo/prawo),
+  - dodano zaokrąglony przedni narożnik (`R = 12 mm`), usunięto zbędne półki między piętrami (szufladki piętrowane między podstawą a daszkiem, do `6` poziomów).
+
 ## [0.0.86] - 2026-12-14
 ### Dodano
 - Dodano nowy parametryczny gotowiec w zakładce **Skadis**: **Wieża obrotowa (Storage Tower)** (`skadisTowerBuilder.ts`, na podstawie `Skadis_Modular_Storage_Organizer___Storage_Box.zip`):
