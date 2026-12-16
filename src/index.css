@@ -94,6 +94,7 @@ select {
   display: grid;
   grid-template-columns: 420px 1fr;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -104,6 +105,7 @@ select {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -1092,6 +1094,7 @@ select {
   position: relative;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   background: var(--viewport-bg);
   overflow: hidden;
 }
@@ -1429,7 +1432,7 @@ select {
 }
 
 .mobile-footer {
-  padding: 8px 12px;
+  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
   gap: 8px;
 }
 
@@ -1450,10 +1453,12 @@ select {
 .app-layout.mobile-mode {
   grid-template-columns: 1fr;
   grid-template-rows: 100vh;
+  grid-template-rows: 100dvh;
 }
 
 .app-layout.mobile-mode .sidebar {
   height: 100vh;
+  height: 100dvh;
   order: 1;
 }
 
@@ -1508,6 +1513,7 @@ select {
 
 .app-layout.mobile-mode .viewport-container {
   height: 100vh;
+  height: 100dvh;
 }
 
 .app-layout.mobile-mode .hud-bottom-left {
@@ -1526,8 +1532,19 @@ select {
 
 .app-layout.mobile-mode .viewport-drawing-dock {
   right: 12px;
-  bottom: 56px;
+  bottom: max(56px, calc(48px + env(safe-area-inset-bottom)));
   min-width: 220px;
+}
+
+@media (max-width: 1180px) {
+  .app-layout:not(.mobile-mode) {
+    grid-template-columns: 360px 1fr;
+  }
+
+  .viewport-drawing-dock {
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+  }
 }
 
 .rail-btn:focus-visible,

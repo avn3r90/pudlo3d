@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.89] - 2026-12-16
+### Poprawiono
+- Poprawiono układ na **iPadzie / iPadOS Safari** (m.in. iPad 7. gen 10.2" w pionie i poziomie):
+  - zastąpiono sztywne `100vh` dynamicznym `100dvh` w `index.css`, dzięki czemu dolne przyciski (`Podgląd 3D | Eksport` oraz `STL / STL ZIP / 3MF`) nie uciekają pod pasek Safari,
+  - dodano `viewport-fit=cover` w `index.html` oraz dolne marginesy `env(safe-area-inset-bottom)`,
+  - dla ekranów `≤ 1180 px` w orientacji poziomej zawężono lewy panel do `360 px` i ograniczono wysokość tabelki rysunkowej, aby cały widok 3D i eksport mieściły się na ekranie.
+
 ## [0.0.88] - 2026-12-14
 ### Dodano
 - W **Wieży obrotowej SKÅDIS** (`skadisTowerBuilder.ts`, `SkadisPresetsSection.tsx`) dodano opcjonalny przełącznik **Dolny zatrzask anty-uniesieniowy (anti-lift)** (Wariant A, domyślnie wyłączony), który po włączeniu dodaje kołki z ząbkiem oporowym `0,55 mm` poniżej górnych haczyków.
