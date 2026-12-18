@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.91` (2026-12-18)
+- Dodano **wspornik skośny w niższym rzędzie SKÅDIS (`-20 mm` w dół, `±20 mm` w bok)** dla wąskich pudełek z 1 górnym hakiem, stabilizujący je przed kołysaniem na boki.
+
 ### `v0.0.90` (2026-12-18)
 - W trybie wzoru **Wypukły** dodano przełącznik **„Osobny kolor wzoru (3MF)”** (domyślnie wyłączony) — wypukłe wzory są teraz domyślnie w kolorze pudełka jako jedna bryła, a drugi kolor można włączyć jednym kliknięciem.
 
 ### `v0.0.89` (2026-12-16)
 - Poprawiono widoczność dolnych przycisków na **iPadzie (iPadOS Safari, m.in. 10.2")**: użyto `100dvh`, `env(safe-area-inset-bottom)` oraz węższego panelu (`360 px`) dla ekranów `≤ 1180 px`.
-
-### `v0.0.88` (2026-12-14)
-- W **Wieży obrotowej SKÅDIS** dodano opcjonalny **dolny zatrzask anty-uniesieniowy (`anti-lift`)** utrudniający przypadkowe wypięcie wieży z tablicy (domyślnie wyłączony).
 
 ---
 

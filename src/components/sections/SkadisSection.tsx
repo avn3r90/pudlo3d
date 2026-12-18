@@ -143,6 +143,12 @@ export function SkadisSection({
               />
             </>
           )}
+
+          <ToggleSwitch
+            label="Wspornik skośny przy 1 haku (-20 mm)"
+            checked={skadis.staggeredSupport !== false}
+            onChange={(staggeredSupport) => updateSkadis({ staggeredSupport })}
+          />
         </>
       )}
     </div>

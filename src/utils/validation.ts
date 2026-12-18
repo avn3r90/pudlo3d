@@ -102,6 +102,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     clearance: 0.2,
     rows: 1,
     disabledSlots: [],
+    staggeredSupport: true,
   },
 
   scoopEnabled: false,

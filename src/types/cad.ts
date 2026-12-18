@@ -93,6 +93,7 @@ export interface SkadisSettings {
   clearance: number;
   rows: number;
   disabledSlots: string[];
+  staggeredSupport?: boolean;
 }
 
 export type ScoopFaces = 'front' | 'front_back' | 'left_right';

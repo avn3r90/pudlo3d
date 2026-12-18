@@ -1,6 +1,11 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Vec2 } from 'manifold-3d';
 import type { BoxParams, ComputedDimensions, ViewMode } from '../types/cad';
-import { buildSingleHookLShape, buildSkadisAntiLiftPin, buildSkadisLockPin } from './skadisBuilder';
+import {
+  buildSingleHookLShape,
+  buildSkadisAntiLiftPin,
+  buildSkadisLockPin,
+  buildStaggeredSupportPegs,
+} from './skadisBuilder';
 import { computeSkadisBackGrid } from '../utils/skadisLayout';
 import { buildSkadisTowerParts } from './skadisTowerBuilder';
 
@@ -38,6 +43,10 @@ function attachBackSkadisHooks(
 
   const hooks: Manifold[] = hookSlots.map((s) =>
     buildSingleHookLShape(api, params).translate([s.x, backY, s.z])
+  );
+  const topRow = hookSlots.filter((s) => s.row === 0);
+  hooks.push(
+    ...buildStaggeredSupportPegs(api, params, topRow, width, wallThickness, backY)
   );
   const hooksUnion = hooks.length === 1 ? hooks[0] : Manifold.union(hooks);
   if (hooks.length > 1) {

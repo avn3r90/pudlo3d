@@ -150,6 +150,36 @@ export function buildSkadisAntiLiftPin(api: ManifoldToplevel, params: BoxParams)
   return r1;
 }
 
+/**
+ * Jeśli w górnym rzędzie jest tylko 1 hak (wąskie pudełko), dodaje w niższym rzędzie (-20 mm)
+ * skośne wsporniki w przesuniętych otworach SKÅDIS (±20 mm w bok), aby pudełko nie kołysało się na boki.
+ */
+export function buildStaggeredSupportPegs(
+  api: ManifoldToplevel,
+  params: BoxParams,
+  anchors: SkadisAnchor[],
+  width: number,
+  bottomThickness: number,
+  backY: number
+): Manifold[] {
+  if (params.skadis.staggeredSupport === false || anchors.length !== 1) {
+    return [];
+  }
+  const top = anchors[0];
+  const supportZ = top.z - 20;
+  if (supportZ < bottomThickness + 6) {
+    return [];
+  }
+  const halfLimit = width / 2 - params.wallThickness - 3;
+  const xs = [-20, 20].filter((x) => Math.abs(top.x + x) <= halfLimit);
+  if (xs.length === 0) return [];
+
+  const pin = buildSkadisAntiLiftPin(api, params);
+  const pegs = xs.map((dx) => pin.translate([top.x + dx, backY, supportZ]));
+  pin.delete();
+  return pegs;
+}
+
 export function buildSkadisParts(
   api: ManifoldToplevel,
   params: BoxParams,
@@ -169,6 +199,15 @@ export function buildSkadisParts(
     const singleHook = buildSingleHookLShape(api, params);
     const placed: Manifold[] = anchors.map((a) => singleHook.translate([a.x, backY, a.z]));
     singleHook.delete();
+    const extraPegs = buildStaggeredSupportPegs(
+      api,
+      params,
+      anchors,
+      dimensions.outerWidth,
+      params.bottomThickness,
+      backY
+    );
+    placed.push(...extraPegs);
     const combined = placed.length === 1 ? placed[0] : Manifold.union(placed);
     if (placed.length > 1) {
       for (const p of placed) p.delete();
