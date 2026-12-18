@@ -516,8 +516,8 @@ function buildTiltDrawer(
     }
 
     // Dolne kołki zatrzaskowe (anti-lift) 40 mm poniżej górnych haczyków — utrudniają uniesienie modelu
+    const topHooks = hookSlots.filter((s) => s.row === 0);
     if (cfg.antiLiftLock !== false) {
-      const topHooks = hookSlots.filter((s) => s.row === 0);
       const lockZ = (topHooks[0]?.z ?? H - 10) - params.skadis.spacingY;
       if (lockZ >= 8) {
         housingParts.push(
@@ -526,6 +526,25 @@ function buildTiltDrawer(
         for (const s of topHooks) {
           housingParts.push(buildSkadisAntiLiftPin(api, params).translate([s.x, backY, lockZ]));
         }
+      }
+    }
+
+    // Gdy jest tylko 1 górny haczyk, dodaj wsporniki ze skosa (-20 mm w dół, ±20 mm na boki)
+    if (topHooks.length === 1) {
+      const staggeredPegs = buildStaggeredSupportPegs(
+        api,
+        params,
+        [{ x: topHooks[0].x, z: topHooks[0].z }],
+        W,
+        wall,
+        backY
+      );
+      if (staggeredPegs.length > 0) {
+        const supportZ = topHooks[0].z - 20;
+        housingParts.push(
+          Manifold.cube([W, wall, 9], true).translate([0, backY - wall / 2, supportZ + 2.5]),
+          ...staggeredPegs
+        );
       }
     }
   }

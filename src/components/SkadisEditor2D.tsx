@@ -39,11 +39,29 @@ export const SkadisEditor2D: React.FC<SkadisEditor2DProps> = ({
   const hookDrawW = Math.max(6, (params.skadis.slotWidth + 6) * scale);
   const hookDrawH = Math.max(10, 14 * scale);
 
+  const enabledSlots = slots.filter((s) => s.enabled);
+  const topEnabledSlots = enabledSlots.filter((s) => s.row === 0);
+  const staggeredSupports: Array<{ x: number; z: number }> = [];
+  if (params.skadis.staggeredSupport !== false && topEnabledSlots.length === 1) {
+    const top = topEnabledSlots[0];
+    const supportZ = top.z - 20;
+    const halfLimit = wallW / 2 - 2.4;
+    if (supportZ >= effBottom + 6) {
+      for (const dx of [-20, 20]) {
+        const px = top.x + dx;
+        if (Math.abs(px) <= halfLimit) {
+          staggeredSupports.push({ x: px, z: supportZ });
+        }
+      }
+    }
+  }
+
   return (
     <div className="divider-editor">
       <div className="divider-editor-header">
         <span className="param-hint">
-          Tylna ściana na płasko ({activeCount}/{slots.length} aktywnych) — kliknij haczyk:
+          Tylna ściana na płasko ({activeCount}/{slots.length} aktywnych
+          {staggeredSupports.length > 0 ? ` + ${staggeredSupports.length} ze skosa` : ''}) — kliknij haczyk:
         </span>
         {effectiveDisabledCount > 0 && (
           <button type="button" className="mini-btn" onClick={onResetAll}>
@@ -112,6 +130,28 @@ export const SkadisEditor2D: React.FC<SkadisEditor2DProps> = ({
                   r={2.5}
                   fill={slot.enabled ? '#93c5fd' : '#475569'}
                 />
+              </g>
+            );
+          })}
+          {staggeredSupports.map((sup, idx) => {
+            const cx = (sup.x + wallW / 2) * scale;
+            const cy = (wallH - sup.z) * scale;
+            const pegR = Math.max(3, 2.5 * scale);
+            return (
+              <g key={`staggered-${idx}`}>
+                <title>
+                  Wspornik ze skosa (-20 mm w dół, {sup.x >= 0 ? '+20' : '-20'} mm w bok)
+                </title>
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={pegR + 2}
+                  fill="rgba(16, 185, 129, 0.28)"
+                  stroke="#10b981"
+                  strokeWidth={1.5}
+                  strokeDasharray="2 2"
+                />
+                <circle cx={cx} cy={cy} r={Math.max(2, pegR * 0.6)} fill="#34d399" />
               </g>
             );
           })}

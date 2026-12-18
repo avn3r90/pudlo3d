@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.92] - 2026-12-18
+### Naprawiono
+- Włączono **wspornik skośny SKÅDIS (`-20 mm` w dół, `±20 mm` w bok)** również w **Szufladce uchylnej (`tilt_drawer`)** (`skadisReadyModelsBuilder.ts`) wraz z dodatkową listewką mocującą z tyłu obudowy.
+- Rozszerzono limit szerokości w `buildStaggeredSupportPegs` (`skadisBuilder.ts`) do `width / 2 - 2.4`, dzięki czemu pudełka o szerokości od `50 mm` (np. `50,6 mm`) poprawnie otrzymują obydwa wsporniki ze skosa.
+- Dodano podgląd wsporników ze skosa w edytorze 2D (`SkadisEditor2D.tsx`) jako zielone punkty w niższym rzędzie z informacją w nagłówku.
+
 ## [0.0.91] - 2026-12-18
 ### Dodano
 - Dodano automatyczny **wspornik skośny w niższym rzędzie SKÅDIS (`-20 mm` w dół, `±20 mm` w bok)** (`buildStaggeredSupportPegs` w `skadisBuilder.ts`, używany również w `skadisReadyModelsBuilder.ts`) dla wąskich pudełek z 1 hakiem u góry — stabilizuje pudełko przed kołysaniem na boki (z przełącznikiem w `SkadisSection.tsx`).

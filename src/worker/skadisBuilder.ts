@@ -170,7 +170,7 @@ export function buildStaggeredSupportPegs(
   if (supportZ < bottomThickness + 6) {
     return [];
   }
-  const halfLimit = width / 2 - params.wallThickness - 3;
+  const halfLimit = width / 2 - 2.4;
   const xs = [-20, 20].filter((x) => Math.abs(top.x + x) <= halfLimit);
   if (xs.length === 0) return [];
 
