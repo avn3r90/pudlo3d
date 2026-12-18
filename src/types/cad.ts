@@ -163,6 +163,7 @@ export interface BoxParams {
   patternType: PatternType;
   patternMode: PatternMode;
   patternInlay: boolean;
+  patternEmbossSeparateColor?: boolean;
   patternLayoutMode: PatternLayoutMode;
   patternCountX: number;
   patternCountY: number;

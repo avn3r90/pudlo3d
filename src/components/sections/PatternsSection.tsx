@@ -113,6 +113,14 @@ export const PatternsSection: React.FC<PatternsSectionProps> = ({
             ))}
           </div>
 
+          {params.patternMode === 'emboss' && (
+            <ToggleSwitch
+              label="Osobny kolor wzoru (3MF)"
+              checked={Boolean(params.patternEmbossSeparateColor)}
+              onChange={(v) => update('patternEmbossSeparateColor', v)}
+            />
+          )}
+
           {params.patternMode === 'deboss' && (
             <ToggleSwitch
               label="Wypełnij wyżłobienie kolorem (wkładka 3MF)"

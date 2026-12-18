@@ -46,6 +46,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   patternType: 'none',
   patternMode: 'through',
   patternInlay: false,
+  patternEmbossSeparateColor: false,
   patternLayoutMode: 'fill',
   patternCountX: 3,
   patternCountY: 1,
@@ -548,8 +549,12 @@ export function validateBoxParams(params: BoxParams, bedSize: BedSize = '256'): 
       );
     }
 
+    const separatePatternColorActive =
+      (params.patternMode === 'emboss' && Boolean(params.patternEmbossSeparateColor)) ||
+      (params.patternMode === 'deboss' && params.patternInlay);
+
     if (
-      params.patternMode !== 'through' &&
+      separatePatternColorActive &&
       hasSideFace &&
       params.colors.pattern.toLowerCase() !== params.colors.body.toLowerCase()
     ) {

@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.90] - 2026-12-18
+### Zmieniono
+- W zakładce **Wzory** (`PatternsSection.tsx`), po wybraniu trybu **Wypukły**, dodano czytelny przełącznik **„Osobny kolor wzoru (3MF)”** (domyślnie wyłączony — `patternEmbossSeparateColor: false`). Domyślnie wypukły wzór drukuje się w tym samym kolorze co korpus/pokrywka jako jedna bryła bez ostrzeżeń o zmianach filamentu; osobny kolor do druku wielokolorowego 3MF włącza się tym jednym przełącznikiem.
+
 ## [0.0.89] - 2026-12-16
 ### Poprawiono
 - Poprawiono układ na **iPadzie / iPadOS Safari** (m.in. iPad 7. gen 10.2" w pionie i poziomie):

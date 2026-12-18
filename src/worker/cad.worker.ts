@@ -698,6 +698,7 @@ function buildGeometry(
   const separatePatternColor =
     params.patternType !== 'none' &&
     ((params.patternMode === 'emboss' &&
+      Boolean(params.patternEmbossSeparateColor) &&
       colors.pattern.toLowerCase() !== colors.body.toLowerCase()) ||
       (params.patternMode === 'deboss' &&
         params.patternInlay &&
@@ -1483,6 +1484,7 @@ function buildGeometry(
         const { patternMode, patternDepth } = params;
         const separateLidPattern =
           (patternMode === 'emboss' &&
+            Boolean(params.patternEmbossSeparateColor) &&
             colors.pattern.toLowerCase() !== colors.lid.toLowerCase()) ||
           (patternMode === 'deboss' &&
             params.patternInlay &&
