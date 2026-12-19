@@ -267,7 +267,7 @@ export function SkadisPresetsSection({
               <NumberSlider
                 label="Grubość ścianek"
                 value={tiltCfg.wallThickness}
-                min={1.6}
+                min={1.0}
                 max={4.0}
                 step={0.2}
                 onChange={(wallThickness) => updateTilt({ wallThickness })}
@@ -330,7 +330,7 @@ export function SkadisPresetsSection({
               <NumberSlider
                 label="Grubość ścianek"
                 value={ready.pullDrawer.wallThickness}
-                min={1.4}
+                min={1.0}
                 max={4.0}
                 step={0.2}
                 onChange={(wallThickness) => updatePull({ wallThickness })}
@@ -384,7 +384,7 @@ export function SkadisPresetsSection({
             <NumberSlider
               label="Grubość ścianek"
               value={ready.modularBin.wallThickness}
-              min={1.4}
+              min={1.0}
               max={3.5}
               step={0.2}
               onChange={(wallThickness) => updateModular({ wallThickness })}
@@ -436,7 +436,7 @@ export function SkadisPresetsSection({
             <NumberSlider
               label="Grubość ścianek"
               value={ready.compactBox.wallThickness}
-              min={1.4}
+              min={1.0}
               max={4.0}
               step={0.2}
               onChange={(wallThickness) => updateCompact({ wallThickness })}
@@ -558,7 +558,7 @@ export function SkadisPresetsSection({
               <NumberSlider
                 label="Grubość ścianek"
                 value={towerCfg.wallThickness}
-                min={1.4}
+                min={1.0}
                 max={3.5}
                 step={0.2}
                 onChange={(wallThickness) => updateTower({ wallThickness })}

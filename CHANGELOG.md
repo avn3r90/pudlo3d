@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.95] - 2026-12-19
+### Zmieniono
+- Obniżono minimalną grubość ścianek dla wszystkich gotowych modeli **SKÅDIS** (szufladka uchylna, szufladka wysuwana, pojemnik modułowy, pojemnik kompaktowy i wieża obrotowa) z `1,4–1,6 mm` do **`1,0 mm`** zarówno w suwakach (`SkadisPresetsSection.tsx`), jak i w generatorach (`skadisReadyModelsBuilder.ts`, `skadisTowerBuilder.ts`).
+
 ## [0.0.94] - 2026-12-19
 ### Naprawiono
 - **Szufladka uchylna (`tilt_drawer`):** pogłębiono górną zapadkę blokującą z `1,6 mm` do `4,0 mm` (`liftZ = 4.0`), wydłużono dolną fasolkę osi obrotu do `4,6 mm` oraz dopasowano wysokość szufladki i luz bocznych skrzydełek, aby zapadka pewnie trzymała po wydruku (`skadisReadyModelsBuilder.ts`).

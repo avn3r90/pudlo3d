@@ -99,7 +99,7 @@ function buildPullDrawer(
   const W = Math.max(50, cfg.width);
   const D = Math.max(35, cfg.depth);
   const H = Math.max(40, cfg.height);
-  const wall = Math.max(1.4, Math.min(4.0, cfg.wallThickness));
+  const wall = Math.max(1.0, Math.min(4.0, cfg.wallThickness));
   const clr = Math.max(0.15, Math.min(0.8, cfg.clearance));
 
   // Obudowa
@@ -202,7 +202,7 @@ function buildModularBin(
   const W = Math.max(40, Math.round(cfg.width / 20) * 20);
   const D = Math.max(24, cfg.depth);
   const H = Math.max(30, cfg.height);
-  const wall = Math.max(1.4, Math.min(3.5, cfg.wallThickness));
+  const wall = Math.max(1.0, Math.min(3.5, cfg.wallThickness));
 
   const outer = Manifold.cube([W, D, H], true).translate([0, 0, H / 2]);
   const inner = Manifold.cube([W - 2 * wall, D - 2 * wall, H - wall + 2], true).translate([
@@ -258,7 +258,7 @@ function buildCompactBox(
   const W = Math.max(45, cfg.width);
   const D = Math.max(35, cfg.depth);
   const H = Math.max(30, cfg.height);
-  const wall = Math.max(1.4, Math.min(4.0, cfg.wallThickness));
+  const wall = Math.max(1.0, Math.min(4.0, cfg.wallThickness));
   const r = Math.max(1, cfg.cornerRadius);
 
   const outerCS = roundedRectCrossSection(api, W, D, r);
@@ -396,7 +396,7 @@ function buildTiltDrawer(
   const W = Math.max(50, cfg.width);
   const D = Math.max(40, cfg.depth);
   const H = Math.max(55, cfg.height);
-  const wall = Math.max(1.6, Math.min(4.0, cfg.wallThickness));
+  const wall = Math.max(1.0, Math.min(4.0, cfg.wallThickness));
   const clr = Math.max(0.2, Math.min(1.0, cfg.clearance));
 
   const backY = D / 2;

@@ -87,7 +87,7 @@ export function buildSkadisTowerParts(
   const D = Math.max(40, cfg.depth);
   const levels = Math.max(1, Math.min(6, Math.round(cfg.levels)));
   const lvlH = Math.max(14, cfg.levelHeight);
-  const wall = Math.max(1.4, Math.min(3.5, cfg.wallThickness));
+  const wall = Math.max(1.0, Math.min(3.5, cfg.wallThickness));
   const clr = Math.max(0.15, Math.min(0.8, cfg.clearance));
 
   const boxGap = clr;
