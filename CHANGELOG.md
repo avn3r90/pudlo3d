@@ -2,6 +2,11 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.94] - 2026-12-19
+### Naprawiono
+- **Szufladka uchylna (`tilt_drawer`):** pogłębiono górną zapadkę blokującą z `1,6 mm` do `4,0 mm` (`liftZ = 4.0`), wydłużono dolną fasolkę osi obrotu do `4,6 mm` oraz dopasowano wysokość szufladki i luz bocznych skrzydełek, aby zapadka pewnie trzymała po wydruku (`skadisReadyModelsBuilder.ts`).
+- **Wsporniki skośne SKÅDIS:** obniżono ich pozycję o `4 mm` (z `top.z - 20` na `top.z - 24 mm`) w `skadisBuilder.ts`, `skadisReadyModelsBuilder.ts` oraz w podglądzie `SkadisEditor2D.tsx`, dzięki czemu podczas wpinania górnego haka w tablicę wsporniki mają ~`1,45 mm` luzu i wchodzą w otwory bez kolizji.
+
 ## [0.0.93] - 2026-12-19
 ### Naprawiono
 - Usunięto wewnętrzny skos 45° w `buildSingleHookLShape` (`skadisBuilder.ts`), który blokował osadzenie haka na płycie SKÅDIS o grubości `5 mm` (pozostawiając wcześniej tylko `0,66 mm` prostego kanału). Kanał pod szyjką ma teraz pełną szerokość `boardThickness` pod kątem `90°`, a delikatne ścięcie `1,2 mm` przeniesiono na zewnętrzny dolny narożnik końcówki haka.

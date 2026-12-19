@@ -403,7 +403,7 @@ function buildTiltDrawer(
   const frontY = -D / 2;
   const pivotY = backY - 10;
   const pivotZ = 10;
-  const liftZ = 1.6;
+  const liftZ = 4.0;
   const rGuide = Math.max(18, Math.min(D * 0.58, (H - pivotZ - liftZ) * 0.52));
   const angle0 = (96 * Math.PI) / 180;
   const maxTiltRad = (38 * Math.PI) / 180;
@@ -437,13 +437,13 @@ function buildTiltDrawer(
       .translate([xPos, 0, 0]);
     raw.delete();
 
-    // Dolny otwór osi obrotu jako pionowa fasolka (skok 3 mm w górę do uniesienia z zapadki)
+    // Dolny otwór osi obrotu jako pionowa fasolka (skok >= liftZ + 0.6 mm do uniesienia z zapadki)
     const pivotLow = Manifold.cylinder(wall + 2, 2.5, 2.5, 18, true)
       .rotate([0, 90, 0])
       .translate([xPos, pivotY, pivotZ]);
     const pivotHigh = Manifold.cylinder(wall + 2, 2.5, 2.5, 18, true)
       .rotate([0, 90, 0])
-      .translate([xPos, pivotY, pivotZ + 3.0]);
+      .translate([xPos, pivotY, pivotZ + Math.max(3.0, liftZ + 0.6)]);
     const pivotHole = Manifold.hull([pivotLow, pivotHigh]);
     pivotLow.delete();
     pivotHigh.delete();
@@ -540,7 +540,7 @@ function buildTiltDrawer(
         backY
       );
       if (staggeredPegs.length > 0) {
-        const supportZ = topHooks[0].z - 20;
+        const supportZ = topHooks[0].z - 24;
         housingParts.push(
           Manifold.cube([W, wall, 9], true).translate([0, backY - wall / 2, supportZ + 2.5]),
           ...staggeredPegs
@@ -615,8 +615,8 @@ function buildTiltDrawer(
     [backY + 1, -1],
     [backY + 1, H + 1],
     [frontY - 1, H + 1],
-    [frontY - 1, H * 0.56 - clr - 0.5],
-    [backY - 22 - clr - 0.8, -1],
+    [frontY - 1, H * 0.56 - clr - 1.2],
+    [backY - 22 - clr - 1.4, -1],
   ];
   const wallEnvCS = new CrossSection([wallEnvPts]);
   const wallEnvRaw = wallEnvCS.extrude(W + 2);

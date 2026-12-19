@@ -166,8 +166,11 @@ export function buildStaggeredSupportPegs(
     return [];
   }
   const top = anchors[0];
-  const supportZ = top.z - 20;
-  if (supportZ < bottomThickness + 6) {
+  // Gniazdo SKÅDIS w niższym rzędzie ma środek 20 mm poniżej górnego otworu,
+  // a przy wkładaniu górnego haka pudełko trzeba unieść o ~5,4 mm (dropH).
+  // Osadzenie spodu kołka na -24 mm daje ~1,5 mm luzu pod górną krawędzią dolnego otworu podczas wpinania.
+  const supportZ = top.z - 24;
+  if (supportZ < bottomThickness + 4) {
     return [];
   }
   const halfLimit = width / 2 - 2.4;

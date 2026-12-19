@@ -44,9 +44,9 @@ export const SkadisEditor2D: React.FC<SkadisEditor2DProps> = ({
   const staggeredSupports: Array<{ x: number; z: number }> = [];
   if (params.skadis.staggeredSupport !== false && topEnabledSlots.length === 1) {
     const top = topEnabledSlots[0];
-    const supportZ = top.z - 20;
+    const supportZ = top.z - 24;
     const halfLimit = wallW / 2 - 2.4;
-    if (supportZ >= effBottom + 6) {
+    if (supportZ >= effBottom + 4) {
       for (const dx of [-20, 20]) {
         const px = top.x + dx;
         if (Math.abs(px) <= halfLimit) {
@@ -140,7 +140,7 @@ export const SkadisEditor2D: React.FC<SkadisEditor2DProps> = ({
             return (
               <g key={`staggered-${idx}`}>
                 <title>
-                  Wspornik ze skosa (-20 mm w dół, {sup.x >= 0 ? '+20' : '-20'} mm w bok)
+                  Wspornik ze skosa (-24 mm w dół, {sup.x >= 0 ? '+20' : '-20'} mm w bok)
                 </title>
                 <circle
                   cx={cx}
