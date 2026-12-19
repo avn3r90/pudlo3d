@@ -65,18 +65,18 @@ export function buildSingleHookLShape(api: ManifoldToplevel, params: BoxParams):
   const tipD = 4.8;
   const neckH = Math.max(4.5, Math.min(7.5, 6.3 - skadis.clearance * 0.5));
   const dropH = Math.max(5.0, skadis.slotHeight * 0.36);
-  const chamfer = Math.min(neckD, neckH * 0.7);
+  const tipChamfer = Math.min(1.2, tipD * 0.4, dropH * 0.4);
 
   // Profil 2D: X = głębokość (+Y od ściany), Y = wysokość (Z, góra szyjki = 0)
-  // Tylne ramię chowa się w dół za płytą SKÅDIS, a od spodu przy ściance ma skos 45°
+  // Czysty kanał 90° na płytę SKÅDIS (bez wewnętrznego skosu) + lekka faza na zewnętrznej końcówce
   const pts: Vec2[] = [
     [-0.4, 0],
     [neckD + tipD, 0],
-    [neckD + tipD, -(neckH + dropH)],
+    [neckD + tipD, -(neckH + dropH - tipChamfer)],
+    [neckD + tipD - tipChamfer, -(neckH + dropH)],
     [neckD, -(neckH + dropH)],
     [neckD, -neckH],
-    [chamfer, -neckH],
-    [-0.4, -(neckH + chamfer)],
+    [-0.4, -neckH],
   ];
   // Kolejność CCW wymagana przez Manifold/Clipper2
   pts.reverse();

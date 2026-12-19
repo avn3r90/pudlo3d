@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.93] - 2026-12-19
+### Naprawiono
+- Usunięto wewnętrzny skos 45° w `buildSingleHookLShape` (`skadisBuilder.ts`), który blokował osadzenie haka na płycie SKÅDIS o grubości `5 mm` (pozostawiając wcześniej tylko `0,66 mm` prostego kanału). Kanał pod szyjką ma teraz pełną szerokość `boardThickness` pod kątem `90°`, a delikatne ścięcie `1,2 mm` przeniesiono na zewnętrzny dolny narożnik końcówki haka.
+
 ## [0.0.92] - 2026-12-18
 ### Naprawiono
 - Włączono **wspornik skośny SKÅDIS (`-20 mm` w dół, `±20 mm` w bok)** również w **Szufladce uchylnej (`tilt_drawer`)** (`skadisReadyModelsBuilder.ts`) wraz z dodatkową listewką mocującą z tyłu obudowy.

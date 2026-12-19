@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.93` (2026-12-19)
+- Naprawiono profil haczyka SKÅDIS (`buildSingleHookLShape`): usunięto wewnętrzny skos 45° blokujący płytę `5 mm`, przywracając pełny kanał `90°` pod szyjką oraz lekkie prowadzenie `1,2 mm` na zewnętrznej końcówce.
+
 ### `v0.0.92` (2026-12-18)
 - Naprawiono generowanie **wsporników skośnych SKÅDIS (`-20 mm`, `±20 mm`)** w **Szufladce uchylnej** i pudełkach od `50 mm` szerokości oraz dodano ich podgląd 2D w panelu tylnej ściany (`SkadisEditor2D`).
 
 ### `v0.0.91` (2026-12-18)
 - Dodano **wspornik skośny w niższym rzędzie SKÅDIS (`-20 mm` w dół, `±20 mm` w bok)** dla wąskich pudełek z 1 górnym hakiem, stabilizujący je przed kołysaniem na boki.
-
-### `v0.0.90` (2026-12-18)
-- W trybie wzoru **Wypukły** dodano przełącznik **„Osobny kolor wzoru (3MF)”** (domyślnie wyłączony) — wypukłe wzory są teraz domyślnie w kolorze pudełka jako jedna bryła, a drugi kolor można włączyć jednym kliknięciem.
 
 ---
 
