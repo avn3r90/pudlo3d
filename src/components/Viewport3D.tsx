@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Download, Eye, FileArchive, FileBox, RotateCcw, Ruler } from 'lucide-react';
+import { ArrowUpCircle, Download, Eye, FileArchive, FileBox, RotateCcw, Ruler } from 'lucide-react';
+import pkg from '../../package.json';
+import { checkLatestGitHubVersion, type UpdateInfo } from '../utils/versionCheck';
 import type {
   BedSize,
   ComputedDimensions,
@@ -127,6 +129,28 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const [inspectMode, setInspectMode] = useState(false);
   const [inspectedGroup, setInspectedGroup] = useState<string | null>(null);
   const [dfmCheckMode, setDfmCheckMode] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [showUpdatePopup, setShowUpdatePopup] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    checkLatestGitHubVersion(pkg.version).then((info) => {
+      if (!active || !info) return;
+      setUpdateInfo(info);
+      try {
+        const seenKey = 'pudlo3d:seen_update_version';
+        if (localStorage.getItem(seenKey) !== info.latestVersion) {
+          localStorage.setItem(seenKey, info.latestVersion);
+          setShowUpdatePopup(true);
+        }
+      } catch {
+        setShowUpdatePopup(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [nozzleMm, setNozzleMm] = useState(0.4);
   const [overhangPercent, setOverhangPercent] = useState(0);
 
@@ -938,6 +962,19 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
             >
               <Eye size={14} />
             </button>
+
+            {updateInfo && (
+              <a
+                href={updateInfo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hud-btn hud-icon-btn update-badge-btn"
+                title={`Dostępna nowa wersja v${updateInfo.latestVersion} na GitHubie (obecna: v${pkg.version}) — kliknij, aby otworzyć`}
+                aria-label={`Dostępna nowa wersja v${updateInfo.latestVersion}`}
+              >
+                <ArrowUpCircle size={14} />
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -945,6 +982,45 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       {isBuilding && (
         <div className="viewport-progress-bar" role="progressbar" aria-label="Aktualizacja geometrii">
           <div className="viewport-progress-fill" />
+        </div>
+      )}
+
+      {showUpdatePopup && updateInfo && (
+        <div
+          className="update-popup-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="update-popup-title"
+          onClick={() => setShowUpdatePopup(false)}
+        >
+          <div className="update-popup-card" onClick={(e) => e.stopPropagation()}>
+            <div className="update-popup-header">
+              <ArrowUpCircle size={18} />
+              <h3 id="update-popup-title">Dostępna nowa wersja v{updateInfo.latestVersion}</h3>
+            </div>
+            <p className="update-popup-body">
+              Na GitHubie (<code>avn3r90/pudlo3d</code>) pojawiło się nowsze wydanie.
+              Aktualnie używasz wersji <strong>v{pkg.version}</strong>.
+            </p>
+            <div className="update-popup-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowUpdatePopup(false)}
+              >
+                Zamknij
+              </button>
+              <a
+                href={updateInfo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary update-popup-link"
+                onClick={() => setShowUpdatePopup(false)}
+              >
+                Otwórz na GitHubie
+              </a>
+            </div>
+          </div>
         </div>
       )}
 

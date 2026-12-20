@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.97] - 2026-12-20
+### Dodano
+- Dodano automatyczne sprawdzanie dostępności nowszej wersji aplikacji w repozytorium GitHub (`https://github.com/avn3r90/pudlo3d`, `versionCheck.ts`). Gdy na GitHubie pojawi się nowsza wersja niż aktualnie uruchomiona, w prawym górnym pasku narzędzi pojawia się mrugająca ikonka aktualizacji z odnośnikiem do wydania, a przy pierwszym wykryciu nowej wersji wyświetla się jednorazowy popup informacyjny (`Viewport3D.tsx`, `index.css`).
+
 ## [0.0.96] - 2026-12-20
 ### Dodano
 - Dodano **pionowe przegrody wewnętrzne (podział na `1–6` mniejszych komór obok siebie + wysokość `40–100%`)** we wszystkich gotowych modelach **SKÅDIS**: Szufladce uchylnej, Szufladce wysuwanej, Pojemniku modułowym, Pojemniku kompaktowym, Mini-szufladce `40 mm` oraz Wieży obrotowej (`SkadisPresetsSection.tsx`, `skadisReadyModelsBuilder.ts`, `skadisTowerBuilder.ts`).
