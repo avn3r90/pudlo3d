@@ -31,6 +31,8 @@ const DEFAULT_READY = {
     clearance: 0.4,
     tiltAngleDeg: 32,
     antiLiftLock: true,
+    compartments: 1,
+    dividerHeightPercent: 100,
   },
   pullDrawer: {
     width: 85,
@@ -39,6 +41,8 @@ const DEFAULT_READY = {
     wallThickness: 2.0,
     clearance: 0.3,
     includeLockPin: true,
+    compartments: 1,
+    dividerHeightPercent: 100,
   },
   modularBin: {
     width: 60,
@@ -47,6 +51,8 @@ const DEFAULT_READY = {
     frontHeight: 28,
     wallThickness: 2.0,
     interlockSides: true,
+    compartments: 1,
+    dividerHeightPercent: 100,
   },
   compactBox: {
     width: 75,
@@ -55,6 +61,8 @@ const DEFAULT_READY = {
     cornerRadius: 8,
     wallThickness: 2.2,
     frontScoop: false,
+    compartments: 1,
+    dividerHeightPercent: 100,
   },
   miniDrawer: {
     width: 39,
@@ -62,6 +70,8 @@ const DEFAULT_READY = {
     height: 39,
     wallThickness: 1.8,
     clearance: 0.3,
+    compartments: 1,
+    dividerHeightPercent: 100,
   },
   storageTower: {
     side: 'left' as 'left' | 'right',
@@ -72,6 +82,8 @@ const DEFAULT_READY = {
     wallThickness: 2.0,
     clearance: 0.3,
     includeDivider: false,
+    compartments: 1,
+    dividerHeightPercent: 100,
     includeLabel: true,
     antiLiftLock: false,
   },
@@ -202,6 +214,38 @@ export function SkadisPresetsSection({
     });
   };
 
+  const renderCompartmentControls = (
+    compartments: number | undefined,
+    dividerHeightPercent: number | undefined,
+    onChange: (patch: { compartments?: number; dividerHeightPercent?: number }) => void
+  ) => {
+    const count = compartments ?? 1;
+    return (
+      <>
+        <NumberSlider
+          label="Przegródki (komory)"
+          value={count}
+          min={1}
+          max={6}
+          step={1}
+          unit=" szt."
+          onChange={(v) => onChange({ compartments: v })}
+        />
+        {count > 1 && (
+          <NumberSlider
+            label="Wysokość przegródek"
+            value={dividerHeightPercent ?? 100}
+            min={40}
+            max={100}
+            step={5}
+            unit="%"
+            onChange={(v) => onChange({ dividerHeightPercent: v })}
+          />
+        )}
+      </>
+    );
+  };
+
   return (
     <div className="section-stack">
       <div className="section-heading">
@@ -296,6 +340,7 @@ export function SkadisPresetsSection({
             checked={tiltCfg.antiLiftLock !== false}
             onChange={(antiLiftLock) => updateTilt({ antiLiftLock })}
           />
+          {renderCompartmentControls(tiltCfg.compartments, tiltCfg.dividerHeightPercent, updateTilt)}
         </div>
       )}
 
@@ -350,6 +395,11 @@ export function SkadisPresetsSection({
             checked={ready.pullDrawer.includeLockPin}
             onChange={(includeLockPin) => updatePull({ includeLockPin })}
           />
+          {renderCompartmentControls(
+            ready.pullDrawer.compartments,
+            ready.pullDrawer.dividerHeightPercent,
+            updatePull
+          )}
         </div>
       )}
 
@@ -395,6 +445,11 @@ export function SkadisPresetsSection({
             checked={ready.modularBin.interlockSides}
             onChange={(interlockSides) => updateModular({ interlockSides })}
           />
+          {renderCompartmentControls(
+            ready.modularBin.compartments,
+            ready.modularBin.dividerHeightPercent,
+            updateModular
+          )}
         </div>
       )}
 
@@ -447,6 +502,11 @@ export function SkadisPresetsSection({
             checked={ready.compactBox.frontScoop}
             onChange={(frontScoop) => updateCompact({ frontScoop })}
           />
+          {renderCompartmentControls(
+            ready.compactBox.compartments,
+            ready.compactBox.dividerHeightPercent,
+            updateCompact
+          )}
         </div>
       )}
 
@@ -481,7 +541,7 @@ export function SkadisPresetsSection({
               <NumberSlider
                 label="Grubość ścianek"
                 value={miniDrawerCfg.wallThickness}
-                min={1.2}
+                min={1.0}
                 max={3.5}
                 step={0.2}
                 onChange={(wallThickness) => updateMiniDrawer({ wallThickness })}
@@ -495,6 +555,11 @@ export function SkadisPresetsSection({
                 onChange={(clearance) => updateMiniDrawer({ clearance })}
               />
             </>
+          )}
+          {renderCompartmentControls(
+            miniDrawerCfg.compartments,
+            miniDrawerCfg.dividerHeightPercent,
+            updateMiniDrawer
           )}
         </div>
       )}
@@ -573,11 +638,18 @@ export function SkadisPresetsSection({
               />
             </>
           )}
-          <ToggleSwitch
-            label="Przegródka wewnątrz pojemnika"
-            checked={towerCfg.includeDivider}
-            onChange={(includeDivider) => updateTower({ includeDivider })}
-          />
+          {renderCompartmentControls(
+            towerCfg.compartments ?? (towerCfg.includeDivider ? 2 : 1),
+            towerCfg.dividerHeightPercent,
+            (patch) =>
+              updateTower({
+                ...patch,
+                includeDivider:
+                  patch.compartments !== undefined
+                    ? patch.compartments > 1
+                    : towerCfg.includeDivider,
+              })
+          )}
           <ToggleSwitch
             label="Plakietka / etykieta na froncie"
             checked={towerCfg.includeLabel}

@@ -214,14 +214,25 @@ export function buildSkadisTowerParts(
     ]);
     const parts: Manifold[] = [box, sleeve];
 
-    if (cfg.includeDivider) {
-      parts.push(
-        Manifold.cube([wall * 0.85, boxD - 2 * wall, boxH - wall], true).translate([
-          boxShiftX,
-          boxShiftY,
-          wall + (boxH - wall) / 2,
-        ])
-      );
+    const compCount = Math.max(
+      1,
+      Math.min(6, Math.round(cfg.compartments ?? (cfg.includeDivider ? 2 : 1)))
+    );
+    if (compCount > 1) {
+      const innerSpanW = boxW - 2 * wall;
+      const divPct = Math.max(40, Math.min(100, cfg.dividerHeightPercent ?? 100)) / 100;
+      const divH = Math.max(6, (boxH - wall) * divPct);
+      const divW = Math.max(1.0, wall * 0.85);
+      for (let c = 1; c < compCount; c++) {
+        const dx = -innerSpanW / 2 + (innerSpanW * c) / compCount;
+        parts.push(
+          Manifold.cube([divW, boxD - 2 * wall, divH], true).translate([
+            boxShiftX + dx,
+            boxShiftY,
+            wall + divH / 2,
+          ])
+        );
+      }
     }
 
     if (cfg.includeLabel) {

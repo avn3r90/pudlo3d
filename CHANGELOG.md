@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.96] - 2026-12-20
+### Dodano
+- Dodano **pionowe przegrody wewnętrzne (podział na `1–6` mniejszych komór obok siebie + wysokość `40–100%`)** we wszystkich gotowych modelach **SKÅDIS**: Szufladce uchylnej, Szufladce wysuwanej, Pojemniku modułowym, Pojemniku kompaktowym, Mini-szufladce `40 mm` oraz Wieży obrotowej (`SkadisPresetsSection.tsx`, `skadisReadyModelsBuilder.ts`, `skadisTowerBuilder.ts`).
+
 ## [0.0.95] - 2026-12-19
 ### Zmieniono
 - Obniżono minimalną grubość ścianek dla wszystkich gotowych modeli **SKÅDIS** (szufladka uchylna, szufladka wysuwana, pojemnik modułowy, pojemnik kompaktowy i wieża obrotowa) z `1,4–1,6 mm` do **`1,0 mm`** zarówno w suwakach (`SkadisPresetsSection.tsx`), jak i w generatorach (`skadisReadyModelsBuilder.ts`, `skadisTowerBuilder.ts`).

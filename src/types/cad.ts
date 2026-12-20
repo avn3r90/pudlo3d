@@ -268,6 +268,8 @@ export interface BoxParams {
       clearance: number;
       tiltAngleDeg: number;
       antiLiftLock?: boolean;
+      compartments?: number;
+      dividerHeightPercent?: number;
     };
     pullDrawer: {
       width: number;
@@ -276,6 +278,8 @@ export interface BoxParams {
       wallThickness: number;
       clearance: number;
       includeLockPin: boolean;
+      compartments?: number;
+      dividerHeightPercent?: number;
     };
     modularBin: {
       width: number;
@@ -284,6 +288,8 @@ export interface BoxParams {
       frontHeight: number;
       wallThickness: number;
       interlockSides: boolean;
+      compartments?: number;
+      dividerHeightPercent?: number;
     };
     compactBox: {
       width: number;
@@ -292,6 +298,8 @@ export interface BoxParams {
       cornerRadius: number;
       wallThickness: number;
       frontScoop: boolean;
+      compartments?: number;
+      dividerHeightPercent?: number;
     };
     miniDrawer?: {
       width: number;
@@ -299,6 +307,8 @@ export interface BoxParams {
       height: number;
       wallThickness: number;
       clearance: number;
+      compartments?: number;
+      dividerHeightPercent?: number;
     };
     storageTower?: {
       side: 'left' | 'right';
@@ -309,6 +319,8 @@ export interface BoxParams {
       wallThickness: number;
       clearance: number;
       includeDivider: boolean;
+      compartments?: number;
+      dividerHeightPercent?: number;
       includeLabel: boolean;
       antiLiftLock?: boolean;
     };

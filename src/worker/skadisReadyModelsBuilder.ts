@@ -88,6 +88,39 @@ function roundedRectCrossSection(
   return new CrossSection([pts]);
 }
 
+/**
+ * Dodaje pionowe przegrody dzielące wnętrze w poprzek szerokości (X) na `compartments` komór.
+ */
+function addWidthCompartments(
+  api: ManifoldToplevel,
+  mesh: Manifold,
+  compartments: number | undefined,
+  dividerHeightPercent: number | undefined,
+  innerW: number,
+  innerD: number,
+  innerH: number,
+  wall: number,
+  centerY: number,
+  bottomZ: number
+): Manifold {
+  const count = Math.max(1, Math.min(6, Math.round(compartments ?? 1)));
+  if (count <= 1) return mesh;
+  const pct = Math.max(40, Math.min(100, dividerHeightPercent ?? 100)) / 100;
+  const divH = Math.max(6, innerH * pct);
+  const divW = Math.max(1.0, Math.min(wall, 2.2));
+  const { Manifold } = api;
+  const parts: Manifold[] = [mesh];
+  for (let i = 1; i < count; i++) {
+    const x = -innerW / 2 + (innerW * i) / count;
+    parts.push(
+      Manifold.cube([divW, innerD + 0.5, divH], true).translate([x, centerY, bottomZ + divH / 2])
+    );
+  }
+  const merged = Manifold.union(parts);
+  for (const p of parts) p.delete();
+  return merged;
+}
+
 function buildPullDrawer(
   api: ManifoldToplevel,
   params: BoxParams,
@@ -140,6 +173,19 @@ function buildPullDrawer(
   let drawer = dOuter.subtract(dCuts);
   dOuter.delete();
   dCuts.delete();
+
+  drawer = addWidthCompartments(
+    api,
+    drawer,
+    cfg.compartments,
+    cfg.dividerHeightPercent,
+    dW - 2 * wall,
+    dD - 2 * wall,
+    dH - wall,
+    wall,
+    0,
+    wall
+  );
 
   let lockPin: Manifold | null = cfg.includeLockPin ? buildSkadisLockPin(api, params) : null;
 
@@ -214,6 +260,19 @@ function buildModularBin(
   outer.delete();
   inner.delete();
 
+  bin = addWidthCompartments(
+    api,
+    bin,
+    cfg.compartments,
+    cfg.dividerHeightPercent,
+    W - 2 * wall,
+    D - 2 * wall,
+    H - wall,
+    wall,
+    0,
+    wall
+  );
+
   // Opcjonalne boczne zamki (jaskółczy ogon: wypustka po +X, gniazdo po -X)
   if (cfg.interlockSides) {
     const keyH = Math.min(H - 8, 26);
@@ -273,6 +332,19 @@ function buildCompactBox(
   outer.delete();
   inner.delete();
 
+  box = addWidthCompartments(
+    api,
+    box,
+    cfg.compartments,
+    cfg.dividerHeightPercent,
+    W - 2 * wall,
+    D - 2 * wall,
+    H - wall,
+    wall,
+    0,
+    wall
+  );
+
   if (cfg.frontScoop) {
     const scoopW = Math.min(W * 0.55, 42);
     const scoopH = Math.min(H * 0.35, 16);
@@ -313,7 +385,7 @@ function buildMiniDrawer(
   const W = Math.max(30, cfg.width);
   const D = Math.max(35, cfg.depth);
   const H = Math.max(30, cfg.height);
-  const wall = Math.max(1.2, Math.min(3.5, cfg.wallThickness));
+  const wall = Math.max(1.0, Math.min(3.5, cfg.wallThickness));
   const clr = Math.max(0.15, Math.min(0.8, cfg.clearance));
 
   // Obudowa 1-slotowa (domyślnie 39×60×39 mm) z pojedynczym hakiem SKÅDIS
@@ -344,6 +416,19 @@ function buildMiniDrawer(
   let drawer = dOuter.subtract(dInner);
   dOuter.delete();
   dInner.delete();
+
+  drawer = addWidthCompartments(
+    api,
+    drawer,
+    cfg.compartments,
+    cfg.dividerHeightPercent,
+    dW - 2 * wall,
+    dD - 2 * wall,
+    dH - wall,
+    wall,
+    0,
+    wall
+  );
 
   const pullTab = Manifold.cube([Math.min(dW * 0.5, 18), 3.0, 4.0], true).translate([
     0,
@@ -674,6 +759,37 @@ function buildTiltDrawer(
 
   const unionList: Manifold[] = [drawer, flangeTrimmed, pinL, pinR, guideL, guideR];
   if (frontTopLip) unionList.push(frontTopLip);
+
+  const compCount = Math.max(1, Math.min(6, Math.round(cfg.compartments ?? 1)));
+  if (compCount > 1) {
+    const cavityW = innerW - 2 * wall;
+    const divPct = Math.max(40, Math.min(100, cfg.dividerHeightPercent ?? 100)) / 100;
+    const divTopZ = botZ + wall + Math.max(6, (dH - botZ - wall) * divPct);
+    const divW = Math.max(1.0, Math.min(wall, 2.2));
+    const rearChamZ = botZ + wall + cham * 0.7;
+    const divPts: Vec2[] = [
+      [dFrontY + wall - 0.3, botZ + wall - 0.3],
+      [dBackY - cham - wall * 0.5, botZ + wall - 0.3],
+    ];
+    if (divTopZ > rearChamZ + 0.2) {
+      divPts.push([dBackY - wall + 0.3, rearChamZ]);
+    }
+    divPts.push([dBackY - wall + 0.3, divTopZ], [dFrontY + wall - 0.3, divTopZ]);
+    const divCS = new CrossSection([divPts]);
+    const divRaw = divCS.extrude(divW);
+    divCS.delete();
+    const divBase = divRaw
+      .translate([0, 0, -divW / 2])
+      .rotate([90, 0, 0])
+      .rotate([0, 0, 90]);
+    divRaw.delete();
+    for (let i = 1; i < compCount; i++) {
+      const dx = -cavityW / 2 + (cavityW * i) / compCount;
+      unionList.push(divBase.translate([dx, 0, 0]));
+    }
+    divBase.delete();
+  }
+
   const drawerFull = Manifold.union(unionList);
   for (const m of unionList) m.delete();
   drawer = drawerFull;
