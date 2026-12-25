@@ -70,14 +70,14 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.0.98` (2026-12-25)
+- Dodano **otwory wentylacyjne w pokrywkach** (paski od `0,5 mm` w kierunkach X / Y / 45° lub drobne dziurki, z wyborem rozmieszczenia i automatycznym omijaniem strefy uchwytu).
+
 ### `v0.0.97` (2026-12-20)
 - Dodano sprawdzanie nowszej wersji na GitHubie (`avn3r90/pudlo3d`) z mrugającą ikonką aktualizacji w prawym górnym pasku narzędzi oraz jednorazowym popupem przy pierwszym wykryciu nowej wersji.
 
 ### `v0.0.96` (2026-12-20)
 - Dodano **pionowe przegrody wewnętrzne (`1–6` komór + wysokość `40–100%`)** we wszystkich gotowych modelach **SKÅDIS** (szufladki, pojemniki i wieża obrotowa).
-
-### `v0.0.95` (2026-12-19)
-- Obniżono minimalną grubość ścianek dla gotowych modeli **SKÅDIS** do **`1,0 mm`** (suwaki i generatory 3D).
 
 ---
 

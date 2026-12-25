@@ -12,6 +12,7 @@ import { validateBoxParams } from '../utils/validation';
 import { buildPattern2D } from './patternBuilder';
 import { buildSkadisParts, computeSkadisAnchors, maskSkadisZones2D } from './skadisBuilder';
 import { buildLidHandleManifold } from './handleBuilder';
+import { buildLidVentilationManifold } from './lidVentilationBuilder';
 import { buildSplit5Parts } from './splitBoxBuilder';
 import { applyScrewClosure } from './screwBuilder';
 import { buildHingeLidParts } from './hingeBuilder';
@@ -1708,6 +1709,17 @@ function buildGeometry(
         }
       }
       lidManifold = curLid;
+    }
+
+    // Otwory wentylacyjne w pokrywce (paski / dziurki z ominięciem uchwytu)
+    if (lidManifold && params.lidVentilation?.enabled) {
+      const ventCut = buildLidVentilationManifold(api, params, dimensions, lidTopZ);
+      if (ventCut) {
+        const nextLid = lidManifold.subtract(ventCut);
+        lidManifold.delete();
+        ventCut.delete();
+        lidManifold = nextLid;
+      }
     }
 
     // Uchwyt pokrywki

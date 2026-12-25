@@ -128,6 +128,10 @@ export function mergeWithDefaultParams(raw: unknown): BoxParams {
       ...DEFAULT_BOX_PARAMS.lidHandle,
       ...(obj.lidHandle ?? {}),
     },
+    lidVentilation: {
+      ...DEFAULT_BOX_PARAMS.lidVentilation!,
+      ...(obj.lidVentilation ?? {}),
+    },
     textEngrave: {
       ...DEFAULT_BOX_PARAMS.textEngrave,
       ...(obj.textEngrave ?? {}),

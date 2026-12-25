@@ -34,6 +34,18 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
     offsetX: 0,
     offsetY: 0,
   },
+  lidVentilation: {
+    enabled: false,
+    shape: 'slots',
+    direction: 'x',
+    layout: 'full',
+    width: 1.5,
+    slotLength: 0,
+    countPerRow: 3,
+    rows: 6,
+    gap: 3.0,
+    margin: 4,
+  },
 
   dividersEnabled: false,
   dividerCols: 2,

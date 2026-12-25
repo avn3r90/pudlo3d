@@ -2,6 +2,14 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.98] - 2026-12-25
+### Dodano
+- Dodano **otwory wentylacyjne w pokrywkach** (`lidVentilationBuilder.ts`, `LidSection.tsx`):
+  - wybór kształtu: **Paski (szczeliny)** od `0,5 mm` szerokości lub **Drobne dziurki** (okrągłe od `0,5 mm`),
+  - kierunek pasków: **Poziomo (X)**, **Pionowo (Y)**, **Skos 45°**,
+  - rozmieszczenie: **Cała pokrywka**, **Centrum**, **Po bokach** z regulacją ilości w rzędzie (`1–20`), liczby rzędów (`1–20`), długości paska (`0 = auto`), odstępu i marginesu od krawędzi,
+  - **automatyczne omijanie strefy uchwytu pokrywki** (`+4 mm` zapasu) oraz kodu QR, aby otwory nigdy nie kolidowały z uchwytem.
+
 ## [0.0.97] - 2026-12-20
 ### Dodano
 - Dodano automatyczne sprawdzanie dostępności nowszej wersji aplikacji w repozytorium GitHub (`https://github.com/avn3r90/pudlo3d`, `versionCheck.ts`). Gdy na GitHubie pojawi się nowsza wersja niż aktualnie uruchomiona, w prawym górnym pasku narzędzi pojawia się mrugająca ikonka aktualizacji z odnośnikiem do wydania, a przy pierwszym wykryciu nowej wersji wyświetla się jednorazowy popup informacyjny (`Viewport3D.tsx`, `index.css`).

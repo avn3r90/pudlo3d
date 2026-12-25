@@ -80,6 +80,23 @@ export interface LidHandleSettings {
   offsetY: number;
 }
 
+export type LidVentilationShape = 'slots' | 'holes';
+export type LidVentilationDirection = 'x' | 'y' | 'diag45';
+export type LidVentilationLayout = 'full' | 'center' | 'sides';
+
+export interface LidVentilationSettings {
+  enabled: boolean;
+  shape: LidVentilationShape;
+  direction: LidVentilationDirection;
+  layout: LidVentilationLayout;
+  width: number;
+  slotLength: number;
+  countPerRow: number;
+  rows: number;
+  gap: number;
+  margin: number;
+}
+
 export type SkadisMountMode = 'slide_in' | 'integrated';
 
 export interface SkadisSettings {
@@ -150,6 +167,7 @@ export interface BoxParams {
   lidLipWidth: number;
   lidDetent: boolean;
   lidHandle: LidHandleSettings;
+  lidVentilation?: LidVentilationSettings;
 
   // Etap 2: Organizer z przegrodami
   dividersEnabled: boolean;
