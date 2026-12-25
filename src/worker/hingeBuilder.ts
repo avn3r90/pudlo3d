@@ -26,15 +26,20 @@ export function buildHingeLidParts(
   const { lidThickness, lidClearance, lidDetent } = params;
 
   const clr = Math.max(0.1, lidClearance);
-  const backY = outerDepth / 2;
-  const frontY = -outerDepth / 2;
+  const side = params.lidSide ?? 'front';
+  const angleDeg = side === 'back' ? 180 : side === 'left' ? -90 : side === 'right' ? 90 : 0;
+  const isSideLR = side === 'left' || side === 'right';
+  const effW = isSideLR ? outerDepth : outerWidth;
+  const effD = isSideLR ? outerWidth : outerDepth;
+  const backY = effD / 2;
+  const frontY = -effD / 2;
   const pivotY = backY + 3.6;
   const pivotZ = outerHeight - 2.0;
 
   // Rozmieszczenie 1 (wąskie pudełko) lub 2 (szersze pudełko) zawiasów symetrycznie na tylnej ściance
   const hingeXs =
-    outerWidth >= 68
-      ? [-Math.min(outerWidth * 0.28, outerWidth / 2 - 18), Math.min(outerWidth * 0.28, outerWidth / 2 - 18)]
+    effW >= 68
+      ? [-Math.min(effW * 0.28, effW / 2 - 18), Math.min(effW * 0.28, effW / 2 - 18)]
       : [0];
 
   const armW = 8.0;
@@ -91,7 +96,7 @@ export function buildHingeLidParts(
 
   // Opcjonalny przedni zatrzask na pudełku (-Y)
   if (lidDetent) {
-    const latchW = Math.min(18, Math.max(10, outerWidth * 0.2));
+    const latchW = Math.min(18, Math.max(10, effW * 0.2));
     // Mały nosek zatrzaskowy ze skosem 45° od spodu (bez podpór)
     const latchPts: Vec2[] = [
       [0.4, -5.0],
@@ -119,13 +124,17 @@ export function buildHingeLidParts(
     boxAddParts.push(latchBox);
   }
 
-  const boxAdd = boxAddParts.length === 1 ? boxAddParts[0] : Manifold.union(boxAddParts);
+  const boxAddRaw = boxAddParts.length === 1 ? boxAddParts[0] : Manifold.union(boxAddParts);
   if (boxAddParts.length > 1) {
     for (const p of boxAddParts) p.delete();
   }
+  const boxAdd = angleDeg !== 0 ? boxAddRaw.rotate([0, 0, angleDeg]) : boxAddRaw;
+  if (angleDeg !== 0) boxAddRaw.delete();
 
   // 2. Pokrywka (w układzie zamkniętym: dekiel na z = outerHeight .. outerHeight + lidThickness)
-  let lid = outerSection.extrude(lidThickness).translate([0, 0, outerHeight]);
+  const effSec = angleDeg !== 0 ? outerSection.rotate(-angleDeg) : outerSection;
+  let lid = effSec.extrude(lidThickness).translate([0, 0, outerHeight]);
+  if (angleDeg !== 0) effSec.delete();
 
   // Ramiona zawiasu na tylnej krawędzi pokrywki + czopy stożkowe
   const lidParts: Manifold[] = [lid];
@@ -146,7 +155,7 @@ export function buildHingeLidParts(
 
   // Elastyczny przedni języczek zatrzasku na pokrywce (-Y)
   if (lidDetent) {
-    const tabW = Math.min(18, Math.max(10, outerWidth * 0.2));
+    const tabW = Math.min(18, Math.max(10, effW * 0.2));
     const tabDrop = 6.2;
     const tabT = 1.6;
     const tabBar = Manifold.cube([tabW, tabT, tabDrop], true).translate([
@@ -165,7 +174,8 @@ export function buildHingeLidParts(
 
   const lidCombined = Manifold.union(lidParts);
   for (const p of lidParts) p.delete();
-  lid = lidCombined;
+  lid = angleDeg !== 0 ? lidCombined.rotate([0, 0, angleDeg]) : lidCombined;
+  if (angleDeg !== 0) lidCombined.delete();
   void viewMode;
 
   return {

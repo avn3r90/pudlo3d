@@ -83,6 +83,7 @@ export interface LidHandleSettings {
 export type LidVentilationShape = 'slots' | 'holes';
 export type LidVentilationDirection = 'x' | 'y' | 'diag45';
 export type LidVentilationLayout = 'full' | 'center' | 'sides';
+export type LidSide = 'front' | 'back' | 'left' | 'right';
 
 export interface LidVentilationSettings {
   enabled: boolean;
@@ -166,6 +167,7 @@ export interface BoxParams {
   lidSkirtHeight: number;
   lidLipWidth: number;
   lidDetent: boolean;
+  lidSide?: LidSide;
   lidHandle: LidHandleSettings;
   lidVentilation?: LidVentilationSettings;
 

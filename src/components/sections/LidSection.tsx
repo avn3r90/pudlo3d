@@ -1,6 +1,7 @@
 import React from 'react';
 import type {
   BoxParams,
+  LidSide,
   LidType,
   LidVentilationDirection,
   LidVentilationLayout,
@@ -140,15 +141,43 @@ export const LidSection: React.FC<LidSectionProps> = ({
           {(params.lidType === 'sliding' ||
             params.lidType === 'sliding_dovetail' ||
             params.lidType === 'hinge') && (
-            <ToggleSwitch
-              label={
-                params.lidType === 'hinge'
-                  ? 'Przedni zatrzask (bez śrubek)'
-                  : 'Zapadka zatrzaskowa (blokada)'
-              }
-              checked={params.lidDetent}
-              onChange={(v) => update('lidDetent', v)}
-            />
+            <>
+              <ToggleSwitch
+                label={
+                  params.lidType === 'hinge'
+                    ? 'Przedni zatrzask (bez śrubek)'
+                    : 'Zapadka zatrzaskowa (blokada)'
+                }
+                checked={params.lidDetent}
+                onChange={(v) => update('lidDetent', v)}
+              />
+              <div className="sub-group">
+                <span className="field-label">
+                  {params.lidType === 'hinge'
+                    ? 'Strona zatrzasku (zawias po przeciwnej)'
+                    : 'Strona wsuwania pokrywki'}
+                </span>
+                <div className="segmented-2">
+                  {(
+                    [
+                      { value: 'front', label: 'Przód (-Y)' },
+                      { value: 'back', label: 'Tył (+Y)' },
+                      { value: 'left', label: 'Lewo (-X)' },
+                      { value: 'right', label: 'Prawo (+X)' },
+                    ] as { value: LidSide; label: string }[]
+                  ).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className={(params.lidSide ?? 'front') === opt.value ? 'active' : ''}
+                      onClick={() => update('lidSide', opt.value)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
 
           {(params.lidType === 'overfit' || params.lidType === 'screw') && (

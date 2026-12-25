@@ -117,6 +117,19 @@ function maskDividerStrips2D(
   return result;
 }
 
+function getLidSideAngle(side?: BoxParams['lidSide']): number {
+  switch (side) {
+    case 'back':
+      return 180;
+    case 'left':
+      return -90;
+    case 'right':
+      return 90;
+    default:
+      return 0;
+  }
+}
+
 function positionLidManifold(
   lid: Manifold,
   params: BoxParams,
@@ -139,18 +152,25 @@ function positionLidManifold(
   }
 
   if (lidType === 'hinge') {
-    const pivotY = outerDepth / 2 + 3.6;
+    const angleDeg = getLidSideAngle(params.lidSide);
+    const isSideLR = params.lidSide === 'left' || params.lidSide === 'right';
+    const pivotY = (isSideLR ? outerWidth : outerDepth) / 2 + 3.6;
     const pivotZ = dimensions.outerHeight - 2.0;
     if (viewMode === 'assembled') {
       return lid;
     }
     if (viewMode === 'exploded') {
-      const toOrigin = lid.translate([0, -pivotY, -pivotZ]);
+      const canonical = angleDeg !== 0 ? lid.rotate([0, 0, -angleDeg]) : lid;
+      const toOrigin = canonical.translate([0, -pivotY, -pivotZ]);
+      if (angleDeg !== 0) canonical.delete();
       const rotated = toOrigin.rotate([-105, 0, 0]);
       const reopened = rotated.translate([0, pivotY, pivotZ]);
       toOrigin.delete();
       rotated.delete();
-      return reopened;
+      if (angleDeg === 0) return reopened;
+      const finalMesh = reopened.rotate([0, 0, angleDeg]);
+      reopened.delete();
+      return finalMesh;
     }
     const flipped = lid.rotate([180, 0, 0]);
     const extraPatternZ =
@@ -202,32 +222,43 @@ function positionLidManifold(
   }
 
   // sliding / sliding_dovetail
+  const angleDeg = getLidSideAngle(params.lidSide);
+  const isSideLR = params.lidSide === 'left' || params.lidSide === 'right';
+  const sInnerW = isSideLR ? innerDepth : innerWidth;
+  const sInnerD = isSideLR ? innerWidth : innerDepth;
+  const sOuterD = isSideLR ? outerWidth : outerDepth;
+  const rad = (angleDeg * Math.PI) / 180;
+
   if (lidType === 'sliding_dovetail') {
     const doveDepth = Math.min(lidThickness * 0.85, wallThickness * 0.55);
     const zLidBottom = dimensions.outerHeight - lidThickness;
-    const lidD = innerDepth + doveDepth * 0.6 + wallThickness - lidClearance;
-    if (viewMode === 'assembled') {
-      return lid.translate([0, (lidD - outerDepth) / 2, zLidBottom]);
+    const lidD = sInnerD + doveDepth * 0.6 + wallThickness - lidClearance;
+    const dy =
+      viewMode === 'assembled'
+        ? (lidD - sOuterD) / 2
+        : (lidD - sOuterD) / 2 - sOuterD * 0.65;
+    if (viewMode === 'assembled' || viewMode === 'exploded') {
+      return lid.translate([-dy * Math.sin(rad), dy * Math.cos(rad), zLidBottom]);
     }
-    if (viewMode === 'exploded') {
-      return lid.translate([0, (lidD - outerDepth) / 2 - outerDepth * 0.65, zLidBottom]);
-    }
-    return lid.translate([outerWidth / 2 + lidOuterWidth / 2 + 15, 0, 0]);
+    const printSpanX = isSideLR ? lidD : lidOuterWidth;
+    return lid.translate([outerWidth / 2 + printSpanX / 2 + 15, 0, 0]);
   }
 
   const topLip = 1.6;
   const grooveDepth = wallThickness * 0.5;
   const zLidBottom = dimensions.outerHeight - topLip - lidThickness;
-  const lidW = innerWidth + 2 * (grooveDepth - lidClearance);
-  const lidD = innerDepth + grooveDepth + wallThickness - lidClearance;
+  const lidW = sInnerW + 2 * (grooveDepth - lidClearance);
+  const lidD = sInnerD + grooveDepth + wallThickness - lidClearance;
 
-  if (viewMode === 'assembled') {
-    return lid.translate([0, (lidD - outerDepth) / 2, zLidBottom]);
+  if (viewMode === 'assembled' || viewMode === 'exploded') {
+    const dy =
+      viewMode === 'assembled'
+        ? (lidD - sOuterD) / 2
+        : (lidD - sOuterD) / 2 - sOuterD * 0.65;
+    return lid.translate([-dy * Math.sin(rad), dy * Math.cos(rad), zLidBottom]);
   }
-  if (viewMode === 'exploded') {
-    return lid.translate([0, (lidD - outerDepth) / 2 - outerDepth * 0.65, zLidBottom]);
-  }
-  return lid.translate([outerWidth / 2 + lidW / 2 + 15, 0, 0]);
+  const printSpanX = isSideLR ? lidD : lidW;
+  return lid.translate([outerWidth / 2 + printSpanX / 2 + 15, 0, 0]);
 }
 
 function buildGeometry(
@@ -481,29 +512,37 @@ function buildGeometry(
 
     wallOverlapSec.delete();
   } else if (lidType === 'sliding') {
+    const lidSideAngle = getLidSideAngle(params.lidSide);
+    const isSideLR = params.lidSide === 'left' || params.lidSide === 'right';
+    const sInnerW = isSideLR ? innerDepth : innerWidth;
+    const sInnerD = isSideLR ? innerWidth : innerDepth;
+    const sOuterD = isSideLR ? outerWidth : outerDepth;
+
     const topLip = 1.6;
     const grooveDepth = wallThickness * 0.5;
     const zLidBottom = outerHeight - topLip - lidThickness;
     const slotH = lidThickness + lidClearance;
 
-    const grooveW = innerWidth + 2 * grooveDepth;
-    const grooveD = innerDepth + grooveDepth + wallThickness + 1;
+    const grooveW = sInnerW + 2 * grooveDepth;
+    const grooveD = sInnerD + grooveDepth + wallThickness + 1;
     const grooveRaw = Manifold.cube([grooveW, grooveD, slotH], false);
     const grooveBox = grooveRaw.translate([
       -grooveW / 2,
-      -outerDepth / 2 - 1,
+      -sOuterD / 2 - 1,
       zLidBottom - lidClearance * 0.5,
     ]);
 
-    const frontCutW = innerWidth + 2 * (grooveDepth - lidClearance);
+    const frontCutW = sInnerW + 2 * (grooveDepth - lidClearance);
     const frontCutRaw = Manifold.cube([frontCutW, wallThickness + 2, topLip + lidThickness + 2], false);
     const frontCut = frontCutRaw.translate([
       -frontCutW / 2,
-      -outerDepth / 2 - 1,
+      -sOuterD / 2 - 1,
       zLidBottom - lidClearance * 0.5,
     ]);
 
-    const cutCombined = grooveBox.add(frontCut);
+    const cutRaw = grooveBox.add(frontCut);
+    const cutCombined = lidSideAngle !== 0 ? cutRaw.rotate([0, 0, lidSideAngle]) : cutRaw;
+    if (lidSideAngle !== 0) cutRaw.delete();
     const nextBox = boxManifold.subtract(cutCombined);
     boxManifold.delete();
     boxManifold = nextBox;
@@ -516,13 +555,15 @@ function buildGeometry(
 
     // Zapadka zatrzaskowa po bokach prowadnicy (zabezpiecza przed samoczynnym wysunięciem)
     if (params.lidDetent) {
-      const lidW = innerWidth + 2 * (grooveDepth - lidClearance);
-      const detY = -outerDepth / 2 + 8;
+      const lidW = sInnerW + 2 * (grooveDepth - lidClearance);
+      const detY = -sOuterD / 2 + 8;
       const detZ = zLidBottom + lidThickness * 0.5;
       const detX = lidW / 2 + lidClearance - 1.1;
       const pL = Manifold.sphere(1.65, 16).translate([-detX, detY, detZ]);
       const pR = Manifold.sphere(1.65, 16).translate([detX, detY, detZ]);
-      const pBoth = pL.add(pR);
+      const pRaw = pL.add(pR);
+      const pBoth = lidSideAngle !== 0 ? pRaw.rotate([0, 0, lidSideAngle]) : pRaw;
+      if (lidSideAngle !== 0) pRaw.delete();
       const withDetent = boxManifold.subtract(pBoth);
       boxManifold.delete();
       pL.delete();
@@ -531,6 +572,12 @@ function buildGeometry(
       boxManifold = withDetent;
     }
   } else if (lidType === 'sliding_dovetail') {
+    const lidSideAngle = getLidSideAngle(params.lidSide);
+    const isSideLR = params.lidSide === 'left' || params.lidSide === 'right';
+    const sInnerW = isSideLR ? innerDepth : innerWidth;
+    const sInnerD = isSideLR ? innerWidth : innerDepth;
+    const sOuterD = isSideLR ? outerWidth : outerDepth;
+
     // Wewnętrzny próg podtrzymujący pokrywkę ze skosem 45° (bez podpór) + skośne prowadnice jaskółczy ogon
     const doveDepth = Math.min(lidThickness * 0.85, wallThickness * 0.55);
     const zLidBottom = outerHeight - lidThickness;
@@ -574,9 +621,9 @@ function buildGeometry(
     }
     wallOverlapSec.delete();
 
-    // Wycięcie jaskółczego ogona w lewej i prawej ściance oraz otwarcie przedniej ścianki (-Y)
-    const botHW = innerWidth / 2 + doveDepth;
-    const topHW = innerWidth / 2;
+    // Wycięcie jaskółczego ogona w lewej i prawej ściance oraz otwarcie wybranej ścianki
+    const botHW = sInnerW / 2 + doveDepth;
+    const topHW = sInnerW / 2;
     const dovePts: Vec2[] = [
       [-botHW, zLidBottom - 0.1],
       [botHW, zLidBottom - 0.1],
@@ -584,14 +631,17 @@ function buildGeometry(
       [-topHW, outerHeight + 0.5],
     ];
     const doveSec = new CrossSection([dovePts]);
-    const doveLen = innerDepth + doveDepth * 0.6 + wallThickness + 1;
+    const doveLen = sInnerD + doveDepth * 0.6 + wallThickness + 1;
     const doveRaw = doveSec.extrude(doveLen);
     doveSec.delete();
     // Obrót z XY -> XZ (extrude po -Y)
     const doveRot = doveRaw.rotate([90, 0, 0]);
     doveRaw.delete();
-    const doveMoved = doveRot.translate([0, -outerDepth / 2 + doveLen - 1, 0]);
+    const doveMovedRaw = doveRot.translate([0, -sOuterD / 2 + doveLen - 1, 0]);
     doveRot.delete();
+    const doveMoved =
+      lidSideAngle !== 0 ? doveMovedRaw.rotate([0, 0, lidSideAngle]) : doveMovedRaw;
+    if (lidSideAngle !== 0) doveMovedRaw.delete();
 
     const nextBox = boxManifold.subtract(doveMoved);
     boxManifold.delete();
@@ -599,13 +649,15 @@ function buildGeometry(
     boxManifold = nextBox;
 
     if (params.lidDetent) {
-      const botHW = innerWidth / 2 + doveDepth - lidClearance;
-      const detY = -outerDepth / 2 + 8;
+      const botHW = sInnerW / 2 + doveDepth - lidClearance;
+      const detY = -sOuterD / 2 + 8;
       const detZ = zLidBottom + lidThickness * 0.45;
       const detX = botHW + lidClearance - 1.1;
       const pL = Manifold.sphere(1.65, 16).translate([-detX, detY, detZ]);
       const pR = Manifold.sphere(1.65, 16).translate([detX, detY, detZ]);
-      const pBoth = pL.add(pR);
+      const pRaw = pL.add(pR);
+      const pBoth = lidSideAngle !== 0 ? pRaw.rotate([0, 0, lidSideAngle]) : pRaw;
+      if (lidSideAngle !== 0) pRaw.delete();
       const withDetent = boxManifold.subtract(pBoth);
       boxManifold.delete();
       pL.delete();
@@ -1413,11 +1465,17 @@ function buildGeometry(
       lidBaseSec = hingeRes.lidBaseSec;
       lidTopZ = hingeRes.lidTopZ;
     } else if (lidType === 'sliding') {
+      const lidSideAngle = getLidSideAngle(params.lidSide);
+      const isSideLR = params.lidSide === 'left' || params.lidSide === 'right';
+      const sInnerW = isSideLR ? innerDepth : innerWidth;
+      const sInnerD = isSideLR ? innerWidth : innerDepth;
       const grooveDepth = wallThickness * 0.5;
-      const lidW = innerWidth + 2 * (grooveDepth - lidClearance);
-      const lidD = innerDepth + grooveDepth + wallThickness - lidClearance;
-      lidBaseSec = CrossSection.square([lidW, lidD], true);
-      lidManifold = lidBaseSec.extrude(lidThickness);
+      const lidW = sInnerW + 2 * (grooveDepth - lidClearance);
+      const lidD = sInnerD + grooveDepth + wallThickness - lidClearance;
+      const baseSecRaw = CrossSection.square([lidW, lidD], true);
+      lidManifold = baseSecRaw.extrude(lidThickness);
+      lidBaseSec = lidSideAngle !== 0 ? baseSecRaw.rotate(lidSideAngle) : baseSecRaw;
+      if (lidSideAngle !== 0) baseSecRaw.delete();
 
       if (params.lidDetent) {
         const detY = -lidD / 2 + 8;
@@ -1433,11 +1491,20 @@ function buildGeometry(
         bBoth.delete();
         lidManifold = withBump;
       }
+      if (lidSideAngle !== 0) {
+        const rotLid = lidManifold.rotate([0, 0, lidSideAngle]);
+        lidManifold.delete();
+        lidManifold = rotLid;
+      }
     } else if (lidType === 'sliding_dovetail') {
+      const lidSideAngle = getLidSideAngle(params.lidSide);
+      const isSideLR = params.lidSide === 'left' || params.lidSide === 'right';
+      const sInnerW = isSideLR ? innerDepth : innerWidth;
+      const sInnerD = isSideLR ? innerWidth : innerDepth;
       const doveDepth = Math.min(lidThickness * 0.85, wallThickness * 0.55);
-      const botHW = innerWidth / 2 + doveDepth - lidClearance;
-      const topHW = Math.max(2, innerWidth / 2 - lidClearance);
-      const lidD = innerDepth + doveDepth * 0.6 + wallThickness - lidClearance;
+      const botHW = sInnerW / 2 + doveDepth - lidClearance;
+      const topHW = Math.max(2, sInnerW / 2 - lidClearance);
+      const lidD = sInnerD + doveDepth * 0.6 + wallThickness - lidClearance;
       const dovePts: Vec2[] = [
         [-botHW, 0],
         [botHW, 0],
@@ -1449,7 +1516,9 @@ function buildGeometry(
       lidProf.delete();
       lidManifold = rawLid.rotate([90, 0, 0]);
       rawLid.delete();
-      lidBaseSec = CrossSection.square([topHW * 2, lidD], true);
+      const baseSecRaw = CrossSection.square([topHW * 2, lidD], true);
+      lidBaseSec = lidSideAngle !== 0 ? baseSecRaw.rotate(lidSideAngle) : baseSecRaw;
+      if (lidSideAngle !== 0) baseSecRaw.delete();
 
       if (params.lidDetent) {
         const detY = -lidD / 2 + 8;
@@ -1464,6 +1533,11 @@ function buildGeometry(
         bR.delete();
         bBoth.delete();
         lidManifold = withBump;
+      }
+      if (lidSideAngle !== 0) {
+        const rotLid = lidManifold.rotate([0, 0, lidSideAngle]);
+        lidManifold.delete();
+        lidManifold = rotLid;
       }
     }
 

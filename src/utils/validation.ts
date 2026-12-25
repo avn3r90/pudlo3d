@@ -25,6 +25,7 @@ export const DEFAULT_BOX_PARAMS: BoxParams = {
   lidSkirtHeight: 10.0,
   lidLipWidth: 1.6,
   lidDetent: true,
+  lidSide: 'front',
   lidHandle: {
     enabled: false,
     shape: 'arch',

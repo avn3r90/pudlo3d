@@ -2,6 +2,10 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.0.99] - 2026-12-25
+### Dodano
+- Dodano wybór **strony wsuwania / zatrzasku pokrywki (`lidSide`: Przód / Tył / Lewo / Prawo)** dla pokrywek **Wsuwana**, **Jaskółczy ogon** oraz **Zawias (bez śrubek)** (`LidSection.tsx`, `cad.worker.ts`, `hingeBuilder.ts`, `types/cad.ts`). Automatycznie obraca prowadnice, zapadkę zatrzaskową (`lidDetent`), zawias oraz kierunek otwierania w trybie *Rozłożone*.
+
 ## [0.0.98] - 2026-12-25
 ### Dodano
 - Dodano **otwory wentylacyjne w pokrywkach** (`lidVentilationBuilder.ts`, `LidSection.tsx`):
