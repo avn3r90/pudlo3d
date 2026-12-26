@@ -104,14 +104,14 @@ export function buildToleranceTestParts(
       const sw = stemW + c * 2;
       const hw = headW + c * 2;
       const pts: Vec2[] = [
-        [-sw / 2, blockD / 2 + 0.5],
-        [sw / 2, blockD / 2 + 0.5],
-        [sw / 2, blockD / 2 - neckD - c],
-        [hw / 2, blockD / 2 - neckD - c],
-        [hw / 2, blockD / 2 - neckD - headD - c * 2],
-        [-hw / 2, blockD / 2 - neckD - headD - c * 2],
-        [-hw / 2, blockD / 2 - neckD - c],
         [-sw / 2, blockD / 2 - neckD - c],
+        [-hw / 2, blockD / 2 - neckD - c],
+        [-hw / 2, blockD / 2 - neckD - headD - c * 2],
+        [hw / 2, blockD / 2 - neckD - headD - c * 2],
+        [hw / 2, blockD / 2 - neckD - c],
+        [sw / 2, blockD / 2 - neckD - c],
+        [sw / 2, blockD / 2 + 0.5],
+        [-sw / 2, blockD / 2 + 0.5],
       ];
       const cut = extrudePolygon(api, pts, blockH + 1).translate([cx, 0, -0.5]);
       const next = base.subtract(cut);
@@ -147,10 +147,10 @@ export function buildToleranceTestParts(
       const c = clearances[i];
       const cx = slotCentersX[i];
       const pts: Vec2[] = [
-        [-(neckW / 2 + c), blockD / 2 + 0.5],
-        [neckW / 2 + c, blockD / 2 + 0.5],
-        [tailW / 2 + c, blockD / 2 - depth - c],
         [-(tailW / 2 + c), blockD / 2 - depth - c],
+        [tailW / 2 + c, blockD / 2 - depth - c],
+        [neckW / 2 + c, blockD / 2 + 0.5],
+        [-(neckW / 2 + c), blockD / 2 + 0.5],
       ];
       const cut = extrudePolygon(api, pts, blockH + 1).translate([cx, 0, -0.5]);
       const next = base.subtract(cut);

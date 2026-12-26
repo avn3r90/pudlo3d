@@ -157,7 +157,7 @@ export function buildSkadisTowerParts(
     }
   }
 
-  let towerRaw = Manifold.union(towerParts);
+  const towerRaw = Manifold.union(towerParts);
   for (const p of towerParts) p.delete();
 
   // Otwór przelotowy na pionowy trzpień Pivot w podstawie i daszku
@@ -166,7 +166,7 @@ export function buildSkadisTowerParts(
     pivotY,
     totalH / 2,
   ]);
-  let tower = towerRaw.subtract(towerHole);
+  const tower = towerRaw.subtract(towerHole);
   towerRaw.delete();
   towerHole.delete();
 
@@ -202,7 +202,7 @@ export function buildSkadisTowerParts(
       .translate([boxShiftX, boxShiftY, wall]);
     innerCS.delete();
 
-    let box = outer.subtract(inner);
+    const box = outer.subtract(inner);
     outer.delete();
     inner.delete();
 

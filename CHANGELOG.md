@@ -2,6 +2,22 @@
 
 Wszystkie istotne zmiany w projekcie **pudlo3d** są dokumentowane w tym pliku.
 
+## [0.1.0] - 2026-12-26
+### Dodano
+- **Testy automatyczne (`Vitest`)**: dodano zestaw 24 testów jednostkowych i dymnych CSG (`validation.test.ts`, `export.test.ts`, `geometry.test.ts`, `wasmScope.test.ts`) oraz skrypty `npm test` i `npm run test:watch`.
+- **Zarządzanie pamięcią WASM (`WasmScope`)**: wprowadzono `WasmScope` / `withWasmScope` w `src/worker/wasmScope.ts` gwarantujące automatyczne zwalnianie tymczasowych obiektów `Manifold` i `CrossSection` w bloku `finally` (zastosowano w `gridfinityBuilder.ts` i `dividersBuilder.ts`).
+- **Linter (`ESLint`) i CI**: dodano konfigurację `eslint.config.js` (TypeScript + React Hooks + React Refresh), skrypt `npm run lint` oraz workflow `.github/workflows/ci.yml` uruchamiający `lint`, `test` i `build`.
+
+### Zmieniono
+- **Modułowa refaktoryzacja workera CAD i widoku 3D**:
+  - wydzielono z `cad.worker.ts` (`2174` → `1229` linii) moduły `cadHelpers.ts`, `dividersBuilder.ts`, `textQrBuilder.ts` i `lidBuilder.ts`,
+  - wydzielono z `Viewport3D.tsx` (`1203` → `905` linii) moduły `components/viewport/sceneHelpers.ts` oraz `components/viewport/DrawingDock.tsx`.
+- **Optymalizacja paczki produkcyjnej (`vite.config.ts`)**: skonfigurowano `manualChunks` (`three`, `jszip`, `react-vendor`, `icons`), zmniejszając główny chunk aplikacji z `895 kB` do `146 kB` i eliminując ostrzeżenie o rozmiarze paczki.
+
+### Naprawiono
+- **Próbnik luzu (`toleranceTestBuilder.ts`)**: odwrócono kolejność wierzchołków wielokątów wycinających dla `split5` (`tslot` / `dovetail`) i `sliding_dovetail` na CCW wymaganą przez `CrossSection.ofPolygons`, naprawiając pustą geometrię próbki.
+- **Czystość kodu (`skadisTowerBuilder.ts`)**: zamieniono niemodyfikowane zmienne `let` na `const` zgodnie z regułą `prefer-const`.
+
 ## [0.0.99] - 2026-12-25
 ### Dodano
 - Dodano wybór **strony wsuwania / zatrzasku pokrywki (`lidSide`: Przód / Tył / Lewo / Prawo)** dla pokrywek **Wsuwana**, **Jaskółczy ogon** oraz **Zawias (bez śrubek)** (`LidSection.tsx`, `cad.worker.ts`, `hingeBuilder.ts`, `types/cad.ts`). Automatycznie obraca prowadnice, zapadkę zatrzaskową (`lidDetent`), zawias oraz kierunek otwierania w trybie *Rozłożone*.

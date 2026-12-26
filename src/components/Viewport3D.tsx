@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { ArrowUpCircle, Download, Eye, FileArchive, FileBox, RotateCcw, Ruler } from 'lucide-react';
+import { ArrowUpCircle, Eye, RotateCcw, Ruler } from 'lucide-react';
 import pkg from '../../package.json';
 import { checkLatestGitHubVersion, type UpdateInfo } from '../utils/versionCheck';
 import type {
@@ -13,6 +13,15 @@ import type {
   PartOffsetMap,
   ViewMode,
 } from '../types/cad';
+import { DrawingDock } from './viewport/DrawingDock';
+import {
+  buildPartGeometryWithDfm,
+  disposeGroupChildren,
+  getPartGroupKey,
+  readSceneTokens,
+  rebuildDimensions3D,
+  rebuildPrinterBed,
+} from './viewport/sceneHelpers';
 
 interface Viewport3DProps {
   parts: MeshPartData[];
@@ -43,37 +52,6 @@ interface Viewport3DProps {
   onExportStlZip?: () => void;
   onExport3mf?: () => void;
   error?: string;
-}
-
-function readSceneTokens() {
-  const styles = getComputedStyle(document.documentElement);
-  const get = (name: string, fallback: string) =>
-    styles.getPropertyValue(name).trim() || fallback;
-  return {
-    panel: get('--panel', '#202322'),
-    ink: get('--ink', '#E8EAE6'),
-    inkSoft: get('--ink-soft', '#A5AEAA'),
-    line: get('--line', '#444B49'),
-    accent: get('--accent', '#4FBF95'),
-    pei: get('--scene-pei', '#6A706E'),
-    dimX: get('--scene-dim-x', '#4FBF95'),
-    dimY: get('--scene-dim-y', '#E8EAE6'),
-    dimZ: get('--scene-dim-z', '#D97706'),
-    dfmOk: get('--dfm-ok', '#22C55E'),
-    dfmOverhang: get('--dfm-overhang', '#F59E0B'),
-  };
-}
-
-function getPartGroupKey(partName: string, viewMode: ViewMode): string {
-  if (viewMode !== 'print') {
-    if (partName === 'Pokrywka' || partName === 'Wzór pokrywki') return 'Pokrywka';
-    if (partName === 'Zaczepy Skadis') return 'Zaczepy Skadis';
-    return 'Korpus';
-  }
-  if (partName === 'Dno' || partName === 'Pasek' || partName === 'Wzór') return 'Korpus';
-  if (partName === 'Wzór pokrywki') return 'Pokrywka';
-  if (partName === 'Przegrody') return 'Wkładka wewnętrzna';
-  return partName;
 }
 
 export const Viewport3D: React.FC<Viewport3DProps> = ({
@@ -288,79 +266,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   useEffect(() => {
     const bedGroup = bedGroupRef.current;
     if (!bedGroup) return;
-
-    while (bedGroup.children.length > 0) {
-      const child = bedGroup.children.pop()!;
-      if (
-        child instanceof THREE.GridHelper ||
-        child instanceof THREE.Mesh ||
-        child instanceof THREE.LineSegments
-      ) {
-        child.geometry.dispose();
-        if (Array.isArray(child.material)) {
-          child.material.forEach((m) => m.dispose());
-        } else {
-          child.material.dispose();
-        }
-      }
-    }
-
-    const tokens = readSceneTokens();
-    const size = bedSize === 'none' ? 200 : Number(bedSize);
-    const half = size / 2;
-
-    // Matte gray build plate under the 1 cm grid (FrontSide only = transparent when viewed from below)
-    const plateGeo = new THREE.PlaneGeometry(size, size);
-    const plateMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(tokens.pei),
-      roughness: 0.92,
-      metalness: 0.08,
-      side: THREE.FrontSide,
-    });
-    const plate = new THREE.Mesh(plateGeo, plateMat);
-    plate.position.set(0, 0, -0.15);
-    bedGroup.add(plate);
-
-    // Exact 10 mm (1 cm) minor grid + 50 mm (5 cm) major grid + outer border
-    const minorVerts: number[] = [];
-    const majorVerts: number[] = [];
-    const maxStep = Math.floor(half / 10) * 10;
-
-    for (let v = -maxStep; v <= maxStep; v += 10) {
-      const target = v % 50 === 0 ? majorVerts : minorVerts;
-      target.push(-half, v, 0.02, half, v, 0.02);
-      target.push(v, -half, 0.02, v, half, 0.02);
-    }
-
-    // Outer bed border
-    majorVerts.push(
-      -half, -half, 0.03, half, -half, 0.03,
-      half, -half, 0.03, half, half, 0.03,
-      half, half, 0.03, -half, half, 0.03,
-      -half, half, 0.03, -half, -half, 0.03
-    );
-
-    if (minorVerts.length > 0) {
-      const minorGeo = new THREE.BufferGeometry();
-      minorGeo.setAttribute('position', new THREE.Float32BufferAttribute(minorVerts, 3));
-      const minorMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color(tokens.ink),
-        transparent: true,
-        opacity: 0.24,
-      });
-      bedGroup.add(new THREE.LineSegments(minorGeo, minorMat));
-    }
-
-    if (majorVerts.length > 0) {
-      const majorGeo = new THREE.BufferGeometry();
-      majorGeo.setAttribute('position', new THREE.Float32BufferAttribute(majorVerts, 3));
-      const majorMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color(tokens.ink),
-        transparent: true,
-        opacity: 0.52,
-      });
-      bedGroup.add(new THREE.LineSegments(majorGeo, majorMat));
-    }
+    rebuildPrinterBed(bedGroup, bedSize, readSceneTokens());
   }, [bedSize, theme]);
 
   useEffect(() => {
@@ -368,17 +274,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const scene = sceneRef.current;
     if (!modelGroup || !scene) return;
 
-    while (modelGroup.children.length > 0) {
-      const child = modelGroup.children.pop()!;
-      if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
-        child.geometry.dispose();
-        if (Array.isArray(child.material)) {
-          child.material.forEach((m) => m.dispose());
-        } else {
-          child.material.dispose();
-        }
-      }
-    }
+    disposeGroupChildren(modelGroup);
 
     if (bboxHelperRef.current) {
       scene.remove(bboxHelperRef.current);
@@ -403,49 +299,13 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       const isDimmed = inspectedGroup !== null && groupKey !== inspectedGroup;
       if (isDimmed) continue;
 
-      const indexedGeo = new THREE.BufferGeometry();
-      indexedGeo.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
-      indexedGeo.setIndex(new THREE.BufferAttribute(part.indices, 1));
-      indexedGeo.computeVertexNormals();
-
-      let geometry: THREE.BufferGeometry = indexedGeo;
-      if (dfmCheckMode) {
-        const nonIndexed = indexedGeo.toNonIndexed();
-        indexedGeo.dispose();
-        nonIndexed.computeVertexNormals();
-        const posAttr = nonIndexed.getAttribute('position') as THREE.BufferAttribute;
-        const count = posAttr.count;
-        const colorsArr = new Float32Array(count * 3);
-        const okCol = new THREE.Color(tokens.dfmOk);
-        const warnCol = new THREE.Color(tokens.dfmOverhang);
-        const vA = new THREE.Vector3();
-        const vB = new THREE.Vector3();
-        const vC = new THREE.Vector3();
-        const e1 = new THREE.Vector3();
-        const e2 = new THREE.Vector3();
-        const nrm = new THREE.Vector3();
-
-        for (let i = 0; i < count; i += 3) {
-          vA.fromBufferAttribute(posAttr, i);
-          vB.fromBufferAttribute(posAttr, i + 1);
-          vC.fromBufferAttribute(posAttr, i + 2);
-          e1.subVectors(vB, vA);
-          e2.subVectors(vC, vA);
-          nrm.crossVectors(e1, e2).normalize();
-          const minZ = Math.min(vA.z, vB.z, vC.z);
-          const isOverhang = nrm.z < -0.707 && minZ > 0.25;
-          totalTriCount += 1;
-          if (isOverhang) overhangTriCount += 1;
-          const col = isOverhang ? warnCol : okCol;
-          for (let k = 0; k < 3; k++) {
-            colorsArr[(i + k) * 3] = col.r;
-            colorsArr[(i + k) * 3 + 1] = col.g;
-            colorsArr[(i + k) * 3 + 2] = col.b;
-          }
-        }
-        nonIndexed.setAttribute('color', new THREE.BufferAttribute(colorsArr, 3));
-        geometry = nonIndexed;
-      }
+      const { geometry, triCount, overhangCount } = buildPartGeometryWithDfm(
+        part,
+        dfmCheckMode,
+        tokens
+      );
+      totalTriCount += triCount;
+      overhangTriCount += overhangCount;
 
       const offset = partOffsets[groupKey] ?? { x: 0, y: 0 };
       const liftZ = isInspected ? 55 : 0;
@@ -526,77 +386,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   useEffect(() => {
     const dimsGroup = dimsGroupRef.current;
     if (!dimsGroup) return;
-
-    while (dimsGroup.children.length > 0) {
-      const child = dimsGroup.children.pop()!;
-      if (child instanceof THREE.Line) {
-        child.geometry.dispose();
-        if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
-        else child.material.dispose();
-      } else if (child instanceof THREE.Sprite) {
-        child.material.map?.dispose();
-        child.material.dispose();
-      }
-    }
-
-    if (!showDims3D || parts.length === 0) return;
-
-    const tokens = readSceneTokens();
-    const w = dimensions.outerWidth;
-    const d = dimensions.outerDepth;
-    const h = dimensions.outerHeight;
-    const pad = 10;
-    const boxOff = partOffsets['Korpus'] ?? { x: 0, y: 0 };
-
-    const addDimensionLine = (
-      p1: [number, number, number],
-      p2: [number, number, number],
-      labelText: string,
-      colorCss: string
-    ) => {
-      const pts = [
-        new THREE.Vector3(p1[0] + boxOff.x, p1[1] + boxOff.y, p1[2]),
-        new THREE.Vector3(p2[0] + boxOff.x, p2[1] + boxOff.y, p2[2]),
-      ];
-      const geo = new THREE.BufferGeometry().setFromPoints(pts);
-      const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(colorCss) });
-      dimsGroup.add(new THREE.Line(geo, mat));
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 64;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = tokens.panel;
-        ctx.strokeStyle = colorCss;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(8, 8, 240, 48, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = tokens.ink;
-        ctx.font = '600 22px "IBM Plex Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(labelText, 128, 33);
-      }
-
-      const texture = new THREE.CanvasTexture(canvas);
-      const spriteMat = new THREE.SpriteMaterial({ map: texture, depthTest: false });
-      const sprite = new THREE.Sprite(spriteMat);
-      sprite.position.set(
-        (p1[0] + p2[0]) / 2 + boxOff.x,
-        (p1[1] + p2[1]) / 2 + boxOff.y,
-        (p1[2] + p2[2]) / 2 + 4
-      );
-      sprite.scale.set(28, 7, 1);
-      dimsGroup.add(sprite);
-    };
-
-    addDimensionLine([-w / 2, -d / 2 - pad, 0.5], [w / 2, -d / 2 - pad, 0.5], `X: ${w} mm`, tokens.dimX);
-    addDimensionLine([w / 2 + pad, -d / 2, 0.5], [w / 2 + pad, d / 2, 0.5], `Y: ${d} mm`, tokens.dimY);
-    addDimensionLine([-w / 2 - pad, -d / 2 - pad, 0], [-w / 2 - pad, -d / 2 - pad, h], `Z: ${h} mm`, tokens.dimZ);
+    rebuildDimensions3D(dimsGroup, showDims3D, parts.length, dimensions, partOffsets, readSceneTokens());
   }, [showDims3D, parts, dimensions, partOffsets, theme]);
 
   const clearSnapGuides = () => {
@@ -1094,110 +884,22 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
               : ''}
       </div>
 
-      <div className="viewport-drawing-dock">
-        <table className="drawing-table" aria-label="Tabelka wymiarowa projektu">
-          <tbody>
-            {onProjectNameChange && (
-              <tr>
-                <th>Projekt</th>
-                <td>
-                  <input
-                    type="text"
-                    className="table-project-input"
-                    placeholder={`pudlo3d_${dimensions.outerWidth}x${dimensions.outerDepth}x${dimensions.outerHeight}`}
-                    value={projectName}
-                    onChange={(e) => onProjectNameChange(e.target.value)}
-                    aria-label="Nazwa projektu"
-                  />
-                </td>
-              </tr>
-            )}
-            <tr>
-              <th>Gabaryt</th>
-              <td>
-                {dimensions.outerWidth} × {dimensions.outerDepth} × {dimensions.outerHeight} mm
-              </td>
-            </tr>
-            <tr>
-              <th>Wnętrze</th>
-              <td>
-                {dimensions.innerWidth} × {dimensions.innerDepth} × {dimensions.innerHeight} mm
-              </td>
-            </tr>
-            {hasLid && (
-              <tr>
-                <th>Pokrywka</th>
-                <td>
-                  {dimensions.lidOuterWidth} × {dimensions.lidOuterDepth} ×{' '}
-                  {dimensions.lidOuterHeight} mm
-                </td>
-              </tr>
-            )}
-            <tr>
-              <th>Objętość / PLA</th>
-              <td>
-                {volumeCm3.toFixed(1)} cm³ (~{estGramsPla.toFixed(0)} g)
-              </td>
-            </tr>
-            <tr>
-              <th>Stół</th>
-              <td>
-                <select
-                  className="bed-select table-bed-select"
-                  value={bedSize}
-                  onChange={(e) => onBedSizeChange(e.target.value as BedSize)}
-                  title="Rozmiar stołu drukarki"
-                  aria-label="Rozmiar stołu drukarki"
-                >
-                  <option value="180">180 × 180 mm (A1 mini)</option>
-                  <option value="220">220 × 220 mm (Ender / Neptune)</option>
-                  <option value="256">256 × 256 mm (Centauri Carbon 2)</option>
-                  <option value="none">Bez limitu</option>
-                </select>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        {!isMobile && onExportStl && onExportStlZip && onExport3mf && (
-          <div className="drawing-export-bar">
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={!canExport}
-              title={exportBlockedReason ?? 'Pobierz jeden plik STL'}
-              onClick={onExportStl}
-            >
-              <Download size={14} />
-              <span>STL</span>
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={!canExport}
-              title={
-                exportBlockedReason ?? 'Pobierz archiwum ZIP z plikami STL per kolor'
-              }
-              onClick={onExportStlZip}
-            >
-              <FileArchive size={14} />
-              <span>STL ZIP</span>
-            </button>
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={!canExport}
-              title={
-                exportBlockedReason ?? 'Pobierz wielokolorowy plik 3MF do slicera'
-              }
-              onClick={onExport3mf}
-            >
-              <FileBox size={14} />
-              <span>3MF</span>
-            </button>
-          </div>
-        )}
-      </div>
+      <DrawingDock
+        dimensions={dimensions}
+        hasLid={hasLid}
+        volumeCm3={volumeCm3}
+        estGramsPla={estGramsPla}
+        bedSize={bedSize}
+        onBedSizeChange={onBedSizeChange}
+        isMobile={isMobile}
+        projectName={projectName}
+        onProjectNameChange={onProjectNameChange}
+        canExport={canExport}
+        exportBlockedReason={exportBlockedReason}
+        onExportStl={onExportStl}
+        onExportStlZip={onExportStlZip}
+        onExport3mf={onExport3mf}
+      />
     </div>
   );
 };
