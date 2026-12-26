@@ -70,6 +70,10 @@ npm run build
 
 Pełna historia zmian znajduje się w pliku [CHANGELOG.md](./CHANGELOG.md).
 
+### `v0.1.0` (2026-12-26)
+- Dodano testy automatyczne (`Vitest` — 24 testy walidacji, eksportu STL/3MF i geometrii `manifold-3d`), linter `ESLint` (`npm run lint`) oraz workflow CI (`.github/workflows/ci.yml`).
+- Wydzielono moduły z `cad.worker.ts` i `Viewport3D.tsx`, wprowadzono bezpieczne zarządzanie pamięcią WASM (`WasmScope`), zoptymalizowano chunki produkcyjne Vite (`manualChunks`) oraz naprawiono kolejność wierzchołków CCW w próbniku luzu `split5` / `sliding_dovetail`.
+
 ### `v0.0.99` (2026-12-25)
 - Dodano wybór **strony wsuwania / zatrzasku (`Przód / Tył / Lewo / Prawo`)** dla pokrywek wsuwanych (`Wsuwana`, `Jaskółczy ogon`) i z zawiasem (`Zawias`).
 
